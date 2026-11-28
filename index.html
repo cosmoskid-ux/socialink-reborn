@@ -3171,7 +3171,7 @@ body.socialink-profile-open #profile-screen{
     saveButton.textContent='Saving…';
     try{
       let photoUrl=window.socialinkAnimeAvatarPending||chosenPhoto;
-      if(!window.socialinkAnimeAvatarPending&&chosenPhoto&&chosenPhoto.startsWith('data:')){
+      if(!window.socialinkAnimeAvatarPending&&chosenPhoto&&chosenPhoto.startsWith('data:')&&!chosenPhoto.startsWith('data:image/svg+xml')){
         const client=window.supabaseClient;
         if(!client)throw new Error('Socialink cloud connection is not ready. Please refresh and try again.');
         const session=await window.socialinkSessionReady;
@@ -3798,7 +3798,7 @@ header{
    }else if(index===9){
      let tiles=[1,2,3,4,5,6,7,8,0],selected=-1;for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}const grid=document.createElement('div');grid.className='socialink-game-board';grid.style.gridTemplateColumns='repeat(3, min(24vw,82px))';const draw=()=>{grid.replaceChildren();tiles.forEach((v,i)=>grid.append(button(v?v:' ',()=>{if(!v){selected=-1;return}if(selected<0){selected=i;status.textContent='Choose the empty square to move this tile'}else if(tiles[selected]===v){selected=-1}else{const empty=tiles.indexOf(0);if(Math.abs(Math.floor(selected/3)-Math.floor(empty/3))+Math.abs(selected%3-empty%3)===1){[tiles[selected],tiles[empty]]=[tiles[empty],tiles[selected]];selected=-1;if(tiles.every((x,k)=>x===(k+1)%9))status.textContent='Puzzle solved!';else status.textContent='Keep going'}else{selected=i;status.textContent='Choose a tile next to the empty square'}}draw()},'socialink-game-button')))};stage.append(grid,button('Shuffle again',reset));status.textContent='Tap a tile, then tap the empty square beside it.';draw();
    }else if(index===3){
-     const pieces=['♜','♞','♝','♛','♚','♝','♞','♜',...'♟'.repeat(8),'','','','','','','','',...'♙'.repeat(8),'♖','♘','♗','♕','♔','♗','♘','♖'];let selected=-1,turn='White';const board=document.createElement('div');board.className='socialink-game-board socialink-chess';pieces.forEach((p,i)=>board.append(button(p,()=>{if(selected<0){selected=i;status.textContent='Selected square '+(i+1)+' · tap a destination'}else{pieces[i]=pieces[selected];pieces[selected]='';selected=-1;turn=turn==='White'?'Black':'White';status.textContent=turn+' to move · board sandbox';draw()} })));function draw(){[...board.children].forEach((b,i)=>b.textContent=pieces[i])}stage.append(board);status.textContent='Free-move board sandbox. Full chess rules and online matches are a later game-engine step.';
+     const pieces=['♜','♞','♝','♛','♚','♝','♞','♜',...'♟'.repeat(8),...Array(32).fill(''),...'♙'.repeat(8),'♖','♘','♗','♕','♔','♗','♘','♖'];let selected=-1,turn='White';const board=document.createElement('div');board.className='socialink-game-board socialink-chess';pieces.forEach((p,i)=>board.append(button(p,()=>{if(selected<0){selected=i;status.textContent='Selected square '+(i+1)+' · tap a destination'}else{pieces[i]=pieces[selected];pieces[selected]='';selected=-1;turn=turn==='White'?'Black':'White';status.textContent=turn+' to move · board sandbox';draw()} })));function draw(){[...board.children].forEach((b,i)=>b.textContent=pieces[i])}stage.append(board);status.textContent='Free-move board sandbox. Full chess rules and online matches are a later game-engine step.';
    }
  }
 })();
