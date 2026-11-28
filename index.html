@@ -3170,8 +3170,8 @@ body.socialink-profile-open #profile-screen{
     saveButton.disabled=true;
     saveButton.textContent='Saving…';
     try{
-      let photoUrl=chosenPhoto;
-      if(chosenPhoto&&chosenPhoto.startsWith('data:')){
+      let photoUrl=window.socialinkAnimeAvatarPending||chosenPhoto;
+      if(!window.socialinkAnimeAvatarPending&&chosenPhoto&&chosenPhoto.startsWith('data:')){
         const client=window.supabaseClient;
         if(!client)throw new Error('Socialink cloud connection is not ready. Please refresh and try again.');
         const session=await window.socialinkSessionReady;
@@ -3185,6 +3185,7 @@ body.socialink-profile-open #profile-screen{
         photoUrl=publicData.publicUrl;
       }
       const updated={...read(),name,handle,bio,photo:photoUrl};
+      window.socialinkAnimeAvatarPending='';
       localStorage.setItem('socialink-profile-v1',JSON.stringify(updated));
       applyProfile(updated);close();
       const toast=document.querySelector('.toast');
@@ -3678,6 +3679,130 @@ header{
 .socialink-forward-contact input:checked+.socialink-forward-tick:after{content:"✓";display:block;text-align:center;color:white;font-weight:900;font-size:14px;line-height:17px}
 .socialink-forward-contact:has(input:checked){border-color:#873cff;background:rgba(135,60,255,.15)}
 </style>
+
+
+<style id="socialink-avatar-help-games">
+.socialink-extra-button{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 13px;border:1px solid rgba(214,180,93,.26);border-radius:14px;background:linear-gradient(110deg,rgba(116,77,157,.18),rgba(18,14,27,.95));color:#F7FBFD;text-align:left}
+.socialink-extra-button strong{font-size:12px}.socialink-extra-button small{display:block;color:#aaa0b8;font-size:10px;margin-top:3px}.socialink-extra-button .extra-icon{font-size:22px;color:#e8cd83}
+#socialink-avatar-maker .socialink-feature-card{width:min(100%,520px)}
+.socialink-avatar-preview{width:156px;height:176px;margin:0 auto 14px;border-radius:24px;overflow:hidden;border:1px solid rgba(214,180,93,.42);background:radial-gradient(circle at 50% 35%,#59416f,#14101e 72%);display:grid;place-items:center}
+.socialink-avatar-preview img{width:100%;height:100%;object-fit:contain}
+.socialink-avatar-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.socialink-avatar-controls label{display:grid;gap:5px;color:#cfc3db;font-size:11px;font-weight:800}
+.socialink-avatar-controls select{height:42px;padding:0 10px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:#171321;color:#F7FBFD;font:inherit}
+#socialink-help-center .socialink-feature-card{width:min(100%,560px)}
+.socialink-help-search{width:100%;height:43px;margin:12px 0;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:#171321;color:#fff;padding:0 12px}
+.socialink-help-topic{border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#171321;margin:8px 0;overflow:hidden}
+.socialink-help-topic summary{padding:12px;font-size:12px;font-weight:800;cursor:pointer}
+.socialink-help-topic p{margin:0;padding:0 12px 13px;color:#bdb3ca;font-size:11px;line-height:1.6}
+#games-panel .socialink-games-intro{padding:15px;border:1px solid rgba(214,180,93,.2);border-radius:16px;background:linear-gradient(130deg,#20172f,#100d19);margin:8px 0 15px}
+#games-panel .socialink-games-intro h3{margin:0 0 4px;font-size:16px}#games-panel .socialink-games-intro p{margin:0;color:#bdb3ca;font-size:11px}
+#games-panel .socialink-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#games-panel .socialink-game-card{min-height:88px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#14101e;color:#F7FBFD;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#games-panel .socialink-game-card:active{transform:scale(.98)}
+#games-panel .socialink-game-card strong{font-size:12px}#games-panel .socialink-game-card small{font-size:10px;color:#a99db7}
+#games-panel .socialink-game-emoji{font-size:23px}
+#games-panel .socialink-group-games{margin-top:19px;padding:14px;border:1px solid rgba(135,60,255,.25);border-radius:16px;background:linear-gradient(140deg,rgba(90,54,131,.18),#100d19)}
+#games-panel .socialink-group-games h3{font-size:14px;margin:0 0 4px}#games-panel .socialink-group-games p{font-size:11px;color:#bdb3ca;margin:0 0 10px}
+.socialink-game-overlay{position:fixed;inset:0;z-index:10120;background:#080711;display:flex;flex-direction:column;color:#F7FBFD}
+.socialink-game-head{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:12px;padding:0 15px;border-bottom:1px solid rgba(255,255,255,.09);background:#11101c}
+.socialink-game-head button{width:36px;height:36px;border:0;border-radius:10px;background:#252039;color:#fff;font-size:22px}
+.socialink-game-head strong{font-size:15px}
+.socialink-game-body{width:min(100%,560px);margin:0 auto;padding:20px 16px;overflow:auto;flex:1}
+.socialink-game-status{text-align:center;color:#e8cd83;font-weight:800;font-size:13px;margin:8px 0 16px}
+.socialink-game-board{display:grid;gap:7px;justify-content:center;margin:18px auto}
+.socialink-game-button{min-height:48px;padding:10px;border:1px solid rgba(214,180,93,.3);border-radius:12px;background:#1b1627;color:#F7FBFD;font-weight:800}
+.socialink-game-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px 0}
+.socialink-game-note{font-size:11px;line-height:1.6;color:#a99db7;text-align:center;margin:15px auto;max-width:420px}
+.socialink-ttt{grid-template-columns:repeat(3, min(25vw,90px))}
+.socialink-ttt button{height:min(25vw,90px);font-size:32px}
+.socialink-chess{grid-template-columns:repeat(8,min(10vw,42px));gap:0;border:2px solid #b89c72;width:max-content}
+.socialink-chess button{width:min(10vw,42px);height:min(10vw,42px);padding:0;border:0;border-radius:0;font-size:clamp(17px,5vw,25px);color:#191321}
+.socialink-chess button:nth-child(16n+1),.socialink-chess button:nth-child(16n+3),.socialink-chess button:nth-child(16n+5),.socialink-chess button:nth-child(16n+7),.socialink-chess button:nth-child(16n+10),.socialink-chess button:nth-child(16n+12),.socialink-chess button:nth-child(16n+14),.socialink-chess button:nth-child(16n+16){background:#b9a27d}
+.socialink-chess button:nth-child(16n+2),.socialink-chess button:nth-child(16n+4),.socialink-chess button:nth-child(16n+6),.socialink-chess button:nth-child(16n+8),.socialink-chess button:nth-child(16n+9),.socialink-chess button:nth-child(16n+11),.socialink-chess button:nth-child(16n+13),.socialink-chess button:nth-child(16n+15){background:#554b5c}
+.socialink-target{width:min(78vw,310px);aspect-ratio:1;border-radius:50%;margin:12px auto;background:repeating-radial-gradient(circle,#d9d1c3 0 13%,#a33d4b 13% 25%,#f4eee2 25% 37%,#3970a0 37% 50%);border:5px solid #c6a66b;position:relative;cursor:crosshair}
+.socialink-comet-field{position:relative;height:48vh;min-height:250px;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#1b2142,#090b18)}
+.socialink-comet{position:absolute;border:0;background:transparent;font-size:29px;filter:drop-shadow(0 0 8px #a8d9ff);padding:5px}
+.socialink-game-score{display:flex;justify-content:center;gap:20px;font-weight:900;font-size:13px;color:#e8cd83}
+
+
+<script id="socialink-avatar-help-games-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const editBody=document.querySelector('#socialink-edit-page .edit-body');
+ if(editBody&&!$('socialink-avatar-maker-button')){
+   const avatarBtn=document.createElement('button');avatarBtn.type='button';avatarBtn.className='socialink-extra-button';avatarBtn.id='socialink-avatar-maker-button';avatarBtn.innerHTML='<span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span>';const atmosphere=$('socialink-atmosphere-open');atmosphere?.after(avatarBtn);
+   const helpBtn=document.createElement('button');helpBtn.type='button';helpBtn.className='socialink-extra-button';helpBtn.id='socialink-help-open-edit';helpBtn.innerHTML='<span class="extra-icon">ⓘ</span><span><strong>Socialink Help Center</strong><small>Guides, account help and common questions</small></span>';avatarBtn.after(helpBtn);
+ }
+ const profileActions=document.querySelector('#profile-screen .profile-actions');
+ if(profileActions&&!$('socialink-help-open-profile')){const b=document.createElement('button');b.type='button';b.className='profile-share-button';b.id='socialink-help-open-profile';b.textContent='Help';profileActions.append(b)}
+ function svgAvatar(hair,eyes,skin,outfit,style){
+   const hairShape=style==='Long'?'M25 62 Q12 8 50 8 Q90 5 76 62 L84 100 Q70 88 72 57 Q55 75 28 58 L24 96 L15 90 Z':style==='Curly'?'M22 55 Q5 18 30 17 Q36 0 54 12 Q77 3 82 35 L76 68 Q66 49 58 54 Q40 42 29 65 Z':'M20 55 Q10 9 48 8 Q86 8 80 55 L70 42 Q54 31 42 42 L27 57 Z';
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#49305f"/><stop offset="1" stop-color="#101020"/></linearGradient><linearGradient id="hair" x2="1" y2="1"><stop stop-color="'+hair+'"/><stop offset="1" stop-color="#171321"/></linearGradient></defs><rect width="100" height="120" rx="15" fill="url(#bg)"/><path d="M8 120 Q12 85 50 82 Q88 85 92 120" fill="'+outfit+'"/><path d="M37 77 L63 77 L68 96 L32 96 Z" fill="'+skin+'"/><ellipse cx="50" cy="49" rx="29" ry="36" fill="'+skin+'"/><path d="'+hairShape+'" fill="url(#hair)"/><path d="M28 45 Q39 35 47 46 Q39 58 29 51 Z M53 46 Q64 35 73 45 Q67 58 55 52 Z" fill="#fff"/><ellipse cx="39" cy="48" rx="5" ry="7" fill="'+eyes+'"/><ellipse cx="62" cy="48" rx="5" ry="7" fill="'+eyes+'"/><circle cx="40" cy="47" r="2" fill="#fff"/><circle cx="63" cy="47" r="2" fill="#fff"/><path d="M48 60 Q51 63 54 60" stroke="#9e5d65" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M42 69 Q50 75 59 68" stroke="#9b4858" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M21 43 Q23 12 50 11 Q78 11 80 43 Q67 28 51 31 Q35 27 21 43" fill="url(#hair)"/><path d="M19 39 Q8 57 21 91 L28 67 L27 45 Z M80 38 Q92 57 79 91 L72 67 L73 45 Z" fill="url(#hair)"/><path d="M20 111 Q50 99 80 111" stroke="#e8cd83" stroke-width="2" fill="none" opacity=".7"/></svg>';
+   return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+ }
+ function openAvatarMaker(){
+   $('socialink-avatar-maker')?.remove();const modal=document.createElement('section');modal.id='socialink-avatar-maker';modal.className='socialink-feature-overlay';
+   modal.innerHTML='<div class="socialink-feature-card"><div class="socialink-feature-head"><button type="button" data-close>‹</button><strong>Anime Avatar Studio</strong></div><p class="socialink-feature-hint">Build a Japanese-inspired illustrated character for your Socialink identity.</p><div class="socialink-avatar-preview"><img id="socialink-avatar-preview-img" alt="Anime avatar preview"></div><div class="socialink-avatar-controls"><label>Hairstyle<select id="avatar-hair-style"><option>Classic</option><option>Long</option><option>Curly</option></select></label><label>Hair colour<select id="avatar-hair"><option value="#302039">Midnight</option><option value="#7b3d32">Chestnut</option><option value="#d8b35d">Golden</option><option value="#5b70b5">Indigo</option><option value="#d28aa8">Rose</option></select></label><label>Eye colour<select id="avatar-eyes"><option value="#493a8e">Violet</option><option value="#397b70">Emerald</option><option value="#3973a8">Ocean</option><option value="#8b5436">Amber</option></select></label><label>Skin tone<select id="avatar-skin"><option value="#f1c8ae">Warm peach</option><option value="#d99d7b">Golden tan</option><option value="#98664f">Deep brown</option><option value="#f3d8c8">Soft ivory</option></select></label><label>Outfit<select id="avatar-outfit"><option value="#49376a">Galaxy purple</option><option value="#244b60">Ocean blue</option><option value="#314d3c">Forest green</option><option value="#7b354e">Rose red</option><option value="#282b39">Midnight black</option></select></label></div><div class="socialink-feature-actions"><button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="button" id="socialink-avatar-save">Use avatar</button></div></div>';
+   const ids=['avatar-hair-style','avatar-hair','avatar-eyes','avatar-skin','avatar-outfit'];
+   const render=()=>{$('socialink-avatar-preview-img').src=svgAvatar($('avatar-hair').value,$('avatar-eyes').value,$('avatar-skin').value,$('avatar-outfit').value,$('avatar-hair-style').value)};
+   ids.forEach(id=>modal.querySelector('#'+id).addEventListener('change',render));render();
+   modal.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>modal.remove()));
+   $('socialink-avatar-save')?.addEventListener('click',()=>{const avatar=svgAvatar($('avatar-hair').value,$('avatar-eyes').value,$('avatar-skin').value,$('avatar-outfit').value,$('avatar-hair-style').value);window.socialinkAnimeAvatarPending=avatar;const preview=$('socialink-edit-photo-preview');if(preview){preview.replaceChildren();const img=document.createElement('img');img.src=avatar;img.alt='Anime avatar';img.style.cssText='width:100%;height:100%;object-fit:cover';preview.append(img)}modal.remove();toastSafe('Avatar ready. Press Save changes to apply it to your profile.')});
+   document.body.append(modal);
+ }
+ function toastSafe(msg){const t=document.querySelector('.toast');if(t){t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}}
+ function openHelp(){
+   $('socialink-help-center')?.remove();const modal=document.createElement('section');modal.id='socialink-help-center';modal.className='socialink-feature-overlay';
+   modal.innerHTML='<div class="socialink-feature-card"><div class="socialink-feature-head"><button type="button" data-close>‹</button><strong>Socialink Help Center</strong></div><p class="socialink-feature-hint">Find quick answers and learn how Socialink works.</p><input class="socialink-help-search" id="socialink-help-search" placeholder="Search help topics..." aria-label="Search help topics"><div id="socialink-help-topics"><details class="socialink-help-topic"><summary>How do I edit my profile?</summary><p>Open My Page, choose Edit profile, update your details and press Save changes.</p></details><details class="socialink-help-topic"><summary>How do I create an anime avatar?</summary><p>Open Edit profile, choose Create anime avatar, customise the character and press Use avatar. Then save your profile.</p></details><details class="socialink-help-topic"><summary>How do I pin or forward a message?</summary><p>Open a conversation, long-press a message and choose Pin or Forward. Forwarding can select more than one chat.</p></details><details class="socialink-help-topic"><summary>How do I change message fonts and colours?</summary><p>Long-press a text message and choose Text style. Select a font and colour, then press Done. The style stays active for your next messages until changed.</p></details><details class="socialink-help-topic"><summary>Are games online multiplayer yet?</summary><p>The current game area is an early local prototype. Real-time matches across different devices need a multiplayer service and will be added after the game rules and rooms are completed.</p></details><details class="socialink-help-topic"><summary>How do I protect my account?</summary><p>Use a unique password when account sign-in is available, keep recovery details private, and never share verification codes.</p></details><details class="socialink-help-topic"><summary>How do I report a problem?</summary><p>Use the feedback area below to write down the issue. This prototype stores feedback on this device only; it does not yet send a support ticket.</p></details></div><h4>Send feedback</h4><textarea id="socialink-help-feedback" rows="3" placeholder="Describe the issue or suggestion..." style="width:100%;padding:12px;border-radius:12px;background:#171321;color:#fff;border:1px solid #ffffff22"></textarea><div class="socialink-feature-actions"><button class="secondary" type="button" data-close>Close</button><button class="primary" type="button" id="socialink-help-submit">Save feedback</button></div></div>';
+   modal.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>modal.remove()));
+   modal.querySelector('#socialink-help-search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();modal.querySelectorAll('.socialink-help-topic').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q))});
+   modal.querySelector('#socialink-help-submit').addEventListener('click',()=>{const v=modal.querySelector('#socialink-help-feedback').value.trim();if(!v){toastSafe('Write a little feedback first');return}try{const old=JSON.parse(localStorage.getItem('socialink-help-feedback-v1')||'[]');old.push({text:v,createdAt:new Date().toISOString()});localStorage.setItem('socialink-help-feedback-v1',JSON.stringify(old));modal.remove();toastSafe('Feedback saved on this device')}catch(e){toastSafe('Could not save feedback in this browser')}});
+   document.body.append(modal);
+ }
+ $('socialink-avatar-maker-button')?.addEventListener('click',openAvatarMaker);
+ $('socialink-help-open-edit')?.addEventListener('click',openHelp);
+ $('socialink-help-open-profile')?.addEventListener('click',openHelp);
+ // Replace the placeholder game list with the complete Socialink game catalogue.
+ const games=$('games-panel');
+ if(games){
+   const solo=[['Pull the Rope','🪢','Tap to pull your side'],['Rock Paper Scissors','✊','Pass-and-play rounds'],['Tic-tac-toe','⭕','Two-player board'],['2D Chess','♟','Board prototype'],['Ludo','🎲','Race your tokens'],['Stickman Combat','🥋','Duel practice'],['Table Tennis','🏓','Quick rally'],['Air Hockey','🏒','First to five'],['Comet Pop','☄️','30-second score chase'],['Jigsaw','🧩','Swap puzzle tiles'],['Archery','🏹','Take turns aiming']];
+   games.innerHTML='<div class="socialink-games-intro"><h3>Socialink Games</h3><p>Quick challenges for friends. Choose a game to open its playable local prototype.</p></div><div class="socialink-game-grid">'+solo.map((g,i)=>'<button type="button" class="socialink-game-card" data-socialink-game="'+i+'"><span class="socialink-game-emoji">'+g[1]+'</span><strong>'+g[0]+'</strong><small>'+g[2]+'</small></button>').join('')+'</div><div class="socialink-group-games"><h3>✦ Group Games</h3><p>Group Ludo, Comet Pop, Archery and more. Shared live rooms will connect after multiplayer services are added.</p><div class="socialink-game-grid"><button class="socialink-game-card" data-socialink-group-game="Ludo"><span class="socialink-game-emoji">🎲</span><strong>Group Ludo</strong><small>Play with your group</small></button><button class="socialink-game-card" data-socialink-group-game="Comet Pop"><span class="socialink-game-emoji">☄️</span><strong>Group Comet Pop</strong><small>30-second team challenge</small></button><button class="socialink-game-card" data-socialink-group-game="Archery"><span class="socialink-game-emoji">🏹</span><strong>Group Archery</strong><small>Compare group scores</small></button><button class="socialink-game-card" data-socialink-group-game="More games"><span class="socialink-game-emoji">＋</span><strong>More games</strong><small>Coming to group rooms</small></button></div></div>';
+   games.addEventListener('click',e=>{const b=e.target.closest('[data-socialink-game]');if(b)launchGame(Number(b.dataset.socialinkGame));const group=e.target.closest('[data-socialink-group-game]');if(group)toastSafe(group.dataset.socialinkGroupGame+' group rooms need live multiplayer connection before launch.')});
+ }
+ const gameNames=['Pull the Rope','Rock Paper Scissors','Tic-tac-toe','2D Chess','Ludo','Stickman Combat','Table Tennis','Air Hockey','Comet Pop','Jigsaw','Archery'];
+ function launchGame(index){
+   $('socialink-game-overlay')?.remove();const name=gameNames[index]||'Socialink Game';
+   const modal=document.createElement('section');modal.id='socialink-game-overlay';modal.className='socialink-game-overlay';
+   modal.innerHTML='<div class="socialink-game-head"><button type="button" data-close>‹</button><strong>'+name+'</strong></div><div class="socialink-game-body"><div class="socialink-game-status" id="socialink-game-status">Ready to play</div><div id="socialink-game-stage"></div><p class="socialink-game-note" id="socialink-game-note">Local prototype: players share this screen. Online invitations and cross-device multiplayer are not connected yet.</p></div>';
+   modal.querySelector('[data-close]').addEventListener('click',()=>{if(window.socialinkGameTimer)clearInterval(window.socialinkGameTimer);window.socialinkGameTimer=null;modal.remove()});
+   document.body.append(modal);const stage=$('socialink-game-stage'),status=$('socialink-game-status');
+   const button=(label,fn,cls='socialink-game-button')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',fn);return b};
+   const reset=()=>launchGame(index);
+   if(index===2){
+     let board=Array(9).fill(''),turn='X',done=false;const grid=document.createElement('div');grid.className='socialink-game-board socialink-ttt';const draw=()=>{grid.replaceChildren();board.forEach((v,i)=>grid.append(button(v||' ',()=>{if(done||board[i])return;board[i]=turn;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];const win=wins.some(w=>w.every(n=>board[n]===turn));if(win){done=true;status.textContent='Player '+turn+' wins!'}else if(board.every(Boolean)){done=true;status.textContent='It is a draw'}else{turn=turn==='X'?'O':'X';status.textContent='Player '+turn+' turn'}draw()},'socialink-game-button')))};stage.append(grid,button('Restart match',()=>{board=Array(9).fill('');turn='X';done=false;status.textContent='Player X turn';draw()}));status.textContent='Player X turn';draw();
+   }else if(index===1){
+     let first=null;const opts=['Rock ✊','Paper ✋','Scissors ✌'];opts.forEach((o,i)=>stage.append(button('Player '+(first?'2':'1')+' · '+o,()=>{if(!first){first=i;status.textContent='Player 1 locked in. Pass the screen to Player 2.';stage.querySelectorAll('button').forEach(b=>b.disabled=true);const next=button('Reveal Player 2 choices',()=>{stage.replaceChildren();opts.forEach((o,j)=>stage.append(button('Player 2 · '+o,()=>{const win=(j-first+3)%3;status.textContent=j===first?'It is a draw':win===1?'Player 2 wins!':'Player 1 wins!';stage.replaceChildren(button('Play again',reset))})))});stage.append(next)}},'socialink-game-button')));
+   }else if(index===0){
+     let rope=0;status.textContent='First side to reach 10 pulls wins';const bar=document.createElement('div');bar.style.cssText='height:18px;border-radius:12px;background:linear-gradient(90deg,#8c5ce0 0 50%,#d6b45d 50%);margin:45px 0';const meter=document.createElement('div');meter.style.cssText='height:100%;width:50%;border-radius:12px;background:#F7FBFD';bar.append(meter);stage.append(bar);const controls=document.createElement('div');controls.className='socialink-game-actions';controls.append(button('← Purple pull',()=>{rope=Math.max(-10,rope-1);update()}),button('Gold pull →',()=>{rope=Math.min(10,rope+1);update()}));stage.append(controls);function update(){meter.style.width=(50+rope*5)+'%';status.textContent=Math.abs(rope)>=10?(rope<0?'Purple side wins!':'Gold side wins!'):'Rope tug: '+(rope<0?'Purple leads':rope>0?'Gold leads':'Even');if(Math.abs(rope)>=10)controls.querySelectorAll('button').forEach(b=>b.disabled=true)}
+   }else if(index===4){
+     let positions=[0,0],turn=0;status.textContent='Player 1 rolls first · first to 20 spaces wins';const dice=button('🎲 Roll dice',()=>{const roll=1+Math.floor(Math.random()*6);positions[turn]=Math.min(20,positions[turn]+roll);status.textContent='Player '+(turn+1)+' rolled '+roll+' · P1 '+positions[0]+'/20 · P2 '+positions[1]+'/20';if(positions[turn]>=20){status.textContent='Player '+(turn+1)+' wins the race!';dice.disabled=true}else turn=1-turn});stage.append(dice,button('Restart Ludo race',reset))
+   }else if(index===5){
+     let hp=[5,5],turn=0;status.textContent='Player 1 turn · each player has 5 energy';const score=document.createElement('div');score.className='socialink-game-score';const draw=()=>score.textContent='P1 '+hp[0]+' energy  ·  P2 '+hp[1]+' energy';stage.append(score);draw();['Attack','Block'].forEach(action=>stage.append(button('Player '+(turn+1)+' · '+action,()=>{const opponent=1-turn;if(action==='Attack'&&Math.random()>.35)hp[opponent]=Math.max(0,hp[opponent]-1);turn=opponent;draw();status.textContent=hp[opponent]===0?'Player '+(turn===0?2:1)+' wins!':'Player '+(turn+1)+' turn';if(hp[0]===0||hp[1]===0)stage.querySelectorAll('button').forEach(b=>b.disabled=true)})))
+   }else if(index===6||index===7){
+     let score=[0,0],turn=0;status.textContent='First to 5 points wins';const draw=()=>{stage.innerHTML='<div class="socialink-game-score">Player 1 '+score[0]+' — '+score[1]+' Player 2</div><div class="socialink-game-actions"></div>';const area=stage.querySelector('.socialink-game-actions');area.append(button(index===6?'Player 1 · Rally':'Player 1 · Shoot',()=>point(0)),button(index===6?'Player 2 · Rally':'Player 2 · Shoot',()=>point(1)))};function point(p){score[p]++;if(score[p]>=5){status.textContent='Player '+(p+1)+' wins!'}else status.textContent='Point for Player '+(p+1);draw()}draw();
+   }else if(index===8){
+     let score=0,time=30;const field=document.createElement('div');field.className='socialink-comet-field';stage.append(field);const scoreEl=document.createElement('div');scoreEl.className='socialink-game-score';stage.append(scoreEl);const spawn=()=>{field.replaceChildren();for(let i=0;i<5;i++){const c=button('☄️',()=>{score++;scoreEl.textContent='Comets popped: '+score;c.remove()});c.className='socialink-comet';c.style.left=(Math.random()*85)+'%';c.style.top=(Math.random()*82)+'%';field.append(c)}};const tick=()=>{time--;status.textContent='Time left: '+time+' seconds';if(time<=0){clearInterval(window.socialinkGameTimer);window.socialinkGameTimer=null;field.replaceChildren();status.textContent='Time! Final score: '+score;stage.append(button('Play again',reset))}else spawn()};scoreEl.textContent='Comets popped: 0';spawn();window.socialinkGameTimer=setInterval(tick,1000);status.textContent='Tap as many comets as you can in 30 seconds';
+   }else if(index===10){
+     let turn=0,shots=0,scores=[0,0];const target=document.createElement('div');target.className='socialink-target';target.addEventListener('click',e=>{const r=target.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2),distance=Math.min(1,Math.hypot(dx,dy)),points=Math.max(1,Math.round((1-distance)*10));scores[turn]+=points;shots++;status.textContent='Player '+(turn+1)+' scored '+points+' · P1 '+scores[0]+' / P2 '+scores[1];turn=1-turn;if(shots>=10){target.remove();status.textContent='Match over · '+(scores[0]===scores[1]?'Draw':scores[0]>scores[1]?'Player 1 wins':'Player 2 wins')+' · '+scores[0]+'–'+scores[1]}});stage.append(target);status.textContent='Players take 5 shots each. Tap near the centre for more points.';
+   }else if(index===9){
+     let tiles=[1,2,3,4,5,6,7,8,0],selected=-1;for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}const grid=document.createElement('div');grid.className='socialink-game-board';grid.style.gridTemplateColumns='repeat(3, min(24vw,82px))';const draw=()=>{grid.replaceChildren();tiles.forEach((v,i)=>grid.append(button(v?v:' ',()=>{if(!v){selected=-1;return}if(selected<0){selected=i;status.textContent='Choose the empty square to move this tile'}else if(tiles[selected]===v){selected=-1}else{const empty=tiles.indexOf(0);if(Math.abs(Math.floor(selected/3)-Math.floor(empty/3))+Math.abs(selected%3-empty%3)===1){[tiles[selected],tiles[empty]]=[tiles[empty],tiles[selected]];selected=-1;if(tiles.every((x,k)=>x===(k+1)%9))status.textContent='Puzzle solved!';else status.textContent='Keep going'}else{selected=i;status.textContent='Choose a tile next to the empty square'}}draw()},'socialink-game-button')))};stage.append(grid,button('Shuffle again',reset));status.textContent='Tap a tile, then tap the empty square beside it.';draw();
+   }else if(index===3){
+     const pieces=['♜','♞','♝','♛','♚','♝','♞','♜',...'♟'.repeat(8),'','','','','','','','',...'♙'.repeat(8),'♖','♘','♗','♕','♔','♗','♘','♖'];let selected=-1,turn='White';const board=document.createElement('div');board.className='socialink-game-board socialink-chess';pieces.forEach((p,i)=>board.append(button(p,()=>{if(selected<0){selected=i;status.textContent='Selected square '+(i+1)+' · tap a destination'}else{pieces[i]=pieces[selected];pieces[selected]='';selected=-1;turn=turn==='White'?'Black':'White';status.textContent=turn+' to move · board sandbox';draw()} })));function draw(){[...board.children].forEach((b,i)=>b.textContent=pieces[i])}stage.append(board);status.textContent='Free-move board sandbox. Full chess rules and online matches are a later game-engine step.';
+   }
+ }
+})();
+</script>
 
 </body>
 </html>
