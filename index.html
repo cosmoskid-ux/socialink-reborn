@@ -3498,6 +3498,8 @@ header{
   let files=[];
   function close(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}
   function open(){
+    selectedPremium='';
+    document.querySelectorAll('[data-premium-atmo]').forEach(b=>b.classList.remove('active'));
     const saved=read();
     draft={type:saved.type||'galaxy',photos:Array.isArray(saved.photos)?saved.photos:[],premiumPreview:false};
     files=[];
@@ -3511,6 +3513,7 @@ header{
     const preview=$('socialink-atmo-preview');
     preview.className='atmo-preview'+(draft.type==='gallery'?' single':'')+(draft.premiumPreview?' custom-live':'');
     preview.replaceChildren();
+    const previewLabel=document.createElement('span');previewLabel.className='atmo-preview-label';previewLabel.id='socialink-atmo-preview-label';preview.appendChild(previewLabel);
     if(draft.type==='gallery'&&draft.photos.length){
       draft.photos.slice(0,draft.premiumPreview?3:1).forEach(src=>{const img=document.createElement('img');img.src=src;preview.appendChild(img)});
     }else{
@@ -3550,6 +3553,7 @@ header{
     document.querySelectorAll('[data-premium-atmo]').forEach(b=>b.classList.toggle('active',b===btn));
     const preview=$('socialink-atmo-preview');
     preview.replaceChildren();
+    const previewLabel=document.createElement('span');previewLabel.className='atmo-preview-label';previewLabel.id='socialink-atmo-preview-label';preview.appendChild(previewLabel);
     preview.className='atmo-preview premium-scene-preview';
     preview.style.setProperty('--premium-scene-bg',premiumScenes[selectedPremium]);
     $('socialink-atmo-preview-label').textContent='★ PREMIUM LIVE PREVIEW';
@@ -3560,11 +3564,12 @@ header{
   $('socialink-atmo-cancel').addEventListener('click',close);
   $('socialink-atmo-apply').addEventListener('click',apply);
   $('socialink-atmo-premium-preview').addEventListener('click',()=>{
+    selectedPremium='';document.querySelectorAll('[data-premium-atmo]').forEach(p=>p.classList.remove('active'));
     if(files.length)draft.photos=files.map(f=>f.data);
     if(!draft.photos.length){alert('Upload at least one photo first to preview a custom Premium Atmosphere.');return;}
     draft.type='gallery';draft.premiumPreview=true;update();
   });
-  document.querySelectorAll('[data-atmo]').forEach(b=>b.addEventListener('click',()=>{draft.type=b.dataset.atmo;draft.premiumPreview=false;update()}));
+  document.querySelectorAll('[data-atmo]').forEach(b=>b.addEventListener('click',()=>{selectedPremium='';document.querySelectorAll('[data-premium-atmo]').forEach(p=>p.classList.remove('active'));$('socialink-premium-preview-status').textContent='Select a starred atmosphere to watch its live preview.';draft.type=b.dataset.atmo;draft.premiumPreview=false;update()}));
   $('socialink-atmo-files').addEventListener('change',async e=>{
     const selected=Array.from(e.target.files||[]).slice(0,3);
     if(!selected.length)return;
