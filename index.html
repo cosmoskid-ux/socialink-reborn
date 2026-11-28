@@ -1995,6 +1995,7 @@ button,a,[role="button"]{
   let replyTarget=null;
   const reactionChoices=['❤️','😂','🔥','😍','👏','✨'];
   let editingMessageIndex=null,meaningSelectionMode=false;
+  let outgoingMessageStyle={fontFamily:'Inter, system-ui, sans-serif',color:'#F7FBFD'};
   function syncReplyPreview(){
     const preview=document.getElementById('reply-preview');
     preview.hidden=!replyTarget&&editingMessageIndex===null;
@@ -2017,7 +2018,7 @@ button,a,[role="button"]{
       if(!item.mine){const avatar=document.createElement('span');avatar.className='message-mini-avatar';avatar.textContent=avatars[activeThread]||'✦';avatar.setAttribute('aria-label',activeThread+' profile');line.append(avatar)}
       const content=document.createElement('div');content.className='message-content';
       if(item.replyTo){const quote=document.createElement('div');quote.className='message-reply-quote';quote.textContent='↩ '+item.replyTo;content.append(quote)}
-      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.imageUrl||item.drawUrl){bubble.classList.add('gif-message');const media=document.createElement('img');media.src=item.imageUrl||item.drawUrl;media.alt=item.drawUrl?'Drawing':'Photo cut-out';bubble.append(media)}else if(item.gifUrl){bubble.classList.add('gif-message');const gif=document.createElement('img');gif.src=item.gifUrl;gif.alt='Sent GIF';gif.loading='lazy';bubble.append(gif);const label=document.createElement('small');label.textContent='GIF';bubble.append(label)}else if(item.audioUrl){
+      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}if(item.imageUrl||item.drawUrl){bubble.classList.add('gif-message');const media=document.createElement('img');media.src=item.imageUrl||item.drawUrl;media.alt=item.drawUrl?'Drawing':'Photo cut-out';bubble.append(media)}else if(item.gifUrl){bubble.classList.add('gif-message');const gif=document.createElement('img');gif.src=item.gifUrl;gif.alt='Sent GIF';gif.loading='lazy';bubble.append(gif);const label=document.createElement('small');label.textContent='GIF';bubble.append(label)}else if(item.audioUrl){
         bubble.classList.add('voice-audio-bubble');
         const player=document.createElement('div');player.className='voice-message-player';
         const audio=document.createElement('audio');audio.preload='metadata';audio.src=item.audioUrl;audio.setAttribute('aria-label','Voice message audio');
@@ -2110,6 +2111,7 @@ button,a,[role="button"]{
     if(item.text&&!item.audioUrl&&!item.imageUrl&&!item.gifUrl&&!item.drawUrl)actions.push(['meaning','?','Meaning']);
     if(item.translation)actions.push(['toggle-translation',item.translationVisible===false?'◉':'◌',item.translationVisible===false?'Show translation':'Hide translation']);
     actions.push(['translate','文','Translate']);
+    if(item.text&&!item.audioUrl&&!item.imageUrl&&!item.gifUrl&&!item.drawUrl){actions.push(['copy','▣','Copy']);actions.push(['forward','➦','Forward']);actions.push(['style','✎','Text style']);}
     actions.push(['pin','⌖',item.pinned?'Unpin':'Pin']);
     if(item.mine)actions.push(['delete','⌫','Delete']);
     actions.forEach(([action,icon,label])=>{
@@ -2154,15 +2156,65 @@ button,a,[role="button"]{
           }catch(failure){current.translation='Translation is unavailable right now.'}
         }
         drawThread();
+      }else if(action==='copy'){
+        copySocialinkMessage(current.text||'');
+      }else if(action==='forward'){
+        openSocialinkForwardPicker(current);
+      }else if(action==='style'){
+        openSocialinkTextStyleEditor();
       }else if(action==='pin'){
         const existing=(chats[activeThread]||[]).find(x=>x.pinned);if(existing&&existing!==current)existing.pinned=false;
-        current.pinned=!current.pinned;drawThread();toast(current.pinned?'Message pinned':'Message unpinned');
+        const shouldPin=!current.pinned;
+        if(shouldPin)animatePinnedMessage(bubble,current.text||'Shared media');
+        current.pinned=shouldPin;drawThread();toast(current.pinned?'Message pinned':'Message unpinned');
       }else if(action==='delete'){
         if(current.audioUrl)URL.revokeObjectURL(current.audioUrl);
         chats[activeThread].splice(index,1);replyTarget=null;drawThread();
       }
     });
   }
+
+  function copySocialinkMessage(value){
+    const text=String(value||'');
+    if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>toast('Message copied to clipboard')).catch(()=>fallbackCopy(text));}
+    else fallbackCopy(text);
+    function fallbackCopy(content){const field=document.createElement('textarea');field.value=content;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();try{document.execCommand('copy');toast('Message copied to clipboard')}catch(e){toast('Clipboard access is unavailable in this browser')}field.remove()}
+  }
+  function animatePinnedMessage(source,text){
+    if(!source)return;const rect=source.getBoundingClientRect();const flyer=document.createElement('div');
+    flyer.className='socialink-pin-flight';flyer.textContent='📌 '+String(text).slice(0,74);
+    Object.assign(flyer.style,{left:rect.left+'px',top:rect.top+'px',width:Math.max(110,Math.min(rect.width,280))+'px',height:Math.max(38,rect.height)+'px'});
+    document.body.append(flyer);
+    requestAnimationFrame(()=>{flyer.classList.add('launched');flyer.style.left=Math.max(12,window.innerWidth-Math.min(290,window.innerWidth-24)-14)+'px';flyer.style.top='72px';flyer.style.width=Math.min(290,window.innerWidth-24)+'px';flyer.style.height='42px'});
+    setTimeout(()=>flyer.remove(),720);
+  }
+  function openSocialinkTextStyleEditor(){
+    document.getElementById('socialink-text-style-editor')?.remove();
+    const fonts=[['Inter','Modern'],['Georgia','Serif'],['Trebuchet MS','Soft'],['Courier New','Mono'],['Arial Rounded MT Bold','Rounded']];
+    const colors=[['#F7FBFD','Pearl'],['#D6B45D','Gold'],['#C7A5FF','Lavender'],['#79D9E8','Cyan'],['#FF9DBB','Rose'],['#A9E6B4','Mint'],['#FFFFFF','White']];
+    let draft={...outgoingMessageStyle};
+    const panel=document.createElement('section');panel.id='socialink-text-style-editor';panel.className='socialink-feature-overlay';
+    panel.innerHTML='<div class="socialink-feature-card"><div class="socialink-feature-head"><button type="button" data-close>‹</button><strong>Customize your messages</strong></div><p class="socialink-feature-hint">Choose how your next messages appear. Your choice stays active until you change it.</p><div class="socialink-style-preview" id="socialink-style-preview">Your message will look like this ✦</div><h4>Font styles</h4><div class="socialink-font-options"></div><h4>Text colours</h4><div class="socialink-color-options"></div><div class="socialink-feature-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="button" class="primary" data-done>Done</button></div></div>';
+    const fontBox=panel.querySelector('.socialink-font-options'),colorBox=panel.querySelector('.socialink-color-options'),preview=panel.querySelector('.socialink-style-preview');
+    fonts.forEach(([font,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.fontFamily=font;b.classList.toggle('selected',draft.fontFamily===font);b.addEventListener('click',()=>{draft.fontFamily=font;fontBox.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));preview.style.fontFamily=font});fontBox.append(b)});
+    colors.forEach(([color,label])=>{const b=document.createElement('button');b.type='button';b.className='socialink-color-choice';b.title=label;b.setAttribute('aria-label',label);b.style.setProperty('--swatch',color);b.classList.toggle('selected',draft.color===color);b.addEventListener('click',()=>{draft.color=color;colorBox.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));preview.style.color=color});colorBox.append(b)});
+    preview.style.fontFamily=draft.fontFamily;preview.style.color=draft.color;
+    panel.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>panel.remove()));
+    panel.querySelector('[data-done]').addEventListener('click',()=>{outgoingMessageStyle={...draft};panel.remove();toast('Message style updated')});
+    document.body.append(panel);
+  }
+  function openSocialinkForwardPicker(item){
+    document.getElementById('socialink-forward-picker')?.remove();
+    const contacts=['Amara K.','Jayden M.','Nia W.','Leo R.','Zuri A.'];
+    const panel=document.createElement('section');panel.id='socialink-forward-picker';panel.className='socialink-feature-overlay';
+    panel.innerHTML='<div class="socialink-feature-card"><div class="socialink-feature-head"><button type="button" data-close>‹</button><strong>Forward message</strong></div><p class="socialink-feature-hint">Choose one or more chats to receive this message.</p><div class="socialink-forward-list"></div><div class="socialink-feature-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="button" class="primary" data-forward>Forward</button></div></div>';
+    const list=panel.querySelector('.socialink-forward-list'),selected=new Set();
+    contacts.forEach((name,index)=>{const label=document.createElement('label');label.className='socialink-forward-contact';const check=document.createElement('input');check.type='checkbox';check.value=name;check.addEventListener('change',()=>{if(check.checked)selected.add(name);else selected.delete(name)});const mark=document.createElement('span');mark.className='socialink-forward-tick';const avatar=document.createElement('span');avatar.className='socialink-forward-avatar';avatar.textContent=['🌙','🪐','🦋','🌠','✨'][index];const title=document.createElement('strong');title.textContent=name;label.append(check,mark,avatar,title);list.append(label)});
+    panel.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>panel.remove()));
+    panel.querySelector('[data-forward]').addEventListener('click',()=>{if(!selected.size){toast('Choose at least one chat');return}selected.forEach(name=>{(chats[name]||(chats[name]=[])).push({text:item.text||'',mine:false,forwarded:true,forwardedFrom:activeThread,textStyle:item.textStyle?{...item.textStyle}:undefined})});panel.remove();toast('Message forwarded to '+selected.size+' chat'+(selected.size===1?'':'s'))});
+    document.body.append(panel);
+  }
+
   threadMessages.addEventListener('touchstart',event=>{
     const bubble=event.target.closest('.message-bubble');if(!bubble)return;
     const touch=event.touches[0];if(!touch)return;
@@ -2278,7 +2330,7 @@ button,a,[role="button"]{
       if(existing?.mine){if(existing.text!==value){existing.editCount=(existing.editCount||0)+1;existing.text=value;delete existing.translation;delete existing.meaningResult;toast('Message updated · '+existing.editCount+'/6 edits used')}else{toast('No changes to save')}}
       editingMessageIndex=null;
     }else{
-      const message={text:value,mine:true};if(replyTarget)message.replyTo=replyTarget.text;(chats[activeThread]||(chats[activeThread]=[])).push(message);
+      const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};if(replyTarget)message.replyTo=replyTarget.text;(chats[activeThread]||(chats[activeThread]=[])).push(message);
     }
     messageInput.value='';resizeMessageInput();replyTarget=null;syncReplyPreview();drawThread();
   });
@@ -3592,6 +3644,40 @@ header{
   const saved=read();if(saved.type)render(saved);
 })();
 </script>
+
+
+<style id="socialink-messaging-upgrades">
+#thread-panel .message-action-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+#thread-panel .pinned-message-banner{position:absolute!important;top:70px;right:12px;z-index:8;width:min(78vw,310px);margin:0!important;box-shadow:0 8px 28px #0009;backdrop-filter:blur(12px)}
+.socialink-pin-flight{position:fixed;z-index:10080;display:flex;align-items:center;gap:7px;overflow:hidden;padding:9px 12px;border:1px solid rgba(243,201,107,.65);border-radius:14px;background:linear-gradient(110deg,#39284f,#171321);color:#F7FBFD;font-size:12px;font-weight:800;white-space:nowrap;text-overflow:ellipsis;box-shadow:0 12px 34px #000b;pointer-events:none;transition:left .58s cubic-bezier(.18,.78,.24,1),top .58s cubic-bezier(.18,.78,.24,1),width .58s,height .58s,transform .58s,opacity .58s}
+.socialink-pin-flight.launched{transform:scale(.82);opacity:.15}
+.socialink-feature-overlay{position:fixed;inset:0;z-index:10100;display:grid;place-items:center;padding:16px;background:rgba(3,2,9,.78);backdrop-filter:blur(8px)}
+.socialink-feature-card{width:min(100%,440px);max-height:min(88dvh,760px);overflow:auto;padding:17px;border:1px solid rgba(214,180,93,.3);border-radius:22px;background:linear-gradient(155deg,#20182e,#0e0c16);box-shadow:0 22px 70px #000b;color:#F7FBFD}
+.socialink-feature-head{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:900}
+.socialink-feature-head button{width:36px;height:36px;border:0;border-radius:11px;background:#292039;color:#F7FBFD;font-size:23px}
+.socialink-feature-hint{font-size:12px;line-height:1.5;color:#bdb3ca;margin:10px 0 16px}
+.socialink-feature-card h4{font-size:12px;margin:16px 0 9px;color:#e8cd83}
+.socialink-style-preview{min-height:78px;display:grid;place-items:center;padding:16px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:#080711;font-size:20px;text-align:center}
+.socialink-font-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.socialink-font-options button{min-height:42px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:#171321;color:#F7FBFD;font-size:12px}
+.socialink-font-options button.selected{border-color:#d6b45d;background:rgba(214,180,93,.12)}
+.socialink-color-options{display:flex;flex-wrap:wrap;gap:11px}
+.socialink-color-choice{width:31px;height:31px;border:3px solid #272131;border-radius:50%;background:var(--swatch)}
+.socialink-color-choice.selected{outline:2px solid #e8cd83;outline-offset:3px}
+.socialink-feature-actions{display:flex;gap:9px;margin-top:18px}
+.socialink-feature-actions button{flex:1;min-height:44px;border-radius:12px;font-size:12px;font-weight:850}
+.socialink-feature-actions .secondary{border:1px solid rgba(255,255,255,.14);background:#171321;color:#F7FBFD}
+.socialink-feature-actions .primary{border:0;background:linear-gradient(135deg,#e8cd83,#bd9145);color:#21162a}
+.socialink-forward-list{display:flex;gap:10px;overflow-x:auto;padding:7px 2px 12px}
+.socialink-forward-contact{position:relative;flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 5px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#171321}
+.socialink-forward-contact input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.socialink-forward-avatar{width:43px;height:49px;display:grid;place-items:center;border-radius:50% / 42%;background:#302541;font-size:23px}
+.socialink-forward-contact strong{font-size:10px;white-space:nowrap}
+.socialink-forward-tick{position:absolute;top:7px;right:7px;width:19px;height:19px;border:1px solid #8d829d;border-radius:6px;background:#100d1c}
+.socialink-forward-contact input:checked+.socialink-forward-tick{border-color:#9d63ed;background:#873cff}
+.socialink-forward-contact input:checked+.socialink-forward-tick:after{content:"✓";display:block;text-align:center;color:white;font-weight:900;font-size:14px;line-height:17px}
+.socialink-forward-contact:has(input:checked){border-color:#873cff;background:rgba(135,60,255,.15)}
+</style>
 
 </body>
 </html>
