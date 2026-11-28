@@ -3760,6 +3760,8 @@ header{
    modal.querySelector('#socialink-help-submit').addEventListener('click',()=>{const v=modal.querySelector('#socialink-help-feedback').value.trim();if(!v){toastSafe('Write a little feedback first');return}try{const old=JSON.parse(localStorage.getItem('socialink-help-feedback-v1')||'[]');old.push({text:v,createdAt:new Date().toISOString()});localStorage.setItem('socialink-help-feedback-v1',JSON.stringify(old));modal.remove();toastSafe('Feedback saved on this device')}catch(e){toastSafe('Could not save feedback in this browser')}});
    document.body.append(modal);
  }
+ ['socialink-edit-back','socialink-edit-cancel'].forEach(id=>$(id)?.addEventListener('click',()=>{window.socialinkAnimeAvatarPending=''}));
+ $('socialink-choose-photo')?.addEventListener('click',()=>{window.socialinkAnimeAvatarPending=''});
  $('socialink-avatar-maker-button')?.addEventListener('click',openAvatarMaker);
  $('socialink-help-open-edit')?.addEventListener('click',openHelp);
  $('socialink-help-open-profile')?.addEventListener('click',openHelp);
