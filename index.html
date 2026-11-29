@@ -4218,5 +4218,24 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 }
 </style>
 
+
+<style id="socialink-horizontal-profile-swipe-fix">
+/* Keep profile carousels horizontally scrollable; never let the page steal the swipe */
+#home .spotlights,
+#messages-screen .message-people-list {
+  display: flex !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  touch-action: pan-x !important;
+  overscroll-behavior-x: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+}
+#home .spotlights::-webkit-scrollbar,
+#messages-screen .message-people-list::-webkit-scrollbar {
+  display: none !important;
+}
+</style>
+
 </body>
 </html>
