@@ -4204,6 +4204,27 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
   z-index: 20 !important;
 }
 #messages-screen .message-person-avatar i { display: block !important; }
+
+/* Spotlight header portraits: explicitly match the Messages active-dot placement */
+#home .spotlights .story .portrait {
+  position: relative !important;
+  overflow: visible !important;
+}
+#home .spotlights .story .portrait::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 13px !important;
+  height: 13px !important;
+  box-sizing: border-box !important;
+  border: 2px solid #100d19 !important;
+  border-radius: 50% !important;
+  background: #31c76a !important;
+  box-shadow: none !important;
+  transform: none !important;
+  z-index: 21 !important;
+}
 </style>
 
 
