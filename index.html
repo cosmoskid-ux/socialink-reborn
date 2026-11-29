@@ -3095,7 +3095,7 @@ body.socialink-profile-open #profile-screen{
     <div class="edit-field"><label for="socialink-edit-handle">Username</label><input id="socialink-edit-handle" maxlength="24" autocomplete="username" placeholder="yourusername"><span class="edit-hint">Your username appears with @ on your profile.</span></div>
     <div class="edit-field"><label for="socialink-edit-bio">Bio</label><textarea id="socialink-edit-bio" maxlength="160" placeholder="Tell people a little about yourself"></textarea><span class="edit-hint">Up to 160 characters</span></div>
     <button type="button" class="atmosphere-open-btn" id="socialink-atmosphere-open"><span>✧</span><span><strong>Profile Atmosphere</strong><small>Choose a background for your universe</small></span><span class="atmosphere-chevron">›</span></button>
-    <button type="button" class="socialink-extra-button" id="socialink-avatar-maker-button" onclick="window.socialinkOpenAvatarMaker && window.socialinkOpenAvatarMaker()"><span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span></button>
+    <button type="button" class="socialink-extra-button" id="socialink-avatar-maker-button"><span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span></button>
     <button type="button" class="edit-save" id="socialink-edit-save">Save changes</button>
     <button type="button" class="edit-cancel" id="socialink-edit-cancel">Cancel</button>
   </div>
@@ -3733,7 +3733,7 @@ header{
  const $=id=>document.getElementById(id);
  const editBody=document.querySelector('#socialink-edit-page .edit-body');
  if(editBody&&!$('socialink-avatar-maker-button')){
-   const avatarBtn=document.createElement('button');avatarBtn.type='button';avatarBtn.className='socialink-extra-button';avatarBtn.id='socialink-avatar-maker-button';avatarBtn.onclick=()=>window.socialinkOpenAvatarMaker?.();avatarBtn.innerHTML='<span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span>';const atmosphere=$('socialink-atmosphere-open');atmosphere?.after(avatarBtn);
+   const avatarBtn=document.createElement('button');avatarBtn.type='button';avatarBtn.className='socialink-extra-button';avatarBtn.id='socialink-avatar-maker-button';avatarBtn.innerHTML='<span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span>';const atmosphere=$('socialink-atmosphere-open');atmosphere?.after(avatarBtn);
  }
  if(editBody&&!$('socialink-help-open-edit')){
    const helpBtn=document.createElement('button');helpBtn.type='button';helpBtn.className='socialink-extra-button';helpBtn.id='socialink-help-open-edit';helpBtn.innerHTML='<span class="extra-icon">ⓘ</span><span><strong>Socialink Help Center</strong><small>Guides, account help and common questions</small></span>';const avatarBtn=$('socialink-avatar-maker-button');(avatarBtn||$('socialink-atmosphere-open'))?.after(helpBtn);
@@ -3790,14 +3790,7 @@ header{
  }
  ['socialink-edit-back','socialink-edit-cancel'].forEach(id=>$(id)?.addEventListener('click',()=>{window.socialinkAnimeAvatarPending=''}));
  $('socialink-choose-photo')?.addEventListener('click',()=>{window.socialinkAnimeAvatarPending=''});
- document.addEventListener('click',event=>{
-   const trigger=event.target.closest('#socialink-avatar-maker-button');
-   if(!trigger)return;
-   event.preventDefault();
-   event.stopPropagation();
-   openAvatarMaker();
- },true);
- $('socialink-help-open-edit')?.addEventListener('click',openHelp);
+$('socialink-help-open-edit')?.addEventListener('click',openHelp);
  $('socialink-help-open-profile')?.addEventListener('click',openHelp);
  // Replace the placeholder game list with the complete Socialink game catalogue.
  const games=$('games-panel');
@@ -3869,13 +3862,18 @@ header{
     });
     document.body.append(modal);
   }
-  document.addEventListener('click',function(e){
-    var btn=e.target&&e.target.closest?e.target.closest('#socialink-avatar-maker-button'):null;
-    if(!btn)return;
-    e.preventDefault();e.stopImmediatePropagation();
-    try{if(typeof window.socialinkOpenAvatarMaker==='function')window.socialinkOpenAvatarMaker();else launch();}
-    catch(err){launch();}
-  },true);
+  var avatarButton=document.getElementById('socialink-avatar-maker-button');
+  if(avatarButton){
+    avatarButton.addEventListener('click',function(event){
+      event.preventDefault();
+      try{
+        if(typeof window.socialinkOpenAvatarMaker==='function') window.socialinkOpenAvatarMaker();
+        else launch();
+      }catch(error){
+        launch();
+      }
+    });
+  }
   window.socialinkOpenAvatarMaker=window.socialinkOpenAvatarMaker||launch;
 })();
 </script>
