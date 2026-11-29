@@ -1398,11 +1398,11 @@ button,a,[role="button"]{
   <main id="home">
     <section class="section spotlight-section">
       <div class="spotlights">
-        <div class="story" data-spotlight-name="Amara" data-spotlight-avatar="🌙"><div class="portrait"><div class="portrait-inner">🌙</div><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name">Amara</span></div>
-        <div class="story"><div class="portrait"><div class="portrait-inner">🪐</div><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name">Jayden</span></div>
-        <div class="story"><div class="portrait"><div class="portrait-inner">🦋</div><span class="star" aria-label="Spotlight badge"></span></div><span class="story-name">Nia</span></div>
-        <div class="story"><div class="portrait"><div class="portrait-inner">🌌</div><span class="star" aria-label="Spotlight badge"></span></div><span class="story-name">Leo</span></div>
-        <div class="story"><div class="portrait"><div class="portrait-inner">✨</div><span class="star" aria-label="Spotlight badge"></span></div><span class="story-name">Zuri</span></div>
+        <div class="story" data-spotlight-name="Amara" data-spotlight-avatar="🌙"><div class="portrait"><div class="portrait-inner">🌙</div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name">Amara</span></div>
+        <div class="story"><div class="portrait"><div class="portrait-inner">🪐</div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name">Jayden</span></div>
+        <div class="story"><div class="portrait"><div class="portrait-inner">🦋</div><i class="presence-dot" aria-label="Active now"></i><span class="star" aria-label="Spotlight badge"></span></div><span class="story-name">Nia</span></div>
+        <div class="story"><div class="portrait"><div class="portrait-inner">🌌</div><i class="presence-dot" aria-label="Active now"></i><span class="star" aria-label="Spotlight badge"></span></div><span class="story-name">Leo</span></div>
+        <div class="story"><div class="portrait"><div class="portrait-inner">✨</div><i class="presence-dot" aria-label="Active now"></i><span class="star" aria-label="Spotlight badge"></span></div><span class="story-name">Zuri</span></div>
       </div>
     </section>
     <section class="section" style="margin-top:3px!important;padding-top:0!important">
@@ -4258,6 +4258,24 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
   height:13px!important;
   transform:none!important;
   z-index:30!important;
+}
+
+/* Real active-status element for Spotlight portraits (same model as Messages) */
+#home .spotlights .story .portrait::after{content:none!important;display:none!important}
+#home .spotlights .story .portrait .presence-dot{
+  position:absolute!important;
+  right:-2px!important;
+  bottom:3px!important;
+  display:block!important;
+  width:11px!important;
+  height:11px!important;
+  box-sizing:border-box!important;
+  border-radius:50%!important;
+  background:#35d07f!important;
+  border:2px solid #100d19!important;
+  box-shadow:0 0 8px rgba(53,208,127,.55)!important;
+  z-index:31!important;
+  pointer-events:none!important;
 }
 </style>
 
