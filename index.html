@@ -2164,7 +2164,7 @@ button,a,[role="button"]{
       const tools=document.createElement('div');tools.className='message-tools';
       const reply=document.createElement('button');reply.type='button';reply.className='message-tool';reply.dataset.replyIndex=index;reply.textContent='↩ Reply';
       tools.append(reply);content.append(tools);
-      if(item.reaction){const reaction=document.createElement('span');reaction.className='message-reaction';reaction.textContent=item.reaction;content.insertBefore(reaction,tools)}
+      if(item.reaction){const reaction=document.createElement('span');reaction.className='message-reaction';reaction.textContent=item.reaction;bubble.append(reaction)}
       line.append(content);
       if(item.mine){const avatar=document.createElement('span');avatar.className='message-mini-avatar message-own-avatar';avatar.textContent='♙';avatar.setAttribute('aria-label','Your profile');line.append(avatar)}
       box.append(line);
@@ -3839,6 +3839,21 @@ header{
 
 #thread-panel .message-reaction{display:inline-flex!important;align-items:center;justify-content:center;min-width:30px;min-height:25px;padding:3px 9px!important;border:1px solid #ff6b8a!important;border-radius:16px!important;background:linear-gradient(135deg,#5b1e38,#35172b)!important;color:#ff7895!important;font-size:17px!important;line-height:1;box-shadow:0 2px 10px rgba(255,75,120,.28)!important}
 #thread-panel .message-bubble{touch-action:manipulation}
+
+/* Compact message reaction: float on the bubble without changing chat alignment */
+#thread-panel .message-bubble{position:relative!important;overflow:visible!important}
+#thread-panel .message-bubble .message-reaction{
+  position:absolute!important;bottom:-8px!important;right:7px!important;left:auto!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#bd8cff!important;font-size:14px!important;line-height:1!important;
+  pointer-events:none!important;z-index:4!important
+}
+#thread-panel .message-bubble.mine .message-reaction{right:7px!important;left:auto!important}
+#thread-panel .message-bubble:not(.mine) .message-reaction{left:7px!important;right:auto!important}
+
 
     /* Like state: recolour the heart only; never draw a coloured tile */
     .post-actions .action.liked,
