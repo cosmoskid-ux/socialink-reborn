@@ -4179,7 +4179,7 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 
 
 <style id="socialink-active-status-final-fix">
-/* Facebook-style active dot: anchored on the avatar's bottom-right edge */
+/* One consistent Facebook-style active dot across Home and Messages */
 #home .portrait:not(.add),
 #home .post-head .avatar,
 #messages-screen .message-person-avatar {
@@ -4192,7 +4192,7 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
   content: "" !important;
   position: absolute !important;
   right: 0 !important;
-  bottom: 3px !important;
+  bottom: 0 !important;
   width: 13px !important;
   height: 13px !important;
   box-sizing: border-box !important;
@@ -4202,10 +4202,6 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
   box-shadow: none !important;
   transform: none !important;
   z-index: 20 !important;
-}
-#home .post-head .avatar::after,
-#messages-screen .message-person-avatar i {
-  bottom: 0 !important;
 }
 #messages-screen .message-person-avatar i { display: block !important; }
 </style>
