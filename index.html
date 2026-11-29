@@ -4245,6 +4245,20 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 #messages-screen .message-people-list::-webkit-scrollbar {
   display: none !important;
 }
+
+/* Spotlight active dot: anchor it to the portrait edge without affecting carousel layout */
+#home .spotlights .story .portrait{
+  position:relative!important;
+  overflow:visible!important;
+}
+#home .spotlights .story .portrait::after{
+  right:-3px!important;
+  bottom:8px!important;
+  width:13px!important;
+  height:13px!important;
+  transform:none!important;
+  z-index:30!important;
+}
 </style>
 
 </body>
