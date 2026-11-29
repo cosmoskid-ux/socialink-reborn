@@ -1671,8 +1671,7 @@ button,a,[role="button"]{
   document.getElementById('spotlight-next').addEventListener('click',()=>openSpotlight(spotlightIndex+1));
 
   document.addEventListener('keydown',event=>{if(!spotlightViewer.classList.contains('open'))return;if(event.key==='Escape')closeSpotlight();if(event.key==='ArrowRight')openSpotlight(spotlightIndex+1);if(event.key==='ArrowLeft')openSpotlight(spotlightIndex-1)});
-  let spotlightTouchX=0;spotlightViewer.addEventListener('touchstart',event=>{spotlightTouchX=event.changedTouches[0].clientX},{passive:true});
-  spotlightViewer.addEventListener('touchend',event=>{const dx=event.changedTouches[0].clientX-spotlightTouchX;if(Math.abs(dx)>65)openSpotlight(spotlightIndex+(dx<0?1:-1))},{passive:true});
+  // Spotlight navigation is arrow-button only; touch gestures never change items.
 
 
   // Spotlight reactions, comments and creator replies (saved on this device)
@@ -3139,6 +3138,7 @@ body.socialink-profile-open #profile-screen{
     window.scrollTo(0,0);
   }
   document.addEventListener('touchstart',event=>{
+    if(document.body.classList.contains('spotlight-open'))return;
     if(event.touches.length!==1)return;
     const target=event.target;
     if(!target.closest('.app, main, #profile-screen'))return;
