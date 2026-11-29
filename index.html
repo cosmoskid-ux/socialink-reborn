@@ -4107,5 +4107,41 @@ $('socialink-help-open-edit')?.addEventListener('click',openHelp);
   },true);
 })();
 </script>
+
+<style id="socialink-like-final-override">
+/* Final override: Like is icon-only; no gold press tile in any state. */
+html body .post-actions > button.action.like,
+html body .post-actions > button.action.like:active,
+html body .post-actions > button.action.like:focus,
+html body .post-actions > button.action.like:focus-visible,
+html body .post-actions > button.action.like.socialink-pressed,
+html body .post-actions > button.action.like.liked,
+html body .post-actions > button.action.like.liked:active,
+html body .post-actions > button.action.like.liked.socialink-pressed {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html body .post-actions > button.action.like .ico {
+  color: #F7FBFD !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+html body .post-actions > button.action.like.liked,
+html body .post-actions > button.action.like.liked .ico {
+  color: #e94f91 !important;
+}
+html body .post-actions > button.action.like::before,
+html body .post-actions > button.action.like::after {
+  content: none !important;
+  display: none !important;
+}
+</style>
 </body>
 </html>
