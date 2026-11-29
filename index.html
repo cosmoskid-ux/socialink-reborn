@@ -1616,7 +1616,7 @@ button,a,[role="button"]{
       <div class="spotlight-comment-list" id="spotlight-comment-list"></div>
       <form class="spotlight-compose" id="spotlight-comment-form"><input id="spotlight-comment-input" maxlength="240" placeholder="Add a comment..." aria-label="Add a Spotlight comment"><button type="submit">Post</button></form>
     </div>
-    <form class="spotlight-compose spotlight-reply-compose" id="spotlight-reply-form"><button class="spotlight-reply-like" id="spotlight-reply-like" type="button" aria-label="Like this Spotlight">♥</button><input id="spotlight-reply-input" type="text" inputmode="text" maxlength="240" placeholder="Reply to this Spotlight..." aria-label="Reply to this Spotlight"><button class="spotlight-emoji-add" id="spotlight-emoji-add" type="button" aria-label="Open emoji keyboard">+</button><button type="submit">Send</button></form>
+    <form class="spotlight-compose spotlight-reply-compose" id="spotlight-reply-form"><button class="spotlight-reply-like" id="spotlight-reply-like" type="button" aria-label="Like this Spotlight">♥</button><input id="spotlight-reply-input" type="text" inputmode="text" maxlength="240" placeholder="Reply to this Spotlight..." aria-label="Reply to this Spotlight"><button class="spotlight-emoji-add" id="spotlight-emoji-add" type="button" aria-label="Open emoji reactions" aria-expanded="false">+</button><button type="submit">Send</button></form><div class="spotlight-emoji-picker" id="spotlight-emoji-picker" aria-label="Choose a reaction" hidden><button type="button">❤️</button><button type="button">😍</button><button type="button">🥰</button><button type="button">😂</button><button type="button">🤣</button><button type="button">😭</button><button type="button">🥹</button><button type="button">😮</button><button type="button">😎</button><button type="button">🤔</button><button type="button">👏</button><button type="button">🙌</button><button type="button">🔥</button><button type="button">💯</button><button type="button">✨</button><button type="button">⭐</button><button type="button">💖</button><button type="button">💕</button><button type="button">💗</button><button type="button">😘</button><button type="button">🤩</button><button type="button">😋</button><button type="button">🤗</button><button type="button">🙏</button><button type="button">👍</button><button type="button">👎</button><button type="button">💀</button><button type="button">🎉</button><button type="button">🥳</button><button type="button">🤝</button><button type="button">💔</button><button type="button">❤️‍🔥</button><button type="button">🌹</button><button type="button">🫶</button><button type="button">😡</button><button type="button">🥱</button></div>
     <div class="spotlight-reply-status" id="spotlight-reply-status" aria-live="polite"></div>
   </div>
   <button class="spotlight-prev" id="spotlight-prev" aria-label="Previous Spotlight">‹</button>
@@ -1726,7 +1726,25 @@ button,a,[role="button"]{
   const spotlightReplyLike=document.getElementById('spotlight-reply-like');
   function syncSpotlightReplyLike(){const item=spotlightItems()[spotlightIndex],liked=!!item&&spotlightLiked.has(item);spotlightReplyLike.classList.toggle('liked',liked);spotlightReplyLike.textContent=liked?'♥':'♡';}
   spotlightReplyLike.addEventListener('click',()=>{const item=spotlightItems()[spotlightIndex];if(!item)return;if(spotlightLiked.has(item))spotlightLiked.delete(item);else spotlightLiked.add(item);syncSpotlightReplyLike();});
-  document.getElementById('spotlight-emoji-add').addEventListener('click',()=>{spotlightReplyInput.focus();const end=spotlightReplyInput.value.length;try{spotlightReplyInput.setSelectionRange(end,end)}catch(e){}});
+  const spotlightEmojiAdd=document.getElementById('spotlight-emoji-add');
+  const spotlightEmojiPicker=document.getElementById('spotlight-emoji-picker');
+  spotlightEmojiAdd.addEventListener('click',()=>{
+    const opening=spotlightEmojiPicker.hidden;
+    spotlightEmojiPicker.hidden=!opening;
+    spotlightEmojiAdd.setAttribute('aria-expanded',String(opening));
+  });
+  spotlightEmojiPicker.addEventListener('click',event=>{
+    const choice=event.target.closest('button');if(!choice)return;
+    const emoji=choice.textContent.trim(),key=spotlightKey('reactions'),data=spotlightStore(key,{}),entry=data[emoji]||{count:0,selected:false};
+    entry.count=Math.max(0,entry.count+(entry.selected?-1:1));entry.selected=!entry.selected;data[emoji]=entry;spotlightSave(key,data);
+    spotlightReplyStatus.textContent=entry.selected?'Reaction added '+emoji:'Reaction removed '+emoji;
+    spotlightEmojiPicker.hidden=true;spotlightEmojiAdd.setAttribute('aria-expanded','false');
+  });
+  document.addEventListener('click',event=>{
+    if(!spotlightEmojiPicker.hidden&&!event.target.closest('#spotlight-emoji-picker')&&!event.target.closest('#spotlight-emoji-add')){
+      spotlightEmojiPicker.hidden=true;spotlightEmojiAdd.setAttribute('aria-expanded','false');
+    }
+  });
   function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2100)}
   document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();toast(el.dataset.toast)}));
   // Follow state is shared between discovery cards and every post by the same account.
@@ -4332,6 +4350,11 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #spotlight-viewer .spotlight-reply-compose>.spotlight-reply-like.liked{color:#ff6f9f!important}
 #spotlight-viewer .spotlight-reply-compose>.spotlight-emoji-add{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;border:1.5px solid rgba(247,251,253,.8)!important;border-radius:50%!important;background:transparent!important;color:#F7FBFD!important;font-size:25px!important;line-height:1!important;font-weight:400!important}
 #spotlight-viewer .spotlight-reply-compose>button[type="submit"]{height:38px!important;border-radius:18px!important;padding:0 12px!important;font-size:11px!important}
+
+#spotlight-viewer .spotlight-emoji-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:min(100%,330px);max-height:210px;overflow-y:auto;overscroll-behavior:contain;margin:6px 0 8px auto;padding:10px;box-sizing:border-box;border:1px solid rgba(247,251,253,.14);border-radius:16px;background:#101b38;box-shadow:0 12px 32px #0008}
+#spotlight-viewer .spotlight-emoji-picker[hidden]{display:none!important}
+#spotlight-viewer .spotlight-emoji-picker button{display:grid;place-items:center;min-width:0;aspect-ratio:1;border:0;border-radius:10px;background:#ffffff0b;color:#F7FBFD!important;font-size:23px;line-height:1;cursor:pointer}
+#spotlight-viewer .spotlight-emoji-picker button:active{background:#f3c96b33;transform:scale(.94)}
 </style>
 </body>
 </html>
