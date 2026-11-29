@@ -1552,9 +1552,6 @@ button,a,[role="button"]{
         <button type="button" class="profile-settings-button" id="profile-settings" aria-label="Profile settings">⚙</button>
       </div>
     </div>
-    <button type="button" class="profile-spotlight-card" id="profile-spotlight">
-      <span class="profile-spotlight-icon">✦</span><span><strong>Your Spotlight</strong><small>Your daily moment belongs here</small></span><span class="profile-card-arrow">›</span>
-    </button>
     <div class="profile-tabs" role="tablist" aria-label="Profile content">
       <button type="button" class="profile-tab active" data-profile-tab="posts" role="tab" aria-selected="true">▦ <span>Posts</span></button>
       <button type="button" class="profile-tab" data-profile-tab="reels" role="tab" aria-selected="false">▷ <span>Reels</span></button>
@@ -1800,7 +1797,6 @@ button,a,[role="button"]{
       try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(location.href);toast('Profile link copied')}}catch(e){if(e.name!=='AbortError')toast('Sharing is unavailable here')}
     });
     document.getElementById('profile-settings').addEventListener('click',()=>toast('More profile settings are coming soon ✦'));
-    document.getElementById('profile-spotlight').addEventListener('click',()=>toast('Create a Spotlight from the ＋ button ✦'));
     document.querySelectorAll('[data-profile-tab]').forEach(tab=>tab.addEventListener('click',()=>{
       document.querySelectorAll('[data-profile-tab]').forEach(x=>{x.classList.toggle('active',x===tab);x.setAttribute('aria-selected',String(x===tab))});
       const label=tab.dataset.profileTab;
