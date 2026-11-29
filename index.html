@@ -3869,45 +3869,23 @@ $('socialink-help-open-edit')?.addEventListener('click',openHelp);
 
 <script id="socialink-avatar-independent-fix">
 (function(){
-  function launch(){
-    var old=document.getElementById('socialink-avatar-maker');
-    if(old){old.remove();}
-    var modal=document.createElement('section');
-    modal.id='socialink-avatar-maker';
-    modal.className='socialink-feature-overlay';
-    modal.style.cssText='position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:14px;background:rgba(3,2,9,.94);overflow:auto';
-    modal.innerHTML='<div style="width:min(100%,520px);max-height:92vh;overflow:auto;background:#100d19;color:#F7FBFD;border:1px solid #8a7040;border-radius:20px;padding:18px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:19px">Anime Avatar Studio</strong><button type="button" data-avatar-close style="background:#282033;color:#fff;border:0;border-radius:10px;padding:9px 13px">✕</button></div><p style="color:#c5b9d0;font-size:13px">Build your character piece by piece. No AI generation.</p><div style="display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center"><div id="socialink-avatar-fallback-preview" style="height:160px;border-radius:16px;background:#211831;display:grid;place-items:center;font-size:70px">✦</div><div style="display:grid;gap:10px"><label>Hair colour <select id="avatar-fallback-hair"><option value="#302039">Midnight</option><option value="#7b3d32">Chestnut</option><option value="#d8b35d">Golden</option><option value="#5b70b5">Indigo</option><option value="#d28aa8">Rose</option><option value="#171321">Black</option><option value="#d8d6df">Silver</option></select></label><label>Eye colour <select id="avatar-fallback-eyes"><option value="#493a8e">Violet</option><option value="#397b70">Emerald</option><option value="#3973a8">Ocean</option><option value="#8b5436">Amber</option></select></label><label>Skin tone <select id="avatar-fallback-skin"><option value="#f1c8ae">Warm peach</option><option value="#d99d7b">Golden tan</option><option value="#98664f">Deep brown</option><option value="#f3d8c8">Soft ivory</option><option value="#704735">Rich umber</option></select></label><label>Outfit <select id="avatar-fallback-outfit"><option value="#49376a">Galaxy purple</option><option value="#244b60">Ocean blue</option><option value="#314d3c">Forest green</option><option value="#7b354e">Rose red</option><option value="#b18b50">Warm gold</option></select></label></div></div><div style="display:flex;gap:10px;margin-top:18px"><button type="button" data-avatar-close style="flex:1;padding:13px;border-radius:12px;background:#282033;color:#fff;border:1px solid #51445e">Cancel</button><button type="button" id="socialink-avatar-fallback-use" style="flex:1;padding:13px;border-radius:12px;background:#d6b45d;color:#21162a;font-weight:800;border:0">Use avatar</button></div></div>';
-    var hair=modal.querySelector('#avatar-fallback-hair'),eyes=modal.querySelector('#avatar-fallback-eyes'),skin=modal.querySelector('#avatar-fallback-skin'),outfit=modal.querySelector('#avatar-fallback-outfit'),preview=modal.querySelector('#socialink-avatar-fallback-preview');
-    function render(){
-      var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200"><rect width="160" height="200" rx="18" fill="#171321"/><path d="M25 200 Q28 130 80 128 Q132 130 135 200" fill="'+outfit.value+'"/><path d="M35 80 Q22 15 80 12 Q138 15 125 80 L118 150 L42 150Z" fill="'+hair.value+'"/><ellipse cx="80" cy="83" rx="43" ry="54" fill="'+skin.value+'"/><path d="M37 70 Q45 10 82 23 Q121 13 124 72 Q93 48 37 70Z" fill="'+hair.value+'"/><ellipse cx="63" cy="82" rx="7" ry="11" fill="'+eyes.value+'"/><ellipse cx="97" cy="82" rx="7" ry="11" fill="'+eyes.value+'"/><path d="M68 111 Q80 120 92 111" fill="none" stroke="#9b4858" stroke-width="3" stroke-linecap="round"/><path d="M54 67 Q63 60 72 67 M88 67 Q97 60 106 67" fill="none" stroke="#24182b" stroke-width="4" stroke-linecap="round"/></svg>';
-      preview.innerHTML='<img alt="Anime avatar preview" style="width:100%;height:100%;object-fit:contain" src="data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)+'">';
+  const button=document.getElementById('socialink-avatar-maker-button');
+  if(!button)return;
+  button.removeAttribute('onclick');
+  button.addEventListener('click',function(event){
+    event.preventDefault();
+    const open=window.socialinkOpenAvatarMaker;
+    if(typeof open!=='function'){
+      console.error('Anime Character Studio did not initialise.');
+      alert('Anime Character Studio could not load. Please refresh Socialink and try again.');
+      return;
     }
-    [hair,eyes,skin,outfit].forEach(function(el){el.style.cssText='width:100%;padding:8px;border-radius:8px;background:#211831;color:#fff;border:1px solid #51445e';el.addEventListener('change',render)});
-    render();
-    modal.querySelectorAll('[data-avatar-close]').forEach(function(b){b.addEventListener('click',function(){modal.remove()})});
-    modal.querySelector('#socialink-avatar-fallback-use').addEventListener('click',function(){
-      var img=preview.querySelector('img');
-      window.socialinkAnimeAvatarPending=img?img.src:'';
-      var target=document.getElementById('socialink-edit-photo-preview');
-      if(target&&img){target.replaceChildren(img.cloneNode());target.firstChild.style.cssText='width:100%;height:100%;object-fit:cover'}
-      modal.remove();
-      var note=document.createElement('div');note.textContent='Avatar ready. Press Save changes to apply it to your profile.';note.style.cssText='position:fixed;z-index:2147483001;bottom:24px;left:12px;right:12px;padding:13px;background:#d6b45d;color:#21162a;border-radius:12px;text-align:center;font-weight:700';document.body.append(note);setTimeout(function(){note.remove()},2800);
-    });
-    document.body.append(modal);
-  }
-  var avatarButton=document.getElementById('socialink-avatar-maker-button');
-  if(avatarButton){
-    avatarButton.addEventListener('click',function(event){
-      event.preventDefault();
-      try{
-        if(typeof window.socialinkOpenAvatarMaker==='function') window.socialinkOpenAvatarMaker();
-        else launch();
-      }catch(error){
-        launch();
-      }
-    });
-  }
-  window.socialinkOpenAvatarMaker=window.socialinkOpenAvatarMaker||launch;
+    try{open();}
+    catch(error){
+      console.error('Anime Character Studio error:',error);
+      alert('The Anime Character Studio hit an error while opening. Please refresh and try again.');
+    }
+  });
 })();
 </script>
 
