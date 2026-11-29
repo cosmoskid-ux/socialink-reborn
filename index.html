@@ -3883,7 +3883,7 @@ $('socialink-help-open-edit')?.addEventListener('click',openHelp);
     try{open();}
     catch(error){
       console.error('Anime Character Studio error:',error);
-      alert('The Anime Character Studio hit an error while opening. Please refresh and try again.');
+      alert('Anime Studio error: '+(error&&error.message?error.message:String(error))+'\\n'+(error&&error.stack?error.stack.split('\\n').slice(0,3).join('\\n'):''));
     }
   });
 })();
