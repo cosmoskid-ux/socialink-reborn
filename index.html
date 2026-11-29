@@ -1713,7 +1713,7 @@ button,a,[role="button"]{
   });
   document.getElementById('spotlight-reply-form').addEventListener('submit',event=>{
     event.preventDefault();const input=document.getElementById('spotlight-reply-input'),value=input.value.trim();if(!value)return;
-    if(Array.from(value).length>0&&Array.from(value).every(char=>/\p{Extended_Pictographic}/u.test(char)||/[\uFE0F\u200D]/u.test(char)))
+    if(Array.from(value).length>0&&Array.from(value).every(char=>/\p{Extended_Pictographic}/u.test(char)||/[\uFE0F\u200D]/u.test(char))){
       const key=spotlightKey('reactions'),data=spotlightStore(key,{}),entry=data[value]||{count:0,selected:false};
       entry.count=Math.max(0,entry.count+(entry.selected?-1:1));entry.selected=!entry.selected;data[value]=entry;spotlightSave(key,data);
       spotlightReplyStatus.textContent='Reaction added ✦';
