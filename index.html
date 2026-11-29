@@ -1605,7 +1605,7 @@ button,a,[role="button"]{
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="spotlight-viewer" id="spotlight-viewer" aria-hidden="true">
-  <button class="spotlight-close" id="spotlight-close" aria-label="Close Spotlight">×</button>
+  <button class="spotlight-close" id="spotlight-close" aria-label="Exit Spotlight">←</button>
   <div class="spotlight-progress"><span></span></div>
   <div class="spotlight-viewer-content" id="spotlight-viewer-content"></div>
   <div class="spotlight-viewer-bottom"><div id="spotlight-viewer-user"></div><button id="spotlight-like" class="spotlight-like" type="button">♡ Like</button></div>
@@ -1648,9 +1648,9 @@ button,a,[role="button"]{
     spotlightUser.innerHTML='<strong>'+name+'</strong><small>Spotlight ✦</small>';
     spotlightLike.classList.toggle('liked',spotlightLiked.has(item));
     spotlightLike.textContent=spotlightLiked.has(item)?'♥ Liked':'♡ Like';
-    spotlightViewer.classList.add('open');spotlightViewer.setAttribute('aria-hidden','false');renderSpotlightSocial();
+    spotlightViewer.classList.add('open');document.body.classList.add('spotlight-open');spotlightViewer.setAttribute('aria-hidden','false');renderSpotlightSocial();
   }
-  function closeSpotlight(){spotlightViewer.classList.remove('open');spotlightViewer.setAttribute('aria-hidden','true');const video=spotlightContent.querySelector('video');if(video)video.pause()}
+  function closeSpotlight(){spotlightViewer.classList.remove('open');document.body.classList.remove('spotlight-open');spotlightViewer.setAttribute('aria-hidden','true');const video=spotlightContent.querySelector('video');if(video)video.pause()}
   document.querySelectorAll('.spotlights .story .star').forEach(star=>{
     star.style.pointerEvents='auto';
     star.addEventListener('click',event=>{
@@ -4278,6 +4278,38 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
   z-index:31!important;
   pointer-events:none!important;
 }
+</style>
+
+
+<style id="socialink-spotlight-immersive-fullscreen">
+/* Immersive Spotlight: edge-to-edge viewer with a single top-left exit arrow. */
+html,body{min-height:100%;}
+body.spotlight-open{overflow:hidden!important;}
+body.spotlight-open .bottom-nav{display:none!important;}
+#spotlight-viewer.spotlight-viewer{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+  height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;box-sizing:border-box!important;
+  display:none;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
+  overflow:hidden!important;background:#050b24!important;z-index:2147483000!important;
+}
+#spotlight-viewer.spotlight-viewer.open{display:flex!important;}
+#spotlight-viewer .spotlight-viewer-content{
+  order:1;flex:1 1 auto!important;min-height:0!important;width:100%!important;height:auto!important;
+  max-height:none!important;border-radius:0!important;margin:0!important;
+}
+#spotlight-viewer .spotlight-viewer-content video{width:100%!important;height:100%!important;object-fit:cover!important;}
+#spotlight-viewer .spotlight-close{
+  position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 13px)!important;left:12px!important;right:auto!important;
+  width:42px!important;height:42px!important;display:grid!important;place-items:center!important;
+  padding:0!important;border:0!important;border-radius:50%!important;background:#0006!important;
+  color:#F7FBFD!important;font-size:27px!important;line-height:1!important;z-index:20!important;
+}
+#spotlight-viewer .spotlight-progress{top:calc(env(safe-area-inset-top,0px) + 7px)!important;left:64px!important;right:14px!important;z-index:10!important;}
+#spotlight-viewer .spotlight-viewer-bottom{order:2;flex:0 0 auto;width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:10px 16px 8px!important;background:#050b24!important;}
+#spotlight-viewer .spotlight-social{order:3;flex:0 1 auto;width:100%!important;max-width:none!important;max-height:32dvh!important;box-sizing:border-box!important;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 8px)!important;background:#050b24!important;}
+#spotlight-viewer .spotlight-prev,#spotlight-viewer .spotlight-next{z-index:12!important;}
+@media(max-height:700px){#spotlight-viewer .spotlight-viewer-content{height:auto!important;flex:1 1 auto!important}#spotlight-viewer .spotlight-social{max-height:29dvh!important}}
 </style>
 
 </body>
