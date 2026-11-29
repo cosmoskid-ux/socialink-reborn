@@ -4103,22 +4103,22 @@ html body .post-actions > button.action.like::after {
 </style>
 
 <style id="socialink-reel-like-colour-fix">
-/* Reel likes: show a clear pink-purple selected state without a square tile. */
+/* Reel likes: change only the icon/count colour; never draw a circle or tile. */
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like],
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like]:active,
 html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked {
-  color: #ff6fae !important;
-  background: rgba(190, 54, 125, .22) !important;
-  border: 1px solid rgba(255, 111, 174, .42) !important;
-  border-radius: 22px !important;
-  box-shadow: 0 0 12px rgba(233, 79, 145, .16) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked,
 html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked .rail-glyph,
 html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small {
   color: #ff6fae !important;
-}
-html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like]:not(.liked) {
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  box-shadow: none !important;
 }
 </style>
 
