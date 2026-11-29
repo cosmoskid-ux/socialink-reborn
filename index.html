@@ -4179,8 +4179,7 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 
 
 <style id="socialink-active-status-final-fix">
-/* Active status alignment: keep the indicator attached to the avatar without covering it */
-/* Home Spotlight and feed avatars */
+/* Facebook-inspired active indicator: solid green dot attached to avatar edge */
 #home .spotlights,
 #home .story,
 #home .post-head,
@@ -4196,25 +4195,25 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
   overflow: visible !important;
 }
 #home .portrait:not(.add)::after,
-#home .post-head .avatar::after {
+#home .post-head .avatar::after,
+#messages-screen .message-person-avatar i {
   content: "" !important;
   position: absolute !important;
-  width: 11px !important;
-  height: 11px !important;
-  right: -11px !important;
-  bottom: 5px !important;
+  width: 12px !important;
+  height: 12px !important;
+  right: -3px !important;
+  bottom: 3px !important;
+  box-sizing: border-box !important;
+  border: 2px solid #100d19 !important;
+  border-radius: 50% !important;
+  background: #31c76a !important;
+  box-shadow: none !important;
   transform: none !important;
   z-index: 20 !important;
 }
 #home .post-head .avatar::after { bottom: 1px !important; }
 #messages-screen .message-person-avatar i {
-  position: absolute !important;
-  width: 11px !important;
-  height: 11px !important;
-  right: -11px !important;
-  bottom: 2px !important;
-  transform: none !important;
-  z-index: 20 !important;
+  display: block !important;
 }
 </style>
 
