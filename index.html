@@ -2158,11 +2158,28 @@ button,a,[role="button"]{
     const reply=event.target.closest('[data-reply-index]');
     if(reply){const item=(chats[activeThread]||[])[Number(reply.dataset.replyIndex)];if(item){replyTarget={text:item.text,mine:item.mine};syncReplyPreview();document.getElementById('message-input').focus()}}
   });
+  function likeMessageOnDoubleTap(bubble){
+    const line=bubble?.closest('.message-line');if(!line)return;
+    const index=Number(line.dataset.messageIndex),item=(chats[activeThread]||[])[index];if(!item)return;
+    item.reaction='❤️';
+    drawThread();
+  }
   threadMessages.addEventListener('dblclick',event=>{
     const bubble=event.target.closest('.message-bubble');if(!bubble)return;
-    const line=bubble.closest('.message-line'),content=line?.querySelector('.message-content');
-    if(content)showMessageReactions([...line.parentElement.children].indexOf(line),content);
+    likeMessageOnDoubleTap(bubble);
   });
+  let lastMessageTapAt=0,lastMessageTapBubble=null;
+  threadMessages.addEventListener('touchend',event=>{
+    const bubble=event.target.closest('.message-bubble');if(!bubble)return;
+    const now=Date.now();
+    if(bubble===lastMessageTapBubble&&now-lastMessageTapAt<320){
+      event.preventDefault();
+      lastMessageTapAt=0;lastMessageTapBubble=null;
+      likeMessageOnDoubleTap(bubble);
+    }else{
+      lastMessageTapAt=now;lastMessageTapBubble=bubble;
+    }
+  },{passive:false});
   let lastTouchAt=0,lastTouchBubble=null;
   let longPressTimer=null,longPressTriggered=false,longPressStartX=0,longPressStartY=0;
   let messageActionMenu=null;
