@@ -3095,6 +3095,7 @@ body.socialink-profile-open #profile-screen{
     <div class="edit-field"><label for="socialink-edit-handle">Username</label><input id="socialink-edit-handle" maxlength="24" autocomplete="username" placeholder="yourusername"><span class="edit-hint">Your username appears with @ on your profile.</span></div>
     <div class="edit-field"><label for="socialink-edit-bio">Bio</label><textarea id="socialink-edit-bio" maxlength="160" placeholder="Tell people a little about yourself"></textarea><span class="edit-hint">Up to 160 characters</span></div>
     <button type="button" class="atmosphere-open-btn" id="socialink-atmosphere-open"><span>✧</span><span><strong>Profile Atmosphere</strong><small>Choose a background for your universe</small></span><span class="atmosphere-chevron">›</span></button>
+    <button type="button" class="socialink-extra-button" id="socialink-avatar-maker-button"><span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span></button>
     <button type="button" class="edit-save" id="socialink-edit-save">Save changes</button>
     <button type="button" class="edit-cancel" id="socialink-edit-cancel">Cancel</button>
   </div>
@@ -3732,7 +3733,9 @@ header{
  const editBody=document.querySelector('#socialink-edit-page .edit-body');
  if(editBody&&!$('socialink-avatar-maker-button')){
    const avatarBtn=document.createElement('button');avatarBtn.type='button';avatarBtn.className='socialink-extra-button';avatarBtn.id='socialink-avatar-maker-button';avatarBtn.innerHTML='<span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span>';const atmosphere=$('socialink-atmosphere-open');atmosphere?.after(avatarBtn);
-   const helpBtn=document.createElement('button');helpBtn.type='button';helpBtn.className='socialink-extra-button';helpBtn.id='socialink-help-open-edit';helpBtn.innerHTML='<span class="extra-icon">ⓘ</span><span><strong>Socialink Help Center</strong><small>Guides, account help and common questions</small></span>';avatarBtn.after(helpBtn);
+ }
+ if(editBody&&!$('socialink-help-open-edit')){
+   const helpBtn=document.createElement('button');helpBtn.type='button';helpBtn.className='socialink-extra-button';helpBtn.id='socialink-help-open-edit';helpBtn.innerHTML='<span class="extra-icon">ⓘ</span><span><strong>Socialink Help Center</strong><small>Guides, account help and common questions</small></span>';const avatarBtn=$('socialink-avatar-maker-button');(avatarBtn||$('socialink-atmosphere-open'))?.after(helpBtn);
  }
  const profileActions=document.querySelector('#profile-screen .profile-actions');
  if(profileActions&&!$('socialink-help-open-profile')){const b=document.createElement('button');b.type='button';b.className='profile-share-button';b.id='socialink-help-open-profile';b.textContent='Help';profileActions.append(b)}
