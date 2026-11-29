@@ -1329,7 +1329,7 @@ button,a,[role="button"]{
 .profile-spotlight-card>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:2px}
 .profile-spotlight-card strong{font-size:13px}.profile-spotlight-card small{font-size:10px;color:#a99db7}
 .profile-card-arrow{font-size:25px;color:#c6b6d6}
-.profile-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.profile-tabs{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
 .profile-tab{height:48px;border:0;border-bottom:2px solid transparent;background:transparent;color:#a99db7;font-size:18px}
 .profile-tab span{font-size:11px;margin-left:4px}
 .profile-tab.active{color:#f3c96b;border-bottom-color:#f3c96b}
@@ -1554,13 +1554,13 @@ button,a,[role="button"]{
     </div>
     <div class="profile-tabs" role="tablist" aria-label="Profile content">
       <button type="button" class="profile-tab active" data-profile-tab="posts" role="tab" aria-selected="true">▦ <span>Posts</span></button>
-      <button type="button" class="profile-tab" data-profile-tab="reels" role="tab" aria-selected="false">▷ <span>Reels</span></button>
       <button type="button" class="profile-tab" data-profile-tab="saved" role="tab" aria-selected="false">▣ <span>Saved</span></button>
     </div>
     <div class="profile-content" id="profile-content"><div class="profile-empty"><span>✧</span><strong>Your story starts here</strong><small>Your posts will appear here when you share them.</small></div></div>
   </section>
   <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-item active" data-screen="Home"><span class="nav-icon">⌂</span><span>Home</span></button>
+    <button class="nav-item" data-screen="Reels"><span class="nav-icon">▷</span><span>Reels</span></button>
     <button class="create" id="create-button" aria-label="Open create menu" aria-haspopup="menu" aria-expanded="false">＋</button>
     <button class="nav-item" data-screen="Messages"><span class="nav-icon">✉</span><span>Messages</span></button>
     <button class="nav-item" data-screen="Your Page" onclick="(function(){var p=document.getElementById('profile-screen');if(p){p.hidden=false;p.removeAttribute('hidden');p.style.setProperty('display','block','important');p.style.setProperty('visibility','visible','important');}document.body.classList.add('socialink-profile-open');document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n===event.currentTarget);});document.querySelectorAll('main > .section,main > .feed').forEach(function(n){n.style.display='none';});})();"><span class="nav-icon">♙</span><span>Your Page</span></button>
