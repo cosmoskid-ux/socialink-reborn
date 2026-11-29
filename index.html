@@ -2356,7 +2356,7 @@ button,a,[role="button"]{
       const line=bubble.closest('.message-line');
       const index=Number(line?.dataset.messageIndex);
       const item=(chats[activeThread]||[])[index];
-      if(item){item.reaction='❤️';drawThread()}
+      if(item){item.reaction=item.reaction==='❤️'?'':'❤️';drawThread()}
       lastTouchAt=0;lastTouchBubble=null;
     }else{lastTouchAt=now;lastTouchBubble=bubble}
   },{passive:false});
