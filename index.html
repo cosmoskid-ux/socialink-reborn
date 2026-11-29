@@ -4177,5 +4177,46 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 }
 </style>
 
+
+<style id="socialink-active-status-final-fix">
+/* Active status alignment: keep the indicator attached to the avatar without covering it */
+/* Home Spotlight and feed avatars */
+#home .spotlights,
+#home .story,
+#home .post-head,
+#home .post-card .post-head,
+#messages-screen .message-people-list,
+#messages-screen .message-person {
+  overflow: visible !important;
+}
+#home .portrait:not(.add),
+#home .post-head .avatar,
+#messages-screen .message-person-avatar {
+  position: relative !important;
+  overflow: visible !important;
+}
+#home .portrait:not(.add)::after,
+#home .post-head .avatar::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 11px !important;
+  height: 11px !important;
+  right: -11px !important;
+  bottom: 5px !important;
+  transform: none !important;
+  z-index: 20 !important;
+}
+#home .post-head .avatar::after { bottom: 1px !important; }
+#messages-screen .message-person-avatar i {
+  position: absolute !important;
+  width: 11px !important;
+  height: 11px !important;
+  right: -11px !important;
+  bottom: 2px !important;
+  transform: none !important;
+  z-index: 20 !important;
+}
+</style>
+
 </body>
 </html>
