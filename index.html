@@ -2158,28 +2158,6 @@ button,a,[role="button"]{
     const reply=event.target.closest('[data-reply-index]');
     if(reply){const item=(chats[activeThread]||[])[Number(reply.dataset.replyIndex)];if(item){replyTarget={text:item.text,mine:item.mine};syncReplyPreview();document.getElementById('message-input').focus()}}
   });
-  function likeMessageOnDoubleTap(bubble){
-    const line=bubble?.closest('.message-line');if(!line)return;
-    const index=Number(line.dataset.messageIndex),item=(chats[activeThread]||[])[index];if(!item)return;
-    item.reaction='❤️';
-    drawThread();
-  }
-  threadMessages.addEventListener('dblclick',event=>{
-    const bubble=event.target.closest('.message-bubble');if(!bubble)return;
-    likeMessageOnDoubleTap(bubble);
-  });
-  let lastMessageTapAt=0,lastMessageTapBubble=null;
-  threadMessages.addEventListener('touchend',event=>{
-    const bubble=event.target.closest('.message-bubble');if(!bubble)return;
-    const now=Date.now();
-    if(bubble===lastMessageTapBubble&&now-lastMessageTapAt<320){
-      event.preventDefault();
-      lastMessageTapAt=0;lastMessageTapBubble=null;
-      likeMessageOnDoubleTap(bubble);
-    }else{
-      lastMessageTapAt=now;lastMessageTapBubble=bubble;
-    }
-  },{passive:false});
   let lastTouchAt=0,lastTouchBubble=null;
   let longPressTimer=null,longPressTriggered=false,longPressStartX=0,longPressStartY=0;
   let messageActionMenu=null;
@@ -2328,9 +2306,12 @@ button,a,[role="button"]{
   threadMessages.addEventListener('touchend',event=>{
     const bubble=event.target.closest('.message-bubble');if(!bubble)return;
     const now=Date.now();
-    if(lastTouchBubble===bubble&&now-lastTouchAt<330){
-      event.preventDefault();const line=bubble.closest('.message-line'),content=line?.querySelector('.message-content');
-      if(content)showMessageReactions([...line.parentElement.children].indexOf(line),content);
+    if(lastTouchBubble===bubble&&now-lastTouchAt<400){
+      event.preventDefault();
+      const line=bubble.closest('.message-line');
+      const index=Number(line?.dataset.messageIndex);
+      const item=(chats[activeThread]||[])[index];
+      if(item){item.reaction='❤️';drawThread()}
       lastTouchAt=0;lastTouchBubble=null;
     }else{lastTouchAt=now;lastTouchBubble=bubble}
   },{passive:false});
@@ -3810,6 +3791,9 @@ header{
 .socialink-game-score{display:flex;justify-content:center;gap:20px;font-weight:900;font-size:13px;color:#e8cd83}
 
 
+
+#thread-panel .message-reaction{display:inline-flex!important;align-items:center;justify-content:center;min-width:30px;min-height:25px;padding:3px 9px!important;border:1px solid #ff6b8a!important;border-radius:16px!important;background:linear-gradient(135deg,#5b1e38,#35172b)!important;color:#ff7895!important;font-size:17px!important;line-height:1;box-shadow:0 2px 10px rgba(255,75,120,.28)!important}
+#thread-panel .message-bubble{touch-action:manipulation}
 </style>
 
 <script id="socialink-avatar-help-games-script">
