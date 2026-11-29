@@ -4213,8 +4213,9 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 #home .spotlights .story .portrait::after {
   content: "" !important;
   position: absolute !important;
-  right: 0 !important;
-  bottom: 0 !important;
+  /* Match the already-approved Home portrait indicator: overlap the edge by 2px */
+  right: -11px !important;
+  bottom: 5px !important;
   width: 13px !important;
   height: 13px !important;
   box-sizing: border-box !important;
