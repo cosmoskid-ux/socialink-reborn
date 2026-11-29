@@ -3095,7 +3095,7 @@ body.socialink-profile-open #profile-screen{
     <div class="edit-field"><label for="socialink-edit-handle">Username</label><input id="socialink-edit-handle" maxlength="24" autocomplete="username" placeholder="yourusername"><span class="edit-hint">Your username appears with @ on your profile.</span></div>
     <div class="edit-field"><label for="socialink-edit-bio">Bio</label><textarea id="socialink-edit-bio" maxlength="160" placeholder="Tell people a little about yourself"></textarea><span class="edit-hint">Up to 160 characters</span></div>
     <button type="button" class="atmosphere-open-btn" id="socialink-atmosphere-open"><span>✧</span><span><strong>Profile Atmosphere</strong><small>Choose a background for your universe</small></span><span class="atmosphere-chevron">›</span></button>
-    <button type="button" class="socialink-extra-button" id="socialink-avatar-maker-button"><span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span></button>
+    <button type="button" class="socialink-extra-button" id="socialink-avatar-maker-button" onclick="window.socialinkOpenAvatarMaker && window.socialinkOpenAvatarMaker()"><span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span></button>
     <button type="button" class="edit-save" id="socialink-edit-save">Save changes</button>
     <button type="button" class="edit-cancel" id="socialink-edit-cancel">Cancel</button>
   </div>
@@ -3732,7 +3732,7 @@ header{
  const $=id=>document.getElementById(id);
  const editBody=document.querySelector('#socialink-edit-page .edit-body');
  if(editBody&&!$('socialink-avatar-maker-button')){
-   const avatarBtn=document.createElement('button');avatarBtn.type='button';avatarBtn.className='socialink-extra-button';avatarBtn.id='socialink-avatar-maker-button';avatarBtn.innerHTML='<span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span>';const atmosphere=$('socialink-atmosphere-open');atmosphere?.after(avatarBtn);
+   const avatarBtn=document.createElement('button');avatarBtn.type='button';avatarBtn.className='socialink-extra-button';avatarBtn.id='socialink-avatar-maker-button';avatarBtn.onclick=()=>window.socialinkOpenAvatarMaker?.();avatarBtn.innerHTML='<span class="extra-icon">✧</span><span><strong>Create anime avatar</strong><small>Design a Japanese-inspired illustrated profile character</small></span>';const atmosphere=$('socialink-atmosphere-open');atmosphere?.after(avatarBtn);
  }
  if(editBody&&!$('socialink-help-open-edit')){
    const helpBtn=document.createElement('button');helpBtn.type='button';helpBtn.className='socialink-extra-button';helpBtn.id='socialink-help-open-edit';helpBtn.innerHTML='<span class="extra-icon">ⓘ</span><span><strong>Socialink Help Center</strong><small>Guides, account help and common questions</small></span>';const avatarBtn=$('socialink-avatar-maker-button');(avatarBtn||$('socialink-atmosphere-open'))?.after(helpBtn);
@@ -3777,6 +3777,7 @@ header{
    modal.querySelector('#socialink-avatar-save').addEventListener('click',()=>{const avatar=svgAvatar($('avatar-hair').value,$('avatar-eyes').value,$('avatar-skin').value,$('avatar-outfit').value,$('avatar-hair-style').value,$('avatar-fringe').value,$('avatar-accessory').value,$('avatar-expression').value,$('avatar-face').value,$('avatar-bg').value,$('avatar-outfit-style').value);window.socialinkAnimeAvatarPending=avatar;const preview=$('socialink-edit-photo-preview');if(preview){preview.replaceChildren();const img=document.createElement('img');img.src=avatar;img.alt='Anime avatar';img.style.cssText='width:100%;height:100%;object-fit:cover';preview.append(img)}modal.remove();toastSafe('Avatar ready. Press Save changes to apply it to your profile.')});
    document.body.append(modal);
  }
+ window.socialinkOpenAvatarMaker=openAvatarMaker;
  function toastSafe(msg){const t=document.querySelector('.toast');if(t){t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}}
  function openHelp(){
    $('socialink-help-center')?.remove();const modal=document.createElement('section');modal.id='socialink-help-center';modal.className='socialink-feature-overlay';
