@@ -3066,7 +3066,7 @@ body.socialink-profile-open #profile-screen{
     const title=document.getElementById('screen-title');
     if(title)title.textContent=name;
     nav.forEach(button=>button.classList.toggle('active',button.dataset.screen===name));
-    window.scrollTo({top:0,behavior:'smooth'});
+    window.scrollTo(0,0);
   }
   document.addEventListener('touchstart',event=>{
     if(event.touches.length!==1)return;
