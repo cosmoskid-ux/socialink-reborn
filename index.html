@@ -1364,6 +1364,18 @@ button,a,[role="button"]{
     .future-art:after{background:linear-gradient(110deg,#67cbd8,#25385e);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
     @media(max-width:560px){.socialink-anime-studio{padding:13px!important}.socialink-avatar-full-preview{height:44vh!important;min-height:290px!important}.avatar-swatch{width:39px;height:39px}}
 </style>
+
+<style id="socialink-button-press-feedback">
+/* Immediate visible feedback while a button is being pressed. */
+button:active,
+[role="button"]:active,
+a:active {
+  box-shadow: inset 0 0 0 999px rgba(214,180,93,.20) !important;
+  filter: brightness(1.12) saturate(1.12) !important;
+  transition: filter 70ms ease, box-shadow 70ms ease !important;
+}
+</style>
+
 </head>
 <body>
 <div class="app">
