@@ -3788,7 +3788,13 @@ header{
  }
  ['socialink-edit-back','socialink-edit-cancel'].forEach(id=>$(id)?.addEventListener('click',()=>{window.socialinkAnimeAvatarPending=''}));
  $('socialink-choose-photo')?.addEventListener('click',()=>{window.socialinkAnimeAvatarPending=''});
- $('socialink-avatar-maker-button')?.addEventListener('click',openAvatarMaker);
+ document.addEventListener('click',event=>{
+   const trigger=event.target.closest('#socialink-avatar-maker-button');
+   if(!trigger)return;
+   event.preventDefault();
+   event.stopPropagation();
+   openAvatarMaker();
+ },true);
  $('socialink-help-open-edit')?.addEventListener('click',openHelp);
  $('socialink-help-open-profile')?.addEventListener('click',openHelp);
  // Replace the placeholder game list with the complete Socialink game catalogue.
