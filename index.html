@@ -4159,21 +4159,21 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 .reel-double-tap-heart{position:absolute;z-index:20;pointer-events:none;transform:translate(-50%,-50%) scale(.35);font-size:clamp(66px,18vw,104px);line-height:1;color:#8b3dff;-webkit-text-fill-color:#8b3dff;-webkit-text-stroke:1px #8b3dff;text-shadow:0 0 10px rgba(139,61,255,.95),0 0 26px rgba(112,65,255,.85),0 0 42px rgba(45,210,255,.38);filter:drop-shadow(0 5px 18px rgba(0,0,0,.4));animation:reelDoubleTapPop .62s ease-out forwards}
 @keyframes reelDoubleTapPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-50%) scale(.96)}100%{opacity:0;transform:translate(-50%,-65%) scale(.9)}}
 
-/* Keep active-presence indicators physically attached to avatar edges */
+/* Active status sits just outside the avatar edge, touching but not covering it */
 #home .portrait:not(.add){position:relative!important;overflow:visible!important}
 #home .portrait:not(.add)::after{
-  right:-2px!important;bottom:5px!important;
-  transform:translate(25%,25%)!important;
+  right:-11px!important;bottom:5px!important;
+  transform:none!important;
 }
 #home .post-head .avatar{position:relative!important;overflow:visible!important}
 #home .post-head .avatar::after{
-  right:-2px!important;bottom:1px!important;
-  transform:translate(25%,25%)!important;
+  right:-11px!important;bottom:1px!important;
+  transform:none!important;
 }
 #messages-screen .message-person-avatar{position:relative!important;overflow:visible!important}
 #messages-screen .message-person-avatar i{
-  right:0!important;bottom:0!important;
-  transform:translate(25%,25%)!important;
+  right:-11px!important;bottom:2px!important;
+  transform:none!important;
 }
 </style>
 
