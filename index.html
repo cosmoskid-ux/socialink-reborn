@@ -1374,6 +1374,14 @@ a:active {
   filter: brightness(1.12) saturate(1.12) !important;
   transition: filter 70ms ease, box-shadow 70ms ease !important;
 }
+button.socialink-pressed,
+[role="button"].socialink-pressed,
+a.socialink-pressed {
+  background-color: rgba(214,180,93,.30) !important;
+  box-shadow: inset 0 0 0 2px #d6b45d, 0 0 0 2px rgba(214,180,93,.28) !important;
+  filter: brightness(1.25) saturate(1.2) !important;
+  transform: scale(.97) !important;
+}
 </style>
 
 </head>
@@ -4027,5 +4035,32 @@ $('socialink-help-open-edit')?.addEventListener('click',openHelp);
 </script>
 
 
+
+<script id="socialink-reliable-press-feedback">
+(function(){
+  let pressed = null;
+  function release(){
+    if(pressed){ pressed.classList.remove('socialink-pressed'); pressed=null; }
+  }
+  document.addEventListener('pointerdown',function(event){
+    const target=event.target && event.target.closest ? event.target.closest('button,a,[role="button"]') : null;
+    if(!target || target.disabled) return;
+    release();
+    pressed=target;
+    target.classList.add('socialink-pressed');
+  },true);
+  document.addEventListener('pointerup',release,true);
+  document.addEventListener('pointercancel',release,true);
+  document.addEventListener('click',release,true);
+  document.addEventListener('keydown',function(event){
+    if(event.key!=='Enter' && event.key!==' ') return;
+    const target=event.target && event.target.closest ? event.target.closest('button,a,[role="button"]') : null;
+    if(target && !target.disabled) target.classList.add('socialink-pressed');
+  },true);
+  document.addEventListener('keyup',function(event){
+    if(event.key==='Enter' || event.key===' ') release();
+  },true);
+})();
+</script>
 </body>
 </html>
