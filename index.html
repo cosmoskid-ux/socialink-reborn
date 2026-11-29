@@ -4264,9 +4264,9 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small 
 #home .spotlights .story .portrait::after{content:none!important;display:none!important}
 #home .spotlights .story .portrait .presence-dot{
   position:absolute!important;
-  /* Keep the dot pulled onto the portrait edge, not pushed outside it */
-  right:0!important;
-  bottom:3px!important;
+  /* Follow the oval's lower-right curve so the dot touches its visible outline */
+  right:13px!important;
+  bottom:17px!important;
   display:block!important;
   width:11px!important;
   height:11px!important;
