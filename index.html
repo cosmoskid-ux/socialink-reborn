@@ -3715,7 +3715,7 @@ header{
 
 <style id="socialink-messaging-upgrades">
 #thread-panel .message-action-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
-#thread-panel .pinned-message-banner{position:absolute!important;top:70px;right:12px;z-index:8;width:min(78vw,310px);margin:0!important;box-shadow:0 8px 28px #0009;backdrop-filter:blur(12px)}
+#thread-panel .pinned-message-banner{position:relative!important;top:auto!important;right:auto!important;z-index:1;width:auto;max-width:100%;margin:8px 12px 0!important;box-shadow:0 4px 16px #0006;backdrop-filter:blur(12px);cursor:pointer;flex-shrink:0}
 .socialink-pin-flight{position:fixed;z-index:10080;display:flex;align-items:center;gap:7px;overflow:hidden;padding:9px 12px;border:1px solid rgba(243,201,107,.65);border-radius:14px;background:linear-gradient(110deg,#39284f,#171321);color:#F7FBFD;font-size:12px;font-weight:800;white-space:nowrap;text-overflow:ellipsis;box-shadow:0 12px 34px #000b;pointer-events:none;transition:left .58s cubic-bezier(.18,.78,.24,1),top .58s cubic-bezier(.18,.78,.24,1),width .58s,height .58s,transform .58s,opacity .58s}
 .socialink-pin-flight.launched{transform:scale(.82);opacity:.15}
 .socialink-feature-overlay{position:fixed;inset:0;z-index:10100;display:grid;place-items:center;padding:16px;background:rgba(3,2,9,.78);backdrop-filter:blur(8px)}
