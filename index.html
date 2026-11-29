@@ -1384,6 +1384,30 @@ a.socialink-pressed {
 }
 </style>
 
+<style id="socialink-like-no-square-fix">
+/* Like controls stay icon-only: suppress the global gold press tile. */
+.post-actions .action.like,
+.post-actions .action.like:active,
+.post-actions .action.like.socialink-pressed {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: none !important;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.post-actions .action.like.liked,
+.post-actions .action.like.liked:active,
+.post-actions .action.like.liked.socialink-pressed {
+  color: #ff4f9a !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.post-actions .action.like.liked .ico { color: #ff4f9a !important; }
+</style>
 </head>
 <body>
 <div class="app">
