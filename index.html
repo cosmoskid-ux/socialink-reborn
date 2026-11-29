@@ -1912,6 +1912,21 @@ button,a,[role="button"]{
     const persist=()=>{try{localStorage.setItem(stateKey,JSON.stringify(state))}catch(e){}};
     like.classList.toggle('liked',state.liked);save.classList.toggle('saved',state.saved);follow.textContent=state.following?'Following':'Follow';card.classList.toggle('is-followed',state.following);syncFollowingView();
     like.addEventListener('click',()=>{state.liked=!state.liked;like.classList.toggle('liked',state.liked);persist();toast(state.liked?'Reel liked':'Like removed')});
+    /* Mobile-friendly double tap anywhere on the Reel video to like it. */
+    let lastReelTap=0,lastTapX=0,lastTapY=0;
+    card.addEventListener('pointerup',event=>{
+      if(event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.reel-info'))return;
+      const now=Date.now(),dx=event.clientX-lastTapX,dy=event.clientY-lastTapY;
+      const isDouble=now-lastReelTap<320 && Math.hypot(dx,dy)<38;
+      lastReelTap=now;lastTapX=event.clientX;lastTapY=event.clientY;
+      if(!isDouble)return;
+      if(!state.liked){state.liked=true;like.classList.add('liked');persist();}
+      const pop=document.createElement('span');
+      pop.className='reel-double-tap-heart';pop.textContent='♥';
+      pop.style.left=event.clientX-card.getBoundingClientRect().left+'px';
+      pop.style.top=event.clientY-card.getBoundingClientRect().top+'px';
+      card.append(pop);setTimeout(()=>pop.remove(),650);
+    });
     save.addEventListener('click',()=>{state.saved=!state.saved;save.classList.toggle('saved',state.saved);persist();toast(state.saved?'Reel saved':'Reel removed from saved')});
     follow.addEventListener('click',()=>{state.following=!state.following;follow.textContent=state.following?'Following':'Follow';card.classList.toggle('is-followed',state.following);persist();syncFollowingView();toast(state.following?'Following creator':'Unfollowed creator')});
     card.querySelector('.rail-follow-plus').addEventListener('click',()=>follow.click());
@@ -4120,6 +4135,11 @@ html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked .rail-
 html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small {
   color: #ff6fae !important;
 }
+</style>
+
+<style id="socialink-reel-double-tap">
+.reel-double-tap-heart{position:absolute;z-index:20;pointer-events:none;transform:translate(-50%,-50%) scale(.35);font-size:clamp(66px,18vw,104px);line-height:1;color:#ff5b9f;text-shadow:0 5px 24px rgba(0,0,0,.45);animation:reelDoubleTapPop .62s ease-out forwards}
+@keyframes reelDoubleTapPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-50%) scale(.96)}100%{opacity:0;transform:translate(-50%,-65%) scale(.9)}}
 </style>
 
 </body>
