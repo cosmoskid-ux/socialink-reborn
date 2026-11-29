@@ -1643,7 +1643,7 @@ button,a,[role="button"]{
       const placeholder=document.createElement('div');placeholder.className='spotlight-placeholder';
       placeholder.innerHTML='<span class="emoji">'+avatar+'</span><strong>'+name+'</strong><p>This Spotlight has no video yet.</p>';spotlightContent.append(placeholder);
     }
-    spotlightUser.innerHTML='<strong>'+name+'</strong><small>Spotlight ✦</small>';
+    spotlightUser.innerHTML='<span class="spotlight-owner-avatar">'+escapeComment(avatar)+'</span><strong class="spotlight-owner-name">'+escapeComment(name)+'</strong>';
     syncSpotlightReplyLike();
     spotlightViewer.classList.add('open');document.body.classList.add('spotlight-open');spotlightViewer.setAttribute('aria-hidden','false');renderSpotlightSocial();
   }
@@ -4355,6 +4355,13 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #spotlight-viewer .spotlight-emoji-picker[hidden]{display:none!important}
 #spotlight-viewer .spotlight-emoji-picker button{display:grid;place-items:center;min-width:0;aspect-ratio:1;border:0;border-radius:10px;background:#ffffff0b;color:#F7FBFD!important;font-size:23px;line-height:1;cursor:pointer}
 #spotlight-viewer .spotlight-emoji-picker button:active{background:#f3c96b33;transform:scale(.94)}
+
+/* Spotlight creator identity sits in the top-right corner. */
+#spotlight-viewer .spotlight-viewer-bottom{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 18px)!important;right:14px!important;left:auto!important;z-index:21!important;width:auto!important;max-width:calc(100% - 120px)!important;padding:0!important;margin:0!important;background:transparent!important;justify-content:flex-end!important;pointer-events:none!important}
+#spotlight-viewer #spotlight-viewer-user{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-width:0!important}
+#spotlight-viewer .spotlight-owner-avatar{width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid!important;place-items:center!important;border:1.5px solid #d6b56a!important;border-radius:50%!important;background:#101b38!important;color:#F7FBFD!important;font-size:18px!important;overflow:hidden!important}
+#spotlight-viewer .spotlight-owner-name{max-width:140px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#F7FBFD!important;font-size:13px!important;font-weight:750!important;text-shadow:0 1px 5px #000!important}
+#spotlight-viewer #spotlight-viewer-user small{display:none!important}
 </style>
 </body>
 </html>
