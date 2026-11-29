@@ -259,6 +259,10 @@
     .reel-list{display:grid;gap:14px}
     .reel-card{height:min(72vh,650px);min-height:470px;position:relative;overflow:hidden;border-radius:20px;background:#090817;isolation:isolate;scroll-snap-align:start;border:1px solid rgba(255,255,255,.08)}
     .reel-scene{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+    .reel-video-player{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05040b;z-index:1}
+    .reel-card.has-video .reel-shade{z-index:2;pointer-events:none}
+    .reel-card.has-video .reel-info{z-index:3}
+    .reel-card.has-video video::-webkit-media-controls{z-index:5}
     .reel-scene:before,.reel-scene:after{content:"";position:absolute;border:1px solid rgba(243,201,107,.3);width:72%;aspect-ratio:1;border-radius:50%;transform:rotate(-24deg) scaleX(1.45);box-shadow:0 0 55px rgba(130,73,220,.18)}
     .reel-scene:after{width:52%;border-color:rgba(177,130,255,.35);transform:rotate(32deg) scaleX(1.4)}
     .reel-scene .reel-emoji{font-size:100px;filter:drop-shadow(0 0 30px rgba(243,201,107,.3));z-index:1}
@@ -1566,6 +1570,7 @@ button,a,[role="button"]{
     <button class="nav-item" data-screen="Your Page" onclick="(function(){var p=document.getElementById('profile-screen');if(p){p.hidden=false;p.removeAttribute('hidden');p.style.setProperty('display','block','important');p.style.setProperty('visibility','visible','important');}document.body.classList.add('socialink-profile-open');document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n===event.currentTarget);});document.querySelectorAll('main > .section,main > .feed').forEach(function(n){n.style.display='none';});})();"><span class="nav-icon">♙</span><span>Your Page</span></button>
   </nav>
   <div class="create-menu-backdrop" id="create-menu-backdrop" hidden></div>
+  <input id="reel-video-upload" type="file" accept="video/*" hidden aria-label="Choose a video for your Reel">
   <div class="create-menu" id="create-menu" role="menu" aria-label="Create new content" hidden>
     <div class="create-menu-heading"><strong>Create something</strong><span>Share with your universe</span></div>
     <button type="button" class="create-option" role="menuitem" data-create-option="Post"><span class="create-option-icon post-icon">✎</span><span><strong>Post</strong><small>Share a photo or update</small></span><span class="create-option-arrow">›</span></button>
@@ -1826,7 +1831,47 @@ button,a,[role="button"]{
   createButton.addEventListener('click',()=>createMenu.hidden?openCreateMenu():closeCreateMenu());
   createBackdrop.addEventListener('click',closeCreateMenu);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!createMenu.hidden){closeCreateMenu();createButton.focus()}});
-  document.querySelectorAll('[data-create-option]').forEach(option=>option.addEventListener('click',()=>{const type=option.dataset.createOption;closeCreateMenu();toast(type+' creation is coming next ✨')}));
+  const reelUploadInput=document.getElementById('reel-video-upload');
+  document.querySelectorAll('[data-create-option]').forEach(option=>option.addEventListener('click',()=>{
+    const type=option.dataset.createOption;
+    closeCreateMenu();
+    if(type==='Reel'){reelUploadInput.click();return}
+    toast(type+' creation is coming next ✨');
+  }));
+  reelUploadInput.addEventListener('change',()=>{
+    const file=reelUploadInput.files&&reelUploadInput.files[0];
+    if(!file)return;
+    if(!file.type.startsWith('video/')){toast('Please choose a video file');reelUploadInput.value='';return}
+    if(file.size>100*1024*1024){toast('Choose a video smaller than 100 MB');reelUploadInput.value='';return}
+    const videoUrl=URL.createObjectURL(file);
+    const id='local-'+Date.now();
+    const card=document.createElement('article');
+    card.className='reel-card has-video';
+    card.dataset.reelId=id;
+    const video=document.createElement('video');
+    video.className='reel-video-player';
+    video.src=videoUrl;
+    video.controls=true;
+    video.playsInline=true;
+    video.preload='metadata';
+    video.setAttribute('aria-label','Your uploaded Reel video');
+    const shade=document.createElement('div');shade.className='reel-shade';
+    const info=document.createElement('div');info.className='reel-info';
+    const author=document.createElement('div');author.className='reel-author';
+    const avatar=document.createElement('span');avatar.className='mini-avatar';avatar.textContent='✦';
+    const username=document.createElement('span');username.textContent='You';
+    const caption=document.createElement('p');caption.className='reel-caption';caption.textContent=file.name.replace(/\\.[^.]+$/,'');
+    const audio=document.createElement('div');audio.className='reel-audio';audio.textContent='♫ Original audio';
+    author.append(avatar,username);info.append(author,caption,audio);
+    card.append(video,shade,info);
+    const list=document.querySelector('.reel-list');
+    list.prepend(card);
+    document.querySelector('[data-reel-tab="For You"]').click();
+    card.scrollIntoView({behavior:'smooth',block:'start'});
+    video.play().catch(()=>{});
+    toast('Reel preview added on this device');
+    reelUploadInput.value='';
+  });
 
   document.querySelectorAll('[data-reel-tab]').forEach(tab=>tab.addEventListener('click',()=>{
     document.querySelectorAll('[data-reel-tab]').forEach(x=>x.classList.toggle('active',x===tab));
