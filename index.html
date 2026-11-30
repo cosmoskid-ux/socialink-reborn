@@ -4631,6 +4631,30 @@ body.spotlight-open .bottom-nav{display:none!important;}
     if(customChoice&&customChoice._siLongPress){clearTimeout(customChoice._siLongPress);customChoice._siLongPress=null}
   },{passive:true});
 
+  /* Native double-tap like for chat messages. A quick second tap adds ❤️. */
+  let lastReactionTapAt=0,lastReactionTapLine=null;
+  threadBox.addEventListener('touchend',event=>{
+    const bubble=event.target.closest('.message-bubble');
+    const line=bubble?.closest('.message-line');
+    if(!line||bubble.querySelector('audio,video')){lastReactionTapAt=0;lastReactionTapLine=null;return}
+    const now=Date.now();
+    if(lastReactionTapLine===line&&now-lastReactionTapAt<340){
+      event.preventDefault();
+      const index=Number(line.dataset.messageIndex);
+      toggleReaction(index,{emoji:'❤️'});
+      lastReactionTapAt=0;lastReactionTapLine=null;
+    }else{
+      lastReactionTapAt=now;lastReactionTapLine=line;
+    }
+  },{passive:false});
+  threadBox.addEventListener('dblclick',event=>{
+    const bubble=event.target.closest('.message-bubble');
+    const line=bubble?.closest('.message-line');
+    if(!line||bubble.querySelector('audio,video'))return;
+    event.preventDefault();
+    toggleReaction(Number(line.dataset.messageIndex),{emoji:'❤️'});
+  });
+
   const liveRules=[
     {id:'birthday',priority:120,match:/\b(?:happy birthday|many happy returns|feliz cumpleaños|que cumplas muchos más)\b/i,theme:'birthday',particles:['🎊','🎉','✨','🎈']},
     {id:'wedding',priority:110,match:/\b(?:congratulations on your wedding|we got married|just married|our wedding)\b/i,theme:'celebrate',particles:['💐','✨','🎉','💛']},
@@ -4652,7 +4676,9 @@ body.spotlight-open .bottom-nav{display:none!important;}
     {id:'curiosity',priority:72,match:/\b(?:i wonder|tell me more|what if|how does that work)\b/i,theme:'curiosity',particles:['❓','💭','✨']},
     {id:'mischief',priority:70,match:/\b(?:i've got a surprise|i have a surprise|secret plan)\b/i,theme:'mischief',particles:['😈','💜','✨']},
     {id:'teasing',priority:68,match:/\b(?:just kidding|you're funny|you are funny)\b/i,theme:'playful',particles:['😄','✨','🎈']},
-    {id:'anger',priority:66,match:/\b(?:i'm furious|i am furious|i'm angry|i am angry|so angry)\b/i,theme:'anger',particles:['🔴','💢']},
+    {id:'anger',priority:66,match:/\b(?:i'm furious|i am furious|i'm angry|i am angry|so angry|i hate you)\b/i,theme:'anger',particles:['🔴','💢','⚡']},
+    {id:'need-you',priority:92,match:/\b(?:i need you|need you right now|i really need you)\b/i,theme:'missing',particles:['🫂','💙','✨']},
+    {id:'wtf',priority:78,match:/\b(?:wtf|what the heck|what the hell)\b/i,theme:'surprise',particles:['😮','💥','✨']},
     {id:'jealousy',priority:64,match:/\b(?:i'm jealous|i am jealous|feeling jealous)\b/i,theme:'jealousy',particles:['💜','✨']},
     {id:'frustration',priority:62,match:/\b(?:so frustrating|i'm frustrated|i am frustrated|this is frustrating)\b/i,theme:'frustration',particles:['🟠','〰️']},
     {id:'disappointment',priority:60,match:/\b(?:i'm disappointed|i am disappointed|such a disappointment)\b/i,theme:'disappointment',particles:['💧','🌫️']},
@@ -4672,10 +4698,9 @@ body.spotlight-open .bottom-nav{display:none!important;}
   }
   function classifyLiveMessage(raw){
     const text=String(raw||'').trim();if(!text)return null;
-    if(/\b(?:stupid|idiot|shut up|worthless|hate you)\b/i.test(text))return null;
     const negated=/\b(?:don't|dont|do not|never|not|no longer)\s+(?:really\s+)?(?:love|like|adore)\b/i.test(text);
     const negatedJoy=/\b(?:don't|dont|do not|never|not)\s+(?:feel\s+)?(?:happy|excited|glad)\b/i.test(text);
-    const greeting=/\b(?:good morning|good afternoon|good evening|good night|buenos días|buenas tardes|buenas noches)\b/i.test(text);
+    const greeting=/\b(?:good\s*morning|good\s*afternoon|good\s*evening|good\s*night|buenos días|buenas tardes|buenas noches)\b/i.test(text);
     const matches=liveRules.filter(rule=>rule.match.test(text)&&!(negated&&['love','affection'].includes(rule.id))&&!(negatedJoy&&rule.id==='joy'));
     if(/🎂/.test(text))matches.push({id:'birthday-emoji',priority:120,theme:'birthday',particles:['🎊','🎉','✨','🎈']});
     if(!negated&&/[❤️💗💖🥰😍]/u.test(text))matches.push({id:'love-emoji',priority:98,theme:'love',particles:['❤️','💗','💖','💕']});
@@ -4686,7 +4711,13 @@ body.spotlight-open .bottom-nav{display:none!important;}
     if(/[😡🤬]/u.test(text))matches.push({id:'anger-emoji',priority:66,theme:'anger',particles:['🔴','💢']});
     if(/[😮🤯😲]/u.test(text))matches.push({id:'surprise-emoji',priority:74,theme:'surprise',particles:['😲','✨','⭐']});
     if(/[🤔🧐]/u.test(text))matches.push({id:'curiosity-emoji',priority:72,theme:'curiosity',particles:['❓','💭','✨']});
-    if(greeting){const part=localDaypart();matches.push({id:'greeting-'+part,priority:45,theme:'greeting-'+part,particles:({morning:['☀️','🌅','✨'],afternoon:['☀️','✨','🌤️'],evening:['🌇','✨','💛'],night:['🌙','⭐','💫']})[part],firstPeriod:part})}
+    if(greeting){
+      const lower=text.toLowerCase();
+      const part=/\b(?:good\s*morning|buenos días)\b/i.test(lower)?'morning':
+        /\b(?:good\s*afternoon|buenas tardes)\b/i.test(lower)?'afternoon':
+        /\b(?:good\s*evening)\b/i.test(lower)?'evening':'night';
+      matches.push({id:'greeting-'+part,priority:46,theme:'greeting-'+part,particles:({morning:['☀️','🌅','✨'],afternoon:['☀️','✨','🌤️'],evening:['🌇','✨','💛'],night:['🌙','⭐','💫']})[part],firstPeriod:part});
+    }
     if(!matches.length)return null;
     return matches.sort((a,b)=>b.priority-a.priority)[0];
   }
@@ -4748,6 +4779,55 @@ body.spotlight-open .bottom-nav{display:none!important;}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)closePickers()});
 })();
 </script>
+
+
+<style id="socialink-reaction-layout-and-size-fix">
+/* Compact, borderless reactions: remove the oversized emoji circles and pills. */
+#thread-panel .socialink-smart-reaction-trigger{
+  min-width:22px!important;width:22px!important;height:22px!important;
+  margin-left:4px!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;color:#cfc6d9!important;
+  font-size:15px!important;line-height:1!important;
+}
+#thread-panel .socialink-reaction-summary{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  gap:7px!important;margin:4px 0 0!important;padding:0!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+#thread-panel .socialink-reaction-chip,
+#thread-panel .socialink-reaction-chip.mine{
+  display:inline-flex!important;align-items:center!important;gap:3px!important;
+  min-height:18px!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#F7FBFD!important;font-size:12px!important;
+}
+#thread-panel .socialink-reaction-chip .si-reaction-emoji,
+#thread-panel .socialink-reaction-chip .si-reaction-count{
+  min-width:0!important;min-height:18px!important;width:auto!important;height:18px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;outline:0!important;
+}
+#thread-panel .socialink-reaction-chip .si-reaction-emoji{font-size:15px!important;line-height:18px!important}
+#thread-panel .socialink-reaction-chip .si-reaction-emoji img{width:15px!important;height:15px!important}
+#thread-panel .socialink-reaction-chip .si-reaction-count{font-size:10px!important;color:#c9c1d2!important}
+#thread-panel .message-line{align-items:flex-start!important}
+#thread-panel .message-mini-avatar{align-self:flex-start!important;margin-top:2px!important}
+#thread-panel .message-content{min-width:0!important}
+#thread-panel .socialink-reaction-picker{
+  gap:3px!important;padding:4px!important;border:0!important;border-radius:10px!important;
+  background:#101522!important;box-shadow:0 5px 14px #0005!important;
+}
+#thread-panel .socialink-reaction-picker button{
+  flex-basis:29px!important;width:29px!important;height:29px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  font-size:19px!important;
+}
+#thread-panel .socialink-reaction-picker button:active{background:transparent!important;transform:scale(.92)!important}
+@media(prefers-reduced-motion:reduce){
+  #thread-panel .socialink-reaction-chip,
+  #thread-panel .socialink-reaction-picker button{transition:none!important;animation:none!important}
+}
+</style>
 
 </body>
 </html>
