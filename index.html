@@ -1190,6 +1190,8 @@
 #messages-screen .thought-cloud{position:absolute;left:2px;top:3px;z-index:5;color:#fff!important;font-size:19px;line-height:1;filter:drop-shadow(0 1px 3px #000);background:transparent;border:0;padding:0;cursor:pointer}
 #messages-screen .thought-cloud:focus-visible{outline:2px solid #f3c96b;outline-offset:2px;border-radius:8px}
 #messages-screen .thoughts-backdrop{position:fixed;inset:0;z-index:10020;background:rgba(3,2,9,.76);backdrop-filter:blur(10px)}
+/* Keep the Messages screen visible behind the half-height public Thought sheet. */
+body .thoughts-backdrop{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #messages-screen .thought-preview,#messages-screen .thought-compose{position:fixed;z-index:10021;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 34px),390px);padding:22px 20px 18px;border:1px solid rgba(243,201,107,.25);border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(125,77,175,.35),transparent 54%),linear-gradient(160deg,#21172f,#0e0b18 80%);box-shadow:0 24px 80px #000b;color:#F7FBFD}
 #messages-screen .thought-preview[hidden],#messages-screen .thought-compose[hidden]{display:none!important}
 #messages-screen .thought-close{position:absolute;right:12px;top:9px;border:0;background:transparent;color:#F7FBFD;font-size:26px}
