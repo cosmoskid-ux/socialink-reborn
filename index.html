@@ -2681,6 +2681,11 @@ body .thought-preview .note-public-stats b{display:none!important}
 
 
   document.getElementById('messages-rooms-open').addEventListener('click',()=>{roomsBackTarget='inbox-panel';showMessagePanel('rooms-panel')});
+  // Capture taps before any surrounding dashboard handlers can swallow them.
+  document.querySelector('[data-message-view="games"]')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();showMessagePanel('games-panel')},true);
+  document.getElementById('messages-rooms-open')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();roomsBackTarget='inbox-panel';showMessagePanel('rooms-panel')},true);
+  document.getElementById('education-open')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();educationBackTarget='inbox-panel';showMessagePanel('education-panel')},true);
+  document.getElementById('galaxy-rooms-open')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();roomsBackTarget='group-detail-panel';showMessagePanel('rooms-panel')},true);
 
 
   // Peer-to-peer voice and video calls using PeerJS + WebRTC.
@@ -3109,10 +3114,15 @@ window.addEventListener('DOMContentLoaded', () => {
     ['note-effect','note-background','note-lyric-colour','note-lyric-font','note-lyric-animation','note-duration','note-privacy'].forEach(id=>{
       document.getElementById(id).addEventListener('change',saveNoteEditorPreferences);
     });
-    document.getElementById('note-pencil-toggle').addEventListener('click',()=>{
+    document.getElementById('note-pencil-toggle').addEventListener('click',event=>{
+      event.preventDefault();
+      event.stopPropagation();
       const drawer=document.getElementById('note-tools-drawer');
-      drawer.hidden=!drawer.hidden;
-      document.getElementById('note-pencil-toggle').setAttribute('aria-expanded',String(!drawer.hidden));
+      if(!drawer)return;
+      const opening=drawer.hidden;
+      drawer.hidden=!opening;
+      document.getElementById('note-pencil-toggle').setAttribute('aria-expanded',String(opening));
+      if(opening)drawer.scrollIntoView({block:'nearest',behavior:'smooth'});
     });
     try{
       const prefs=JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}');
@@ -5239,6 +5249,48 @@ body.spotlight-open .bottom-nav{display:none!important;}
 }
 </style>
 
+<style id="socialink-navigation-and-pencil-reliability-fix">
+/* Make the secondary destinations true standalone screens on mobile browsers. */
+#messages-screen #games-panel.active,
+#messages-screen #rooms-panel.active,
+#messages-screen #education-panel.active,
+#messages-screen #group-detail-panel.active,
+#messages-screen #create-group-panel.active{
+  position:fixed!important;inset:0 0 calc(76px + env(safe-area-inset-bottom,0px)) 0!important;
+  z-index:10010!important;display:block!important;box-sizing:border-box!important;
+  width:100vw!important;max-width:none!important;height:auto!important;max-height:none!important;
+  margin:0!important;padding:0 14px 28px!important;transform:none!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  background:linear-gradient(180deg,#100b1d 0%,#090712 72%,#070611 100%)!important;
+  -webkit-overflow-scrolling:touch!important
+}
+#messages-screen #games-panel.active .socialink-subscreen-head,
+#messages-screen #rooms-panel.active .socialink-subscreen-head,
+#messages-screen #education-panel.active .socialink-subscreen-head{
+  position:sticky!important;top:0!important;margin:0 -14px 18px!important;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 13px!important;
+  background:rgba(8,7,17,.98)!important;z-index:12!important
+}
+/* Remove Android's blue tap flash and keep the note editor controls responsive. */
+#thought-compose,#thought-compose *,
+#note-pencil-toggle,.note-tools-drawer{
+  -webkit-tap-highlight-color:transparent!important;
+  touch-action:manipulation
+}
+#note-pencil-toggle{
+  appearance:none!important;-webkit-appearance:none!important;
+  background:linear-gradient(145deg,#241344,#100b20)!important;
+  color:#f3c96b!important;outline:none!important;cursor:pointer!important;
+  -webkit-user-select:none!important;user-select:none!important
+}
+#note-pencil-toggle:focus,#note-pencil-toggle:active{
+  outline:none!important;box-shadow:0 0 0 2px rgba(151,103,231,.18)!important;
+  background:linear-gradient(145deg,#4a267f,#17102b)!important
+}
+#note-tools-drawer[hidden]{display:none!important}
+#note-tools-drawer:not([hidden]){display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#thought-compose{pointer-events:auto!important}
+</style>
 </body>
 </html>
 
