@@ -2321,7 +2321,31 @@ body .thought-preview .note-public-stats b{display:none!important}
 
   // Messages, Groups and Galaxy Rooms — local prototype interactions
   const messagePanels=['inbox-panel','groups-panel','search-panel','games-panel','group-detail-panel','rooms-panel','thread-panel','education-panel','create-group-panel'];
-  function showMessagePanel(id){messagePanels.forEach(key=>document.getElementById(key).classList.toggle('active',key===id))}
+  function showMessagePanel(id){
+    messagePanels.forEach(key=>{
+      const panel=document.getElementById(key);
+      if(!panel)return;
+      const active=key===id;
+      panel.classList.toggle('active',active);
+      panel.setAttribute('aria-hidden',String(!active));
+      if(active){panel.hidden=false;panel.style.setProperty('display','block','important');}
+      else{panel.style.removeProperty('display');}
+    });
+  }
+  // Mobile-first navigation: respond at pointer-down so Android taps cannot be lost
+  // between nested click handlers. Groups keeps its existing route.
+  document.addEventListener('pointerdown',event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    const game=target.closest('[data-message-view="games"]');
+    const rooms=target.closest('#messages-rooms-open');
+    const education=target.closest('#education-open');
+    const groupRooms=target.closest('#galaxy-rooms-open');
+    if(game){event.preventDefault();event.stopImmediatePropagation();showMessagePanel('games-panel');return;}
+    if(rooms){event.preventDefault();event.stopImmediatePropagation();roomsBackTarget='inbox-panel';showMessagePanel('rooms-panel');return;}
+    if(education){event.preventDefault();event.stopImmediatePropagation();educationBackTarget='inbox-panel';showMessagePanel('education-panel');return;}
+    if(groupRooms){event.preventDefault();event.stopImmediatePropagation();roomsBackTarget='group-detail-panel';showMessagePanel('rooms-panel');}
+  },true);
   function activateMessageTool(view){document.querySelectorAll('[data-message-view]').forEach(b=>b.classList.toggle('active',b.dataset.messageView===view));showMessagePanel(view==='groups'?'groups-panel':view==='search'?'search-panel':view==='games'?'games-panel':'inbox-panel')}
   document.querySelectorAll('[data-message-view]').forEach(btn=>btn.addEventListener('click',()=>activateMessageTool(btn.dataset.messageView)));
   let activeGroup='Orbit Crew',activeThread='Amara K.';
@@ -5291,6 +5315,32 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #note-tools-drawer:not([hidden]){display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 #thought-compose{pointer-events:auto!important}
 </style>
+<style id="socialink-secondary-screen-visibility-fix">
+#messages-screen .messages-panel.active{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;
+}
+#messages-screen #games-panel.active,
+#messages-screen #rooms-panel.active,
+#messages-screen #education-panel.active{
+  position:fixed!important;inset:0 0 calc(76px + env(safe-area-inset-bottom,0px)) 0!important;
+  z-index:10030!important;width:100vw!important;max-width:none!important;
+  height:auto!important;max-height:none!important;min-height:0!important;
+  margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 28px!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  background:linear-gradient(180deg,#100b1d 0%,#090712 72%,#070611 100%)!important;
+  transform:none!important;visibility:visible!important;opacity:1!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#messages-screen [data-message-view="games"],
+#messages-screen #messages-rooms-open,
+#messages-screen #education-open,
+#messages-screen #galaxy-rooms-open{
+  position:relative!important;z-index:10031!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+}
+</style>
+
 </body>
 </html>
 
