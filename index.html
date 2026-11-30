@@ -1514,6 +1514,7 @@ body .thought-preview .note-public-stats b{display:none!important}
 .note-public-reply:focus{border-color:#a98be8!important;box-shadow:0 0 0 2px rgba(169,139,232,.12)}
 .note-public-footer{align-items:center!important}
 </style>
+<style id="socialink-heart-red-hardfix">#thought-react.note-public-heart.liked,#thought-react.note-public-heart[aria-pressed="true"]{color:#ff2020!important;-webkit-text-fill-color:#ff2020!important;filter:drop-shadow(0 0 10px rgba(255,32,32,.6))!important}</style>
 </head>
 <body>
 <div class="app">
@@ -3025,8 +3026,11 @@ window.addEventListener('DOMContentLoaded', () => {
       const song=document.getElementById('thought-preview-song');song.hidden=!data.song;
       document.getElementById('thought-preview-song-text').textContent=data.song||'';
       document.getElementById('note-owner-menu').hidden=!previewOwner;
-      document.getElementById('thought-react').classList.remove('liked');
-      document.getElementById('thought-react').setAttribute('aria-pressed','false');
+      noteHeart.classList.remove('liked');
+      noteHeart.setAttribute('aria-pressed','false');
+      noteHeart.style.setProperty('color','#f3c96b','important');
+      noteHeart.style.setProperty('-webkit-text-fill-color','#f3c96b','important');
+      noteHeart.style.setProperty('filter','none','important');
       document.getElementById('thought-like-label').textContent='Like this note';
       document.getElementById('note-view-stat').hidden=!previewOwner;
       document.getElementById('thought-view-label').textContent='Your views';
@@ -3129,7 +3133,16 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('thought-compose-close').addEventListener('click',closeModals);
     document.getElementById('thoughts-backdrop').addEventListener('click',closeModals);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
-    document.getElementById('thought-react').addEventListener('click',()=>{const b=document.getElementById('thought-react');const liked=b.classList.toggle('liked');b.setAttribute('aria-pressed',String(liked));document.getElementById('thought-like-label').textContent=liked?'You liked this note':'Like this note'});
+    const noteHeart=document.getElementById('thought-react');
+    noteHeart.addEventListener('click',()=>{
+      const liked=noteHeart.getAttribute('aria-pressed')!=='true';
+      noteHeart.setAttribute('aria-pressed',String(liked));
+      noteHeart.classList.toggle('liked',liked);
+      noteHeart.style.setProperty('color',liked?'#ff2020':'#f3c96b','important');
+      noteHeart.style.setProperty('-webkit-text-fill-color',liked?'#ff2020':'#f3c96b','important');
+      noteHeart.style.setProperty('filter',liked?'drop-shadow(0 0 10px rgba(255,32,32,.55))':'none','important');
+      document.getElementById('thought-like-label').textContent=liked?'You liked this note':'Like this note';
+    });
     document.getElementById('thought-reply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const value=e.currentTarget.value.trim();if(value){e.currentTarget.value='';e.currentTarget.placeholder='Reply sending will be enabled soon…'}}});
  
     document.getElementById('note-owner-menu').addEventListener('click',()=>{if(previewOwner){closeModals();openEditor()}});
