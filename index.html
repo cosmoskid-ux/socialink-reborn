@@ -1500,7 +1500,7 @@ body .thought-preview .thought-close{position:static!important;width:42px;height
 
 
 <style id="socialink-note-focus-replies-v3">
-body .thoughts-backdrop{position:fixed!important;inset:0!important;z-index:2147482990!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important}
+body .thoughts-backdrop{position:fixed!important;inset:0!important;z-index:2147482990!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:auto!important;cursor:pointer!important}
 body .thought-preview{z-index:2147483000!important}
 body .thought-preview .note-public-stats b{display:none!important}
 .note-reply-board{display:flex;gap:8px;align-items:flex-end;margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent}
@@ -1598,7 +1598,7 @@ body .thought-preview .note-public-stats b{display:none!important}
         <div class="thoughts-backdrop" id="thoughts-backdrop" hidden></div>
         <div class="thought-preview" id="thought-preview" role="dialog" aria-modal="true" aria-label="Socialink Note" hidden>
           <div class="note-public-handle"></div>
-          <div class="note-public-top"><button class="thought-close" id="thought-close" aria-label="Close note">×</button><strong>SOCIALINK NOTE</strong><button class="note-owner-menu" id="note-owner-menu" aria-label="Note options">•••</button></div>
+          <div class="note-public-top"><span aria-hidden="true"></span><strong>SOCIALINK NOTE</strong><button class="note-owner-menu" id="note-owner-menu" aria-label="Note options">•••</button></div>
           <div class="note-public-message"><span class="note-public-avatar" id="thought-preview-avatar">🌙</span><p id="thought-preview-text"></p></div>
           <div class="note-public-song" id="thought-preview-song" hidden><span>♫</span><div class="note-song-marquee"><span id="thought-preview-song-text"></span></div></div>
           <button class="note-public-play" id="thought-note-play" aria-label="Play selected song">▶</button>
@@ -3134,7 +3134,6 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    document.getElementById('thought-close').addEventListener('click',closeModals);
     document.getElementById('thought-compose-close').addEventListener('click',closeModals);
     document.getElementById('thoughts-backdrop').addEventListener('click',closeModals);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
