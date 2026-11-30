@@ -1481,7 +1481,7 @@ button,a,[role="button"]{
             <button class="note-back" id="thought-compose-close" aria-label="Back">‹</button>
             <strong class="note-editor-brand">Socialink</strong>
             <span class="note-editor-heading">Edit Note</span>
-            <button class="note-preview-jump" id="note-preview-jump">◉ Preview</button>
+            <button class="note-pencil-toggle" id="note-pencil-toggle" type="button" aria-label="Open note editing tools" aria-expanded="false">✎</button>
           </div>
           <div class="note-editor-body">
             <section class="note-edit-row">
@@ -1491,6 +1491,7 @@ button,a,[role="button"]{
                 <span class="note-count" id="thought-limit">20 words available</span>
               </div>
             </section>
+            <div class="note-tools-drawer" id="note-tools-drawer" hidden>
             <section class="note-editor-section note-music-section">
               <div class="note-section-title"><span>♫</span><strong>Music</strong><small>Optional</small></div>
               <label class="note-song-label" for="thought-song-input">Song title · Artist</label>
@@ -1512,17 +1513,7 @@ button,a,[role="button"]{
               <label class="note-tool">◷ <span>Set Duration<select id="note-duration"><option value="24h">24 hours</option><option value="12h">12 hours</option><option value="6h">6 hours</option></select></span></label>
               <label class="note-tool">♙ <span>Privacy<select id="note-privacy"><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="friends">Close friends</option></select></span></label>
             </div>
-            <section class="note-live-preview" id="note-live-preview">
-              <div class="note-live-head"><strong>✦ Live Preview</strong><span>Half Screen View</span></div>
-              <div class="note-public-card" id="note-public-card">
-                <div class="note-drag-handle"></div>
-                <div class="note-public-title">SOCIALINK NOTE</div>
-                <div class="note-public-message"><div class="note-public-avatar">✦</div><p id="note-live-text">Your note will appear here</p></div>
-                <div class="note-public-song" id="note-live-song" hidden><span>♫</span><div class="note-song-marquee"><span id="note-live-song-text"></span></div></div>
-                <div class="note-public-play">▶</div>
-                <div class="note-public-footer"><span>♡ Reply to this note…</span><b>♥</b></div>
-              </div>
-            </section>
+            </div>
             <button class="thought-publish" id="thought-publish">Save Note</button>
             <p class="thought-feedback" id="thought-feedback" aria-live="polite"></p>
           </div>
@@ -2847,19 +2838,6 @@ window.addEventListener('DOMContentLoaded', () => {
       cloud.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPreview(data)});
       avatar.appendChild(cloud);
     }
-    function updateNoteLivePreview(){
-      const text=document.getElementById('thought-input').value.trim();
-      const song=document.getElementById('thought-song-input').value.trim();
-      document.getElementById('note-live-text').textContent=text||'Your note will appear here';
-      const songRow=document.getElementById('note-live-song');
-      songRow.hidden=!song;
-      document.getElementById('note-live-song-text').textContent=song;
-      const card=document.getElementById('note-public-card');
-      const backgrounds={galaxy:'radial-gradient(ellipse at 50% 0%,rgba(91,54,143,.28),transparent 65%),linear-gradient(160deg,#08091c,#0a0715)',plain:'linear-gradient(160deg,#080d20,#08091a)',purple:'linear-gradient(160deg,#1a1030,#090716)'};
-      card.style.background=backgrounds[document.getElementById('note-background').value]||backgrounds.galaxy;
-      const effect=document.getElementById('note-effect').value;
-      card.style.boxShadow=effect==='sparkles'?'inset 0 0 28px rgba(199,157,255,.18)':effect==='soft-stars'?'inset 0 0 24px rgba(243,201,107,.12)':'none';
-    }
     function saveNoteEditorPreferences(){
       const prefs={lyricColour:document.getElementById('note-lyric-colour').value,lyricFont:document.getElementById('note-lyric-font').value,lyricAnimation:document.getElementById('note-lyric-animation').value,effect:document.getElementById('note-effect').value,background:document.getElementById('note-background').value,duration:document.getElementById('note-duration').value,privacy:document.getElementById('note-privacy').value};
       try{localStorage.setItem('socialink-note-editor-preferences',JSON.stringify(prefs))}catch(e){}
@@ -2890,7 +2868,8 @@ window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('thought-song-input').value=own.song||'';
       document.getElementById('thought-limit').textContent=countWords(own.text||'')+' / '+wordLimit+' words';
       document.getElementById('thought-feedback').textContent='';
-      updateNoteLivePreview();
+      document.getElementById('note-tools-drawer').hidden=true;
+      document.getElementById('note-pencil-toggle').setAttribute('aria-expanded','false');
       showModal('thought-compose');
     }
     function renderOwn(){
@@ -2911,20 +2890,19 @@ window.addEventListener('DOMContentLoaded', () => {
       const words=countWords(e.target.value),limit=wordLimit;
       document.getElementById('thought-limit').textContent=words+' / '+limit+' words';
       document.getElementById('thought-feedback').textContent=words>limit?'Please shorten your Thought to '+limit+' words.':'';
-      updateNoteLivePreview();
     });
-    document.getElementById('thought-song-input').addEventListener('input',updateNoteLivePreview);
     ['note-effect','note-background','note-lyric-colour','note-lyric-font','note-lyric-animation','note-duration','note-privacy'].forEach(id=>{
       document.getElementById(id).addEventListener('change',saveNoteEditorPreferences);
-      document.getElementById(id).addEventListener('change',updateNoteLivePreview);
     });
-    document.getElementById('note-preview-jump').addEventListener('click',()=>document.getElementById('note-live-preview').scrollIntoView({behavior:'smooth',block:'center'}));
+    document.getElementById('note-pencil-toggle').addEventListener('click',()=>{
+      const drawer=document.getElementById('note-tools-drawer');
+      drawer.hidden=!drawer.hidden;
+      document.getElementById('note-pencil-toggle').setAttribute('aria-expanded',String(!drawer.hidden));
+    });
     try{
       const prefs=JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}');
       Object.entries(prefs).forEach(([key,value])=>{const id={'lyricColour':'note-lyric-colour','lyricFont':'note-lyric-font','lyricAnimation':'note-lyric-animation','effect':'note-effect','background':'note-background','duration':'note-duration','privacy':'note-privacy'}[key];const el=id&&document.getElementById(id);if(el&&[...el.options].some(o=>o.value===value))el.value=value});
     }catch(e){}
-    updateNoteLivePreview();
-
     document.getElementById('thought-publish').addEventListener('click',async()=>{
       const text=document.getElementById('thought-input').value.trim();
       const song=document.getElementById('thought-song-input').value.trim();
@@ -5004,4 +4982,15 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #messages-screen .thought-publish{position:sticky;bottom:8px;z-index:3;margin:0 0 4px;padding:15px;border-radius:18px;background:linear-gradient(135deg,#ffe18b,#c58b32);color:#171020;font-size:16px;box-shadow:0 6px 24px rgba(205,151,58,.22)}
 #messages-screen .thought-feedback{text-align:center}
 @media(max-width:390px){.note-editor-top{grid-template-columns:32px auto 1fr auto;gap:6px;padding:10px}.note-editor-brand{font-size:18px}.note-editor-heading{font-size:14px}.note-preview-jump{font-size:11px;padding:0 8px}.note-editor-body{padding:14px 12px}.note-edit-row{grid-template-columns:62px minmax(0,1fr)}.note-edit-avatar{width:62px;height:78px}.note-style-grid{grid-template-columns:1fr 1fr}.note-style-grid label:first-child{grid-column:1/-1}.note-tools-grid{gap:5px}.note-tool{padding:9px 3px}.note-public-message p{font-size:17px}}
+</style>
+
+<style id="socialink-note-editor-pencil-tools">
+.note-editor-top{grid-template-columns:38px auto 1fr 46px!important}
+.note-pencil-toggle{width:44px;height:44px;border-radius:50%;border:1px solid #7440c5;background:linear-gradient(145deg,#241344,#100b20);color:#f3c96b;font-size:25px;box-shadow:0 0 14px rgba(116,64,197,.22)}
+.note-pencil-toggle[aria-expanded="true"]{background:linear-gradient(145deg,#4a267f,#17102b);box-shadow:0 0 0 2px rgba(151,103,231,.18)}
+.note-tools-drawer{display:grid;gap:15px;padding:15px;border:1px solid #5c3b98;border-radius:22px;background:linear-gradient(155deg,rgba(30,19,55,.98),rgba(10,8,22,.98));box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 0 24px rgba(118,72,188,.08)}
+.note-tools-drawer[hidden]{display:none!important}
+.note-editor-body>.note-tools-drawer .note-editor-section{margin:0}
+.note-editor-body>.note-tools-drawer .note-tools-grid{margin:0}
+@media(max-width:390px){.note-editor-top{grid-template-columns:32px auto 1fr 42px!important}.note-pencil-toggle{width:40px;height:40px}}
 </style>
