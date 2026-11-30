@@ -1464,6 +1464,8 @@ body .thought-preview{
  box-shadow:0 -5px 24px rgba(112,65,221,.2)!important;color:#F7FBFD!important;
 }
 body .thought-preview[hidden]{display:none!important}
+body .thought-preview.peer-note-sheet{height:50dvh!important;max-height:50dvh!important;min-height:50dvh!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
+
 .note-public-handle{width:62px;height:5px;border-radius:8px;background:#a17be9;margin:0 auto 23px}
 .note-public-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:35px;text-align:center;color:#f3c96b;font-size:17px;font-weight:950;letter-spacing:.4px}
 body .thought-preview .thought-close{position:static!important;width:42px;height:42px;border:0!important;background:transparent!important;color:#F7FBFD!important;font-size:37px!important;line-height:1}
@@ -3020,6 +3022,7 @@ window.addEventListener('DOMContentLoaded', () => {
     let previewOwner=false;
     function openPreview(data){
       previewOwner=!!data.isOwner;
+      document.getElementById('thought-preview').classList.toggle('peer-note-sheet',!previewOwner);
       document.getElementById('thought-preview-avatar').textContent=data.avatar||'✦';
       const text=document.getElementById('thought-preview-text');text.textContent=data.text||'';
       text.parentElement.hidden=!data.text;applyThoughtStyle(text,data.lyricStyle||own.lyricStyle);
