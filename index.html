@@ -3154,6 +3154,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('thought-compose-close').addEventListener('click',closeModals);
     document.getElementById('thoughts-backdrop').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeModals()});
+    document.addEventListener('click',event=>{const backdrop=document.getElementById('thoughts-backdrop');if(backdrop&&!backdrop.hidden&&event.target===backdrop){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();closeModals()}},true);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
     const noteHeart=document.getElementById('thought-react');
     noteHeart.addEventListener('click',()=>{
