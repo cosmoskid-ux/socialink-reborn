@@ -4961,6 +4961,46 @@ body.spotlight-open .bottom-nav{display:none!important;}
 }
 </style>
 
+
+<script id="socialink-lyrics-colour-live-fix">
+(()=>{
+ const palette=document.querySelector('.note-colour-palette');
+ const preview=document.getElementById('note-lyrics-preview');
+ const colour=document.getElementById('note-lyric-colour');
+ if(!palette||!preview||!colour)return;
+ const swatches=[...palette.querySelectorAll('.note-colour-swatch')];
+ swatches.forEach(button=>{
+   const value=button.getAttribute('data-colour');
+   if(value){
+     button.style.setProperty('background-color',value,'important');
+     button.style.setProperty('background-image','none','important');
+     button.style.setProperty('border-color','rgba(255,255,255,.45)','important');
+   }
+   button.addEventListener('click',()=>{
+     const chosen=button.getAttribute('data-colour');
+     if(!chosen)return;
+     colour.value=chosen;
+     preview.style.setProperty('color',chosen,'important');
+     preview.style.setProperty('-webkit-text-fill-color',chosen,'important');
+     swatches.forEach(item=>{
+       const active=item===button;
+       item.classList.toggle('selected',active);
+       item.setAttribute('aria-pressed',String(active));
+     });
+     try{
+       const key='socialink-note-editor-preferences';
+       const prefs=JSON.parse(localStorage.getItem(key)||'{}');
+       prefs.lyricColour=chosen;
+       localStorage.setItem(key,JSON.stringify(prefs));
+     }catch(error){}
+   });
+ });
+ const saved=swatches.find(button=>button.getAttribute('data-colour')?.toLowerCase()===colour.value.toLowerCase());
+ if(saved)saved.click();
+ else if(swatches[0])swatches[0].click();
+})();
+</script>
+
 </body>
 </html>
 
