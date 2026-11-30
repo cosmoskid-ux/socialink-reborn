@@ -1520,6 +1520,7 @@ body .thought-preview .thought-close{position:static!important;width:42px;height
 <style id="socialink-note-focus-replies-v3">
 body .thoughts-backdrop{position:fixed!important;inset:0!important;z-index:2147482990!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:auto!important;cursor:pointer!important}
 body .thought-preview{z-index:2147483000!important}
+body .thought-preview .note-public-top{position:relative!important;z-index:20!important}body .thought-preview #thought-preview-close{display:grid!important;place-items:center!important;position:relative!important;z-index:30!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
 body .thought-preview .note-public-stats b{display:none!important}
 .note-reply-board{display:flex;gap:8px;align-items:flex-end;margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent}
 .note-reply-board[hidden]{display:none!important}
@@ -3153,7 +3154,8 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('thought-compose-close').addEventListener('click',closeModals);
-    document.getElementById('thought-preview-close').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeModals()});
+    document.addEventListener('pointerdown',event=>{if(event.target&&event.target.closest&&event.target.closest('#thought-preview-close')){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();closeModals()}},true);
+    document.addEventListener('click',event=>{if(event.target&&event.target.closest&&event.target.closest('#thought-preview-close')){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();closeModals()}},true);
     document.getElementById('thoughts-backdrop').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();closeModals()});
     document.addEventListener('click',event=>{const backdrop=document.getElementById('thoughts-backdrop');if(backdrop&&!backdrop.hidden&&event.target===backdrop){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();closeModals()}},true);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
