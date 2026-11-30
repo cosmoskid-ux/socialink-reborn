@@ -4632,7 +4632,7 @@ body.spotlight-open .bottom-nav{display:none!important;}
   },{passive:true});
 
   /* Native double-tap like for chat messages. A quick second tap adds ❤️. */
-  let lastReactionTapAt=0,lastReactionTapLine=null;
+  let lastReactionTapAt=0,lastReactionTapLine=null,lastReactionTouchHandledAt=0;
   threadBox.addEventListener('touchend',event=>{
     const bubble=event.target.closest('.message-bubble');
     const line=bubble?.closest('.message-line');
@@ -4642,12 +4642,14 @@ body.spotlight-open .bottom-nav{display:none!important;}
       event.preventDefault();
       const index=Number(line.dataset.messageIndex);
       toggleReaction(index,{emoji:'❤️'});
+      lastReactionTouchHandledAt=Date.now();
       lastReactionTapAt=0;lastReactionTapLine=null;
     }else{
       lastReactionTapAt=now;lastReactionTapLine=line;
     }
   },{passive:false});
   threadBox.addEventListener('dblclick',event=>{
+    if(Date.now()-lastReactionTouchHandledAt<500)return;
     const bubble=event.target.closest('.message-bubble');
     const line=bubble?.closest('.message-line');
     if(!line||bubble.querySelector('audio,video'))return;
