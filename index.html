@@ -1516,13 +1516,13 @@ button,a,[role="button"]{
                 <button type="button" class="note-colour-swatch" data-colour="#91aaff" aria-label="Periwinkle" title="Periwinkle"></button>
               </div>
               <div class="note-style-grid">
-                <label>Font style<select id="note-lyric-font"><option value="bold">Bold</option><option value="classic">Classic</option><option value="soft">Soft</option></select></label>
-                <label>Animation<select id="note-lyric-animation"><option value="glow">Glow</option><option value="float">Float</option><option value="none">None</option></select></label>
+                <div class="note-choice-control"><span>Font style</span><input id="note-lyric-font" type="hidden" value="bold"><button type="button" class="note-choice-toggle" data-choice-for="note-lyric-font" aria-expanded="false">Bold</button><div class="note-choice-options" data-choice-options="note-lyric-font" hidden><button type="button" data-value="bold">Bold</button><button type="button" data-value="classic">Classic</button><button type="button" data-value="soft">Soft</button></div></div>
+                <div class="note-choice-control"><span>Animation</span><input id="note-lyric-animation" type="hidden" value="glow"><button type="button" class="note-choice-toggle" data-choice-for="note-lyric-animation" aria-expanded="false">Glow</button><div class="note-choice-options" data-choice-options="note-lyric-animation" hidden><button type="button" data-value="glow">Glow</button><button type="button" data-value="float">Float</button><button type="button" data-value="none">None</button></div></div>
               </div>
               <div id="note-lyrics-preview" class="note-lyrics-preview" aria-live="polite">Your lyrics will appear like this</div>
             </section>
             <div class="note-tools-grid">
-              <label class="note-tool">✧ <span>Add Effects<select id="note-effect"><option value="none">None</option><option value="sparkles">Sparkles</option><option value="soft-stars">Soft stars</option></select></span></label>
+              <div class="note-tool note-choice-control">✧ <span>Add Effects</span><input id="note-effect" type="hidden" value="none"><button type="button" class="note-choice-toggle" data-choice-for="note-effect" aria-expanded="false">None</button><div class="note-choice-options" data-choice-options="note-effect" hidden><button type="button" data-value="none">None</button><button type="button" data-value="sparkles">Sparkles</button><button type="button" data-value="soft-stars">Soft stars</button></div></div>
               <div class="note-tool note-background-tool">▧ <span>Add Background</span>
               <input id="note-background" type="hidden" value="galaxy">
               <button type="button" id="note-background-toggle" class="note-background-toggle" aria-expanded="false">Choose background</button>
@@ -1532,8 +1532,8 @@ button,a,[role="button"]{
                 <button type="button" class="note-background-choice" data-background="purple"><span class="note-background-sample bg-purple"></span><b>Dark Purple</b></button>
               </div>
             </div>
-              <label class="note-tool">◷ <span>Set Duration<select id="note-duration"><option value="24h">24 hours</option><option value="12h">12 hours</option><option value="6h">6 hours</option></select></span></label>
-              <label class="note-tool">♙ <span>Privacy<select id="note-privacy"><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="friends">Close friends</option></select></span></label>
+              <div class="note-tool note-choice-control">◷ <span>Set Duration</span><input id="note-duration" type="hidden" value="24h"><button type="button" class="note-choice-toggle" data-choice-for="note-duration" aria-expanded="false">24 hours</button><div class="note-choice-options" data-choice-options="note-duration" hidden><button type="button" data-value="24h">24 hours</button><button type="button" data-value="12h">12 hours</button><button type="button" data-value="6h">6 hours</button></div></div>
+              <div class="note-tool note-choice-control">♙ <span>Privacy</span><input id="note-privacy" type="hidden" value="everyone"><button type="button" class="note-choice-toggle" data-choice-for="note-privacy" aria-expanded="false">Everyone</button><div class="note-choice-options" data-choice-options="note-privacy" hidden><button type="button" data-value="everyone">Everyone</button><button type="button" data-value="followers">Followers</button><button type="button" data-value="friends">Close friends</button></div></div>
             </div>
             </div>
             <button class="thought-publish" id="thought-publish">Save Note</button>
@@ -5125,3 +5125,65 @@ body.spotlight-open .bottom-nav{display:none!important;}
 .note-lyrics-preview.bg-plain{background:linear-gradient(135deg,#111b35,#071020)}
 .note-lyrics-preview.bg-purple{background:linear-gradient(135deg,#3b205e,#170d2b)}
 </style>
+
+
+<style id="socialink-all-native-choice-replacements">
+/* Every editor choice is rendered by Socialink, never a browser/Google picker. */
+.note-choice-control{position:relative;min-width:0}
+.note-choice-control>span{display:block;width:100%;color:#ded3f0;font-size:10px;text-align:center}
+.note-choice-toggle{width:100%;min-width:0;min-height:42px;margin-top:5px;padding:8px 6px;border:1px solid rgba(120,77,192,.6);border-radius:11px;background:#100c20;color:#F7FBFD;font:inherit;font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.note-choice-options[hidden]{display:none!important}
+.note-choice-options{position:absolute;z-index:40;top:calc(100% + 6px);left:0;right:0;display:grid;gap:5px;padding:7px;border:1px solid #65459b;border-radius:13px;background:#100b20;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.note-choice-options button{width:100%;min-height:36px;padding:7px 5px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:#171128;color:#F7FBFD;font:inherit;font-size:11px;line-height:1.2;white-space:normal}
+.note-choice-options button.selected{border-color:#f3c96b;background:#2a1d3c;color:#f3c96b}
+.note-tools-grid .note-choice-control{overflow:visible}
+.note-tools-grid .note-choice-options{min-width:116px;left:50%;right:auto;width:max(100%,116px);transform:translateX(-50%)}
+.note-background-sample{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:8px!important}
+.note-lyrics-preview{box-sizing:border-box;max-width:100%;min-height:68px;max-height:150px;overflow:hidden;background-clip:padding-box!important}
+.note-lyrics-preview.bg-galaxy,.note-lyrics-preview.bg-plain,.note-lyrics-preview.bg-purple{background-repeat:no-repeat!important;background-size:100% 100%!important}
+</style>
+<script id="socialink-social-choice-controls">
+(()=>{
+ const controls=document.querySelectorAll('.note-choice-control');
+ controls.forEach(control=>{
+   const toggle=control.querySelector('.note-choice-toggle');
+   const input=control.querySelector('input[type="hidden"]');
+   const options=control.querySelector('.note-choice-options');
+   if(!toggle||!input||!options)return;
+   const close=()=>{options.hidden=true;toggle.setAttribute('aria-expanded','false')};
+   toggle.addEventListener('click',()=>{
+     const opening=options.hidden;
+     document.querySelectorAll('.note-choice-options').forEach(panel=>panel.hidden=true);
+     document.querySelectorAll('.note-choice-toggle').forEach(button=>button.setAttribute('aria-expanded','false'));
+     options.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));
+   });
+   options.addEventListener('click',event=>{
+     const option=event.target.closest('button[data-value]');if(!option)return;
+     input.value=option.dataset.value;
+     toggle.textContent=option.textContent.trim();
+     options.querySelectorAll('button[data-value]').forEach(button=>button.classList.toggle('selected',button===option));
+     input.dispatchEvent(new Event('change',{bubbles:true}));
+     if(input.id==='note-lyric-font'||input.id==='note-lyric-animation'){
+       const preview=document.getElementById('note-lyrics-preview');
+       if(preview){
+         preview.classList.toggle('font-classic',document.getElementById('note-lyric-font').value==='classic');
+         preview.classList.toggle('font-soft',document.getElementById('note-lyric-font').value==='soft');
+         preview.classList.toggle('anim-glow',document.getElementById('note-lyric-animation').value==='glow');
+         preview.classList.toggle('anim-float',document.getElementById('note-lyric-animation').value==='float');
+         preview.classList.toggle('anim-none',document.getElementById('note-lyric-animation').value==='none');
+       }
+     }
+     close();
+   });
+ });
+ const prefs=(()=>{try{return JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}')}catch(e){return {}}})();
+ const map={lyricFont:'note-lyric-font',lyricAnimation:'note-lyric-animation',effect:'note-effect',duration:'note-duration',privacy:'note-privacy'};
+ Object.entries(map).forEach(([key,id])=>{
+   const input=document.getElementById(id),toggle=document.querySelector('[data-choice-for="'+id+'"]');
+   const panel=document.querySelector('[data-choice-options="'+id+'"]');
+   if(!input||!toggle||!panel||!prefs[key])return;
+   const option=panel.querySelector('[data-value="'+prefs[key]+'"]');
+   if(option){input.value=prefs[key];toggle.textContent=option.textContent.trim();panel.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===option));}
+ });
+})();
+</script>
