@@ -1715,7 +1715,7 @@ body .thought-preview .note-public-stats b{display:none!important}
         </div>
       </section>
       <div class="messages-panel" id="inbox-panel" aria-hidden="true"></div>
-      <div class="messages-panel" id="groups-panel">
+      <div class="messages-panel" id="groups-panel"><div class="socialink-subscreen-head"><button class="socialink-screen-back" id="groups-screen-back">‹ Messages</button><h2>Groups</h2><span>✦</span></div>
         <div class="group-dashboard-head"><h3>Your Groups</h3><button class="education-link" id="education-groups" aria-label="Open Education Dashboard">🎓</button></div>
         <div class="group-list" id="group-list">
           <button class="group-row" data-group="Orbit Crew"><span class="group-avatar">🌌</span><span class="group-copy"><strong>Orbit Crew</strong><small>8 members · Planning, ideas & daily chats</small></span><span class="group-open-arrow">›</span></button>
@@ -1741,14 +1741,14 @@ body .thought-preview .note-public-stats b{display:none!important}
       </div>
       </div>
       <div class="messages-panel" id="search-panel"><input class="messages-search" id="message-search-input" placeholder="Search people and conversations..." aria-label="Search messages"><div class="conversation-list" id="search-results"></div></div>
-      <div class="messages-panel" id="games-panel"><div class="messages-section-title"><h3>Play together</h3><small>IN YOUR CHATS</small></div><div class="group-list"><div class="group-row"><span class="group-avatar">♟</span><span class="group-copy"><strong>Chess</strong><small>Challenge a friend to a thoughtful match</small></span><span class="group-open-arrow">›</span></div><div class="group-row"><span class="group-avatar">⭕</span><span class="group-copy"><strong>Tic-tac-toe</strong><small>A quick game with your people</small></span><span class="group-open-arrow">›</span></div></div></div>
+      <div class="messages-panel" id="games-panel"><div class="socialink-subscreen-head"><button class="socialink-screen-back" id="games-screen-back">‹ Messages</button><h2>Games</h2><span>✦</span></div><div class="messages-section-title"><h3>Play together</h3><small>IN YOUR CHATS</small></div><div class="group-list"><div class="group-row"><span class="group-avatar">♟</span><span class="group-copy"><strong>Chess</strong><small>Challenge a friend to a thoughtful match</small></span><span class="group-open-arrow">›</span></div><div class="group-row"><span class="group-avatar">⭕</span><span class="group-copy"><strong>Tic-tac-toe</strong><small>A quick game with your people</small></span><span class="group-open-arrow">›</span></div></div></div>
       <div class="messages-panel" id="group-detail-panel">
         <button class="back-link" id="groups-back">‹ Back to Groups</button>
         <div class="group-detail-card"><div class="group-detail-title"><span class="group-avatar" id="detail-group-avatar">🌌</span><div><h3 id="detail-group-name">Orbit Crew</h3><p id="detail-group-meta">8 members · Group chat</p></div></div><div class="group-actions"><button class="group-action" id="group-chat-open">✉ Group chat</button><button class="group-action primary" id="galaxy-rooms-open">✦ Galaxy Rooms</button></div></div>
         <div class="messages-section-title"><h3>Inside this group</h3><small>CONNECT & CREATE</small></div><div class="empty-state">Your group conversations and shared activities live here.</div>
       </div>
       <div class="messages-panel" id="rooms-panel">
-        <button class="back-link" id="rooms-back">‹ Back to Group</button>
+        <div class="socialink-subscreen-head"><button class="socialink-screen-back" id="rooms-back">‹ Back</button><h2>Galaxy Rooms</h2><span>✦</span></div>
         <div class="rooms-hero"><div class="rooms-orbit">✦</div><h3>Galaxy Rooms</h3><p>Step into smaller spaces inside your group. Every room has its own conversation.</p></div>
         <div class="room-list"><div class="room-card"><span class="room-icon">💬</span><span><strong>General Orbit</strong><small>Everyday conversations</small></span><button class="room-join" data-room="General Orbit">Open</button></div><div class="room-card"><span class="room-icon">💡</span><span><strong>Ideas Lab</strong><small>Share thoughts and inspiration</small></span><button class="room-join" data-room="Ideas Lab">Open</button></div><div class="room-card"><span class="room-icon">🎯</span><span><strong>Plans & Events</strong><small>Make things happen together</small></span><button class="room-join" data-room="Plans & Events">Open</button></div></div>
       </div>
@@ -1771,7 +1771,7 @@ body .thought-preview .note-public-stats b{display:none!important}
         <div class="thread-messages" id="thread-messages"><div class="message-bubble">Welcome to your conversation ✨</div></div>
         <div class="creative-editor" id="draw-editor" hidden><div class="creative-editor-head"><span>Draw something ✨</span><button type="button" data-editor-close="draw" aria-label="Close drawing">×</button></div><canvas id="draw-canvas" aria-label="Drawing canvas"></canvas><div class="draw-colors"><button class="draw-color" data-draw-color="#211735" style="background:#211735" aria-label="Purple"></button><button class="draw-color" data-draw-color="#f3c96b" style="background:#f3c96b" aria-label="Gold"></button><button class="draw-color" data-draw-color="#e85d9e" style="background:#e85d9e" aria-label="Pink"></button><button class="draw-color" data-draw-color="#269bd8" style="background:#269bd8" aria-label="Blue"></button><button class="draw-color" data-draw-color="#F7FBFD" style="background:#F7FBFD" aria-label="Arctic Pearl"></button></div><div class="creative-editor-actions"><button type="button" id="draw-erase">Eraser</button><button type="button" id="draw-clear">Clear</button><button type="button" class="creative-send" id="draw-send">Send drawing</button></div></div><div class="creative-editor cutout-editor" id="cutout-editor" hidden><div class="creative-editor-head"><span>Cutouts</span><button type="button" data-editor-close="cutout" aria-label="Close Cutouts">×</button></div><input type="file" id="cutout-file" accept="image/*" hidden><button type="button" id="cutout-choose" hidden>Choose photo</button><div class="cutout-stage-wrap"><div class="cutout-preview circle" id="cutout-preview"><span>Select a photo</span></div><svg class="cutout-trace-layer" id="cutout-trace-layer" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" hidden><polyline id="cutout-trace-line" points="" /></svg><div class="cutout-sweep" id="cutout-sweep" hidden><span>✂</span></div></div><div class="cutout-hint" id="cutout-hint">Choose a photo to make a cut-out sticker.</div><div class="cutout-top-actions"><button type="button" id="cutout-trace" class="creative-tool" disabled>Select manually</button><button type="button" id="cutout-cut" class="creative-send" disabled>Use sticker</button></div><div class="cutout-shapes" id="cutout-shapes" hidden><button type="button" data-cutout-shape="circle">Circle</button></div><button type="button" id="cutout-shapes-toggle" hidden>Shapes</button><div class="cutout-adjust" hidden><button type="button" id="cutout-zoom-out">−</button><input id="cutout-zoom" type="range" min="1" max="3" step=".01" value="1"><button type="button" id="cutout-zoom-in">+</button></div><div class="creative-editor-actions" hidden><button type="button" id="cutout-change">Change photo</button><button type="button" id="cutout-save">Save</button><button type="button" id="cutout-send">Send</button></div></div><div class="creative-tools" id="creative-tools" hidden><button type="button" class="creative-tool" data-creative-tool="gif"><span class="creative-tool-icon">GIF</span><span>GIF</span></button><button type="button" class="creative-tool" data-creative-tool="cutouts"><span class="creative-tool-icon">✂️</span><span>Cut outs</span></button><button type="button" class="creative-tool" data-creative-tool="stickers"><span class="creative-tool-icon">🌟</span><span>Stickers</span></button><button type="button" class="creative-tool" data-creative-tool="draw"><span class="creative-tool-icon">✏️</span><span>Draw</span></button></div><div class="gif-picker" id="gif-picker" hidden><div class="gif-picker-head"><strong>Find a GIF</strong><button type="button" class="gif-picker-close" id="gif-picker-close" aria-label="Close GIF picker">×</button></div><input class="gif-search" id="gif-search" type="search" placeholder="Search GIFs..." aria-label="Search GIFs"><div class="gif-categories" id="gif-categories"><button type="button" class="gif-category active" data-gif-category="trending">Trending</button><button type="button" class="gif-category" data-gif-category="happy">Happy</button><button type="button" class="gif-category" data-gif-category="love">Love</button><button type="button" class="gif-category" data-gif-category="funny">Funny</button><button type="button" class="gif-category" data-gif-category="celebrate">Celebrate</button><button type="button" class="gif-category" data-gif-category="wow">Wow</button></div><div class="gif-grid" id="gif-grid"><div class="gif-empty">Loading GIFs…</div></div><div class="gif-attribution">Powered by GifJif</div></div><div class="reply-preview" id="reply-preview" hidden><span class="reply-preview-copy"></span><button type="button" id="cancel-reply" aria-label="Cancel reply">×</button></div><form class="message-compose" id="message-compose" translate="no"><button type="button" class="chat-gif-button" id="chat-gif-button" aria-label="Open creative tools" title="GIF, Cut outs, Stickers and Draw">✦</button><button type="button" class="chat-audio-button" id="chat-audio-button" aria-label="Record voice message" title="Record voice message">🎙</button><textarea id="message-input" maxlength="300" rows="1" placeholder="Message..." aria-label="Write a message" translate="no" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences"></textarea><button type="submit" aria-label="Send message">➤</button><div class="voice-recording-panel" id="voice-recording-panel" hidden><div class="voice-profile" aria-hidden="true">🎙</div><div class="voice-wave-area"><div class="voice-recording-heading"><span class="voice-live-dot"></span><strong id="voice-recording-status">Recording voice...</strong><span class="voice-recording-time" id="voice-recording-time">0:00</span></div><div class="voice-wave" aria-label="Recording waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="voice-actions"><button type="button" class="voice-control" id="voice-pause" aria-label="Pause recording">Ⅱ <span>Pause</span></button><button type="button" class="voice-control voice-delete" id="voice-delete" aria-label="Discard recording">▤ <span>Discard</span></button><button type="button" class="voice-control voice-preview" id="voice-preview" aria-label="Preview recording">▶ <span>Preview</span></button><button type="button" class="voice-send" id="voice-send" aria-label="Send voice message">➤ <span>Send</span></button></div></div></form>
       </div>
-      <div class="messages-panel" id="education-panel"><button class="back-link" id="education-back">‹ Back</button><div class="rooms-hero"><div class="rooms-orbit">🎓</div><h3>Education Dashboard</h3><p>A dedicated space for learning with your groups.</p></div><div class="room-list"><div class="room-card"><span class="room-icon">📚</span><span><strong>Study rooms</strong><small>Focused group learning</small></span></div><div class="room-card"><span class="room-icon">📝</span><span><strong>Shared notes</strong><small>Keep useful ideas together</small></span></div></div></div>
+      <div class="messages-panel" id="education-panel"><div class="socialink-subscreen-head"><button class="socialink-screen-back" id="education-back">‹ Back</button><h2>Education</h2><span>✦</span></div><div class="rooms-hero"><div class="rooms-orbit">🎓</div><h3>Education Dashboard</h3><p>A dedicated space for learning with your groups.</p></div><div class="room-list"><div class="room-card"><span class="room-icon">📚</span><span><strong>Study rooms</strong><small>Focused group learning</small></span></div><div class="room-card"><span class="room-icon">📝</span><span><strong>Shared notes</strong><small>Keep useful ideas together</small></span></div></div></div>
     </section>
 
     <section class="screen-note" id="other-screen"><h2 id="screen-title">Reels</h2><p>This part of Socialink is being prepared. The home feed is our first build.</p></section>
@@ -2328,13 +2328,16 @@ body .thought-preview .note-public-stats b{display:none!important}
   const groupMeta={'Orbit Crew':{icon:'🌌',members:'8 members'},'Study Circle':{icon:'📚',members:'6 members'}};
   document.querySelectorAll('[data-group]').forEach(btn=>btn.addEventListener('click',()=>openGroup(btn.dataset.group)));
   function openGroup(name){activeGroup=name;const meta=groupMeta[name]||{icon:'✦',members:'1 member'};document.getElementById('detail-group-name').textContent=name;document.getElementById('detail-group-avatar').textContent=meta.icon;document.getElementById('detail-group-meta').textContent=meta.members+' · Group chat';showMessagePanel('group-detail-panel');document.querySelectorAll('[data-message-view]').forEach(b=>b.classList.toggle('active',b.dataset.messageView==='groups'))}
+  document.getElementById('groups-screen-back').addEventListener('click',()=>activateMessageTool('inbox'));
+  document.getElementById('games-screen-back').addEventListener('click',()=>activateMessageTool('inbox'));
   document.getElementById('groups-back').addEventListener('click',()=>activateMessageTool('groups'));
-  document.getElementById('galaxy-rooms-open').addEventListener('click',()=>showMessagePanel('rooms-panel'));
-  document.getElementById('rooms-back').addEventListener('click',()=>showMessagePanel('group-detail-panel'));
+  let roomsBackTarget='group-detail-panel',educationBackTarget='groups-panel';
+  document.getElementById('galaxy-rooms-open').addEventListener('click',()=>{roomsBackTarget='group-detail-panel';showMessagePanel('rooms-panel')});
+  document.getElementById('rooms-back').addEventListener('click',()=>showMessagePanel(roomsBackTarget));
   document.getElementById('group-chat-open').addEventListener('click',()=>openThread(activeGroup));
-  document.getElementById('education-open').addEventListener('click',()=>showMessagePanel('education-panel'));
-  document.getElementById('education-groups').addEventListener('click',()=>showMessagePanel('education-panel'));
-  document.getElementById('education-back').addEventListener('click',()=>showMessagePanel('groups-panel'));
+  document.getElementById('education-open').addEventListener('click',()=>{educationBackTarget='inbox-panel';showMessagePanel('education-panel')});
+  document.getElementById('education-groups').addEventListener('click',()=>{educationBackTarget='groups-panel';showMessagePanel('education-panel')});
+  document.getElementById('education-back').addEventListener('click',()=>showMessagePanel(educationBackTarget));
   document.getElementById('new-group-open')?.addEventListener('click',()=>{showMessagePanel('create-group-panel');document.getElementById('new-group-name').focus()});
   document.getElementById('create-group-back').addEventListener('click',()=>activateMessageTool('groups'));
   const followerChecks=[...document.querySelectorAll('#follower-select-list input[type="checkbox"]')];
@@ -2677,7 +2680,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.querySelectorAll('[data-room]').forEach(btn=>btn.addEventListener('click',()=>openThread(activeGroup+' · '+btn.dataset.room)));
 
 
-  document.getElementById('messages-rooms-open').addEventListener('click',()=>{openGroup(activeGroup);showMessagePanel('rooms-panel')});
+  document.getElementById('messages-rooms-open').addEventListener('click',()=>{roomsBackTarget='inbox-panel';showMessagePanel('rooms-panel')});
 
 
   // Peer-to-peer voice and video calls using PeerJS + WebRTC.
@@ -5189,6 +5192,49 @@ body.spotlight-open .bottom-nav{display:none!important;}
  update();
 })();
 </script>
+
+<style id="socialink-independent-messages-dashboards">
+/* Games, Groups, Galaxy Rooms and Education are independent full-height screens. */
+.socialink-subscreen-head{
+  position:sticky;top:calc(-1 * max(18px,env(safe-area-inset-top)));z-index:5;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  margin:calc(-1 * max(18px,env(safe-area-inset-top))) -14px 18px;
+  padding:calc(max(18px,env(safe-area-inset-top)) + 8px) 14px 13px;
+  background:rgba(8,7,17,.97);border-bottom:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(14px)
+}
+.socialink-subscreen-head h2{margin:0;text-align:center;font-size:20px;font-weight:950;letter-spacing:-.35px}
+.socialink-subscreen-head>span{justify-self:end;color:#f3c96b;font-size:19px}
+.socialink-screen-back{
+  justify-self:start;min-height:38px;padding:0 12px;border:1px solid rgba(243,201,107,.25);
+  border-radius:12px;background:#171225;color:#f3c96b;font-size:12px;font-weight:850
+}
+#messages-screen #groups-panel.active,
+#messages-screen #games-panel.active,
+#messages-screen #rooms-panel.active,
+#messages-screen #education-panel.active{
+  position:fixed!important;z-index:36!important;
+  top:0!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  width:min(100%,680px)!important;max-width:680px!important;
+  margin:0!important;padding:0 14px 28px!important;
+  display:block!important;overflow-y:auto!important;overscroll-behavior:contain;
+  background:linear-gradient(180deg,#100b1b 0%,#090712 45%,#070611 100%)!important;
+  border-left:1px solid rgba(255,255,255,.055);border-right:1px solid rgba(255,255,255,.055);
+  box-shadow:0 0 40px rgba(0,0,0,.45)
+}
+#messages-screen #groups-panel.active>.socialink-subscreen-head,
+#messages-screen #games-panel.active>.socialink-subscreen-head,
+#messages-screen #rooms-panel.active>.socialink-subscreen-head,
+#messages-screen #education-panel.active>.socialink-subscreen-head{margin-bottom:18px}
+@media(min-width:600px){
+  #messages-screen #groups-panel.active,
+  #messages-screen #games-panel.active,
+  #messages-screen #rooms-panel.active,
+  #messages-screen #education-panel.active{border-radius:0}
+}
+</style>
+
 </body>
 </html>
 
