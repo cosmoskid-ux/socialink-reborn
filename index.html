@@ -1454,6 +1454,46 @@ button,a,[role="button"]{
 }
 .post-actions .action.like.liked .ico { color: #ff4f9a !important; }
 </style>
+
+<style id="socialink-public-note-card-v2">
+#messages-screen .thought-preview{
+ position:fixed!important;z-index:10020!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+ width:min(100%,680px)!important;max-height:88dvh!important;overflow:auto!important;margin:0 auto!important;
+ padding:18px 18px 22px!important;border:2px solid #6736d2!important;border-bottom:0!important;
+ border-radius:42px 42px 0 0!important;background:radial-gradient(ellipse at 50% 0%,rgba(50,28,91,.18),transparent 46%),#07091d!important;
+ box-shadow:0 -5px 24px rgba(112,65,221,.2)!important;color:#F7FBFD!important;
+}
+#messages-screen .thought-preview[hidden]{display:none!important}
+.note-public-handle{width:62px;height:5px;border-radius:8px;background:#a17be9;margin:0 auto 23px}
+.note-public-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:35px;text-align:center;color:#f3c96b;font-size:17px;font-weight:950;letter-spacing:.4px}
+#messages-screen .thought-close{position:static!important;width:42px;height:42px;border:0!important;background:transparent!important;color:#F7FBFD!important;font-size:37px!important;line-height:1}
+.note-owner-menu{width:42px;height:42px;border:0;background:transparent;color:#F7FBFD;font-size:23px;letter-spacing:2px}
+.note-owner-menu[hidden]{display:none!important}
+.note-public-message{display:flex;align-items:center;gap:17px;min-height:128px;margin:0 3px 22px}
+.note-public-avatar{width:112px;height:132px;flex:0 0 112px;border:2px solid #e6c66c;border-radius:50% / 42%;display:grid;place-items:center;background:radial-gradient(circle,#6749c4,#19122f);color:#f3c96b;font-size:36px;box-shadow:0 0 18px rgba(243,201,107,.22)}
+.note-public-message p{margin:0;flex:1;min-width:0;text-align:left;color:#F7FBFD;font-size:clamp(22px,5.8vw,34px);font-weight:850;line-height:1.25;overflow-wrap:anywhere;white-space:pre-wrap}
+.note-public-message p.font-classic{font-family:Georgia,serif;font-weight:500;font-style:italic}
+.note-public-message p.font-soft{font-weight:500;letter-spacing:.3px}
+.note-public-message p.anim-glow{text-shadow:0 0 12px currentColor}
+.note-public-message p.anim-float{animation:noteLyricsFloat 2.8s ease-in-out infinite}
+.note-public-message p.thought-bg-galaxy{background:radial-gradient(ellipse at center,rgba(105,72,155,.2),transparent 75%)}
+.note-public-message p.thought-bg-plain{background:linear-gradient(135deg,#111b35,#071020)}
+.note-public-message p.thought-bg-purple{background:linear-gradient(135deg,#3b205e,#170d2b)}
+.note-public-song{display:flex;align-items:center;gap:12px;margin:16px auto 0;max-width:100%;color:#f3c96b;font-size:clamp(17px,4.3vw,25px);font-weight:750}
+.note-public-song>span{font-size:34px}
+.note-song-marquee{overflow:hidden;white-space:nowrap;flex:1;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.note-song-marquee span{display:inline-block;min-width:100%;animation:noteTicker 12s linear infinite}
+.note-public-play{width:72px;height:72px;margin:18px auto 18px;border:3px solid #f3c96b;border-radius:50%;display:grid;place-items:center;background:transparent;color:#f3c96b;font-size:28px}
+.note-public-footer{display:flex;align-items:center;gap:12px;margin-top:8px;padding-top:15px;border-top:1px solid rgba(133,91,194,.42)}
+.note-public-reply{display:flex;align-items:center;gap:15px;flex:1;min-width:0;min-height:65px;padding:0 17px;border:1px solid rgba(128,91,190,.65);border-radius:38px;background:#11112c;color:#F7FBFD;text-align:left;font-size:17px}
+.note-public-reply span{color:#b8a8d4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-public-heart{width:72px;height:72px;flex:0 0 72px;border:0;background:transparent;color:#f3c96b;font-size:62px;line-height:1}
+.note-public-heart.liked{color:#ff6f9e;filter:drop-shadow(0 0 10px rgba(255,111,158,.4))}
+.note-public-stats{display:flex;justify-content:space-between;gap:10px;margin-top:22px;color:#ded7ec;font-size:14px}
+.note-public-stats b{color:#f3c96b;font-size:24px;vertical-align:middle}
+@media(max-width:390px){#messages-screen .thought-preview{padding:16px 14px 20px!important}.note-public-top{margin-bottom:25px}.note-public-message{gap:12px}.note-public-avatar{width:82px;height:102px;flex-basis:82px}.note-public-message p{font-size:23px}.note-public-reply{min-height:56px;font-size:14px}.note-public-heart{width:60px;height:60px;flex-basis:60px;font-size:52px}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -1531,12 +1571,14 @@ button,a,[role="button"]{
       </section>
       <section class="socialink-thoughts" id="socialink-thoughts-v1" aria-label="Thoughts">
         <div class="thoughts-backdrop" id="thoughts-backdrop" hidden></div>
-        <div class="thought-preview" id="thought-preview" role="dialog" aria-modal="true" aria-label="Thought preview" hidden>
-          <button class="thought-close" id="thought-close" aria-label="Close thought">×</button>
-          <div class="thought-preview-profile"><span id="thought-preview-avatar">🌙</span><strong id="thought-preview-name">Amara</strong></div>
-          <div class="thought-nebula"><p id="thought-preview-text"></p></div>
-          <div class="thought-song" id="thought-preview-song" hidden>♫ <span id="thought-preview-song-text"></span></div>
-          <div class="thought-preview-actions"><button id="thought-react">♡ React</button><button id="thought-reply">↗ Reply</button></div>
+        <div class="thought-preview" id="thought-preview" role="dialog" aria-modal="true" aria-label="Socialink Note" hidden>
+          <div class="note-public-handle"></div>
+          <div class="note-public-top"><button class="thought-close" id="thought-close" aria-label="Close note">×</button><strong>SOCIALINK NOTE</strong><button class="note-owner-menu" id="note-owner-menu" aria-label="Note options">•••</button></div>
+          <div class="note-public-message"><span class="note-public-avatar" id="thought-preview-avatar">🌙</span><p id="thought-preview-text"></p></div>
+          <div class="note-public-song" id="thought-preview-song" hidden><span>♫</span><div class="note-song-marquee"><span id="thought-preview-song-text"></span></div></div>
+          <button class="note-public-play" id="thought-note-play" aria-label="Play selected song">▶</button>
+          <div class="note-public-footer"><button class="note-public-reply" id="thought-reply">◯ <span>Reply to this note…</span></button><button class="note-public-heart" id="thought-react" aria-label="Like this note">♥</button></div>
+          <div class="note-public-stats"><span><b>♥</b> <span id="thought-like-label">Like this note</span></span><span>◎ <span id="thought-view-label">Views</span></span></div>
         </div>
         <div class="thought-compose" id="thought-compose" role="dialog" aria-modal="true" aria-label="Edit Socialink Note" hidden>
           <div class="note-editor-top">
@@ -2949,13 +2991,19 @@ window.addEventListener('DOMContentLoaded', () => {
       if(st.animation==='glow')node.classList.add('anim-glow');if(st.animation==='float')node.classList.add('anim-float');
       if(['galaxy','plain','purple'].includes(st.background))node.classList.add('thought-bg-'+st.background);
     }
+    let previewOwner=false;
     function openPreview(data){
+      previewOwner=!!data.isOwner;
       document.getElementById('thought-preview-avatar').textContent=data.avatar||'✦';
-      document.getElementById('thought-preview-name').textContent=data.name||'You';
       const text=document.getElementById('thought-preview-text');text.textContent=data.text||'';
       text.parentElement.hidden=!data.text;applyThoughtStyle(text,data.lyricStyle||own.lyricStyle);
       const song=document.getElementById('thought-preview-song');song.hidden=!data.song;
       document.getElementById('thought-preview-song-text').textContent=data.song||'';
+      document.getElementById('note-owner-menu').hidden=!previewOwner;
+      document.getElementById('thought-react').classList.remove('liked');
+      document.getElementById('thought-react').setAttribute('aria-pressed','false');
+      document.getElementById('thought-like-label').textContent='Like this note';
+      document.getElementById('thought-view-label').textContent='Views';
       showModal('thought-preview');
     }
     function showModal(id){document.getElementById('thoughts-backdrop').hidden=false;document.getElementById('thought-preview').hidden=id!=='thought-preview';document.getElementById('thought-compose').hidden=id!=='thought-compose'}
@@ -2988,7 +3036,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if(!button){
         button=document.createElement('button');button.type='button';button.className='message-person thought-own-person';button.innerHTML='<span class="message-person-avatar">✦</span><strong>You</strong><small>Your Thought</small>';
         list.prepend(button);
-        button.addEventListener('click',openEditor);
+        button.addEventListener('click',()=>openPreview({...own,avatar:'✦',name:'You',isOwner:true}));
       }
       const avatar=button.querySelector('.message-person-avatar');
       if(avatar)avatar.querySelectorAll('.thought-cloud').forEach(node=>node.remove());
@@ -3055,7 +3103,9 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('thought-compose-close').addEventListener('click',closeModals);
     document.getElementById('thoughts-backdrop').addEventListener('click',closeModals);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
-    document.getElementById('thought-react').addEventListener('click',()=>{document.getElementById('thought-react').textContent='♥ Reacted'});
+    document.getElementById('thought-react').addEventListener('click',()=>{const b=document.getElementById('thought-react');const liked=b.classList.toggle('liked');b.setAttribute('aria-pressed',String(liked));document.getElementById('thought-like-label').textContent=liked?'You liked this note':'Like this note'}); 
+    document.getElementById('note-owner-menu').addEventListener('click',()=>{if(previewOwner){closeModals();openEditor()}});
+    document.getElementById('thought-note-play').addEventListener('click',()=>{const song=document.getElementById('thought-preview-song-text').textContent;if(song)document.getElementById('thought-note-play').textContent='♪';});
     document.getElementById('thought-reply').addEventListener('click',()=>{closeModals();const name=document.getElementById('thought-preview-name').textContent;const target=name==='You'?'Amara K.':name+' '+(name==='Amara'?'K.':name==='Nia'?'W.':'A.');if(typeof openThread==='function')openThread(target)});
 
     try{
