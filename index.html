@@ -2915,7 +2915,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     try{
       const prefs=JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}');
-      Object.entries(prefs).forEach(([key,value])=>{const id={'lyricColour':'note-lyric-colour','lyricFont':'note-lyric-font','lyricAnimation':'note-lyric-animation','effect':'note-effect','background':'note-background','duration':'note-duration','privacy':'note-privacy'}[key];const el=id&&document.getElementById(id);if(el&&[...el.options].some(o=>o.value===value))el.value=value});
+      Object.entries(prefs).forEach(([key,value])=>{const id={'lyricColour':'note-lyric-colour','lyricFont':'note-lyric-font','lyricAnimation':'note-lyric-animation','effect':'note-effect','background':'note-background','duration':'note-duration','privacy':'note-privacy'}[key];const el=id&&document.getElementById(id);if(el&&(el.type==='hidden'||[...el.options].some(o=>o.value===value)))el.value=value});
     }catch(e){}
     document.getElementById('thought-publish').addEventListener('click',async()=>{
       const text=document.getElementById('thought-input').value.trim();
