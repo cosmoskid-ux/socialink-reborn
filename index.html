@@ -1493,19 +1493,33 @@ button,a,[role="button"]{
             </section>
             <div class="note-tools-drawer" id="note-tools-drawer" hidden>
             <section class="note-editor-section note-music-section">
-              <div class="note-section-title"><span>♫</span><strong>Music</strong><small>Optional</small></div>
-              <label class="note-song-label" for="thought-song-input">Song title · Artist</label>
-              <input id="thought-song-input" type="text" maxlength="90" placeholder="e.g. Commitment Issues · Central Cee">
-              <p class="note-helper">The song title and artist scroll from left to right in the public preview.</p>
+              <div class="note-section-title"><strong>Music</strong><small>Optional</small></div>
+              <button type="button" id="note-music-disc" class="note-music-disc" aria-label="Choose music" aria-expanded="false">♫</button>
+              <div id="note-music-picker" class="note-music-picker" hidden>
+                <label class="note-song-label" for="thought-song-input">Song title · Artist</label>
+                <input id="thought-song-input" type="text" maxlength="90" placeholder="Song title · Artist">
+                <p class="note-helper">Your selected song appears as a scrolling title and artist.</p>
+              </div>
             </section>
             <section class="note-editor-section note-lyrics-section">
-              <div class="note-section-title"><span>Aa</span><strong>Lyrics Styling</strong><small>Profile feature</small></div>
-              <p class="note-helper">Lyrics and their styling appear on your profile, not in the public Note Preview.</p>
+              <div class="note-section-title"><span>Aa</span><strong>Lyrics Styling</strong><small>Live preview</small></div>
+              <p class="note-helper">Choose a style. The preview updates immediately.</p>
+              <input id="note-lyric-colour" type="hidden" value="#F7FBFD">
+              <div class="note-colour-palette" role="group" aria-label="Lyrics colour">
+                <button type="button" class="note-colour-swatch selected" data-colour="#F7FBFD" aria-label="Arctic Pearl" title="Arctic Pearl"></button>
+                <button type="button" class="note-colour-swatch" data-colour="#a875ff" aria-label="Purple" title="Purple"></button>
+                <button type="button" class="note-colour-swatch" data-colour="#36bdf4" aria-label="Cyan" title="Cyan"></button>
+                <button type="button" class="note-colour-swatch" data-colour="#f178b5" aria-label="Pink" title="Pink"></button>
+                <button type="button" class="note-colour-swatch" data-colour="#f3c96b" aria-label="Gold" title="Gold"></button>
+                <button type="button" class="note-colour-swatch" data-colour="#8fd6a8" aria-label="Mint" title="Mint"></button>
+                <button type="button" class="note-colour-swatch" data-colour="#ff9a68" aria-label="Coral" title="Coral"></button>
+                <button type="button" class="note-colour-swatch" data-colour="#91aaff" aria-label="Periwinkle" title="Periwinkle"></button>
+              </div>
               <div class="note-style-grid">
-                <label>Text colour<select id="note-lyric-colour"><option value="#F7FBFD">Arctic Pearl</option><option value="#a875ff">Purple</option><option value="#36bdf4">Cyan</option><option value="#f178b5">Pink</option><option value="#f3c96b">Gold</option></select></label>
                 <label>Font style<select id="note-lyric-font"><option value="bold">Bold</option><option value="classic">Classic</option><option value="soft">Soft</option></select></label>
                 <label>Animation<select id="note-lyric-animation"><option value="glow">Glow</option><option value="float">Float</option><option value="none">None</option></select></label>
               </div>
+              <div id="note-lyrics-preview" class="note-lyrics-preview" aria-live="polite">Your lyrics will appear like this</div>
             </section>
             <div class="note-tools-grid">
               <label class="note-tool">✧ <span>Add Effects<select id="note-effect"><option value="none">None</option><option value="sparkles">Sparkles</option><option value="soft-stars">Soft stars</option></select></span></label>
@@ -4994,3 +5008,69 @@ body.spotlight-open .bottom-nav{display:none!important;}
 .note-editor-body>.note-tools-drawer .note-tools-grid{margin:0}
 @media(max-width:390px){.note-editor-top{grid-template-columns:32px auto 1fr 42px!important}.note-pencil-toggle{width:40px;height:40px}}
 </style>
+<style id="socialink-note-editor-native-controls">
+/* Native Socialink music disc and instant lyric styling preview */
+.note-music-disc{width:54px;height:54px;margin:3px auto 0;display:grid;place-items:center;border:1px solid rgba(243,201,107,.72);border-radius:50%;background:radial-gradient(circle at 35% 28%,#302044,#100b20 72%);color:#f3c96b;font-size:25px;box-shadow:inset 0 0 12px rgba(147,93,210,.16),0 5px 18px rgba(0,0,0,.24)}
+.note-music-disc:active{transform:scale(.95)}
+.note-music-picker[hidden]{display:none!important}
+.note-music-picker{margin-top:13px}
+.note-colour-palette{display:flex;flex-wrap:wrap;gap:11px;padding:5px 0 13px}
+.note-colour-swatch{width:31px;height:31px;flex:0 0 31px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:var(--swatch);padding:0;box-shadow:0 0 0 2px transparent}
+.note-colour-swatch[data-colour="#F7FBFD"]{--swatch:#F7FBFD}.note-colour-swatch[data-colour="#a875ff"]{--swatch:#a875ff}.note-colour-swatch[data-colour="#36bdf4"]{--swatch:#36bdf4}.note-colour-swatch[data-colour="#f178b5"]{--swatch:#f178b5}.note-colour-swatch[data-colour="#f3c96b"]{--swatch:#f3c96b}.note-colour-swatch[data-colour="#8fd6a8"]{--swatch:#8fd6a8}.note-colour-swatch[data-colour="#ff9a68"]{--swatch:#ff9a68}.note-colour-swatch[data-colour="#91aaff"]{--swatch:#91aaff}
+.note-colour-swatch.selected{border-color:#fff;box-shadow:0 0 0 2px #9a70d2,0 0 12px rgba(154,112,210,.42)}
+.note-lyrics-preview{min-height:68px;margin-top:13px;padding:17px 13px;display:grid;place-items:center;text-align:center;border:1px solid rgba(142,104,196,.28);border-radius:16px;background:radial-gradient(ellipse at center,rgba(111,70,163,.13),transparent 75%),#0b0915;color:#F7FBFD;font-size:17px;font-weight:850;line-height:1.35;transition:color .18s,transform .18s}
+.note-lyrics-preview.font-classic{font-family:Georgia,serif;font-weight:500;font-style:italic}.note-lyrics-preview.font-soft{font-weight:500;letter-spacing:.3px}
+.note-lyrics-preview.anim-glow{ text-shadow:0 0 12px currentColor}.note-lyrics-preview.anim-float{animation:noteLyricsFloat 2.8s ease-in-out infinite}
+@keyframes noteLyricsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.note-style-grid select,.note-tool select{min-height:42px;white-space:normal}
+.note-tool{overflow-wrap:anywhere}
+.note-editor-body button,.note-editor-body select{max-width:100%}
+.note-editor-body .thought-publish{min-height:48px;white-space:normal;line-height:1.2}
+@media(prefers-reduced-motion:reduce){.note-lyrics-preview.anim-float{animation:none}}
+</style>
+
+<script id="socialink-note-editor-native-controls-js">
+(()=>{
+ const colour=document.getElementById('note-lyric-colour');
+ const preview=document.getElementById('note-lyrics-preview');
+ const font=document.getElementById('note-lyric-font');
+ const animation=document.getElementById('note-lyric-animation');
+ const palette=document.querySelector('.note-colour-palette');
+ const musicButton=document.getElementById('note-music-disc');
+ const musicPicker=document.getElementById('note-music-picker');
+ if(!colour||!preview||!palette||!musicButton||!musicPicker)return;
+ function updateLyrics(){
+   preview.style.color=colour.value||'#F7FBFD';
+   preview.classList.toggle('font-classic',font.value==='classic');
+   preview.classList.toggle('font-soft',font.value==='soft');
+   preview.classList.toggle('anim-glow',animation.value==='glow');
+   preview.classList.toggle('anim-float',animation.value==='float');
+   preview.classList.toggle('anim-none',animation.value==='none');
+   palette.querySelectorAll('.note-colour-swatch').forEach(b=>{
+     const selected=b.dataset.colour.toLowerCase()===colour.value.toLowerCase();
+     b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));
+   });
+ }
+ palette.addEventListener('click',event=>{
+   const swatch=event.target.closest('.note-colour-swatch');if(!swatch)return;
+   colour.value=swatch.dataset.colour;updateLyrics();
+   try{localStorage.setItem('socialink-note-editor-preferences',JSON.stringify({...JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}'),lyricColour:colour.value}))}catch(e){}
+ });
+ [font,animation].forEach(el=>el.addEventListener('change',()=>{
+   updateLyrics();
+   try{localStorage.setItem('socialink-note-editor-preferences',JSON.stringify({...JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}'),lyricFont:font.value,lyricAnimation:animation.value}))}catch(e){}
+ }));
+ musicButton.addEventListener('click',()=>{
+   musicPicker.hidden=!musicPicker.hidden;
+   musicButton.setAttribute('aria-expanded',String(!musicPicker.hidden));
+   if(!musicPicker.hidden)document.getElementById('thought-song-input').focus();
+ });
+ try{
+   const prefs=JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}');
+   if(prefs.lyricColour)colour.value=prefs.lyricColour;
+   if(prefs.lyricFont)font.value=prefs.lyricFont;
+   if(prefs.lyricAnimation)animation.value=prefs.lyricAnimation;
+ }catch(e){}
+ updateLyrics();
+})();
+</script>
