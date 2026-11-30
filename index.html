@@ -1466,7 +1466,25 @@ body .thought-preview{
  box-shadow:0 -5px 24px rgba(112,65,221,.2)!important;color:#F7FBFD!important;
 }
 body .thought-preview[hidden]{display:none!important}
-body .thought-preview.peer-note-sheet{height:50dvh!important;max-height:50dvh!important;min-height:50dvh!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
+body .thought-preview.peer-note-sheet{
+ height:50dvh!important;max-height:50dvh!important;min-height:50dvh!important;box-sizing:border-box!important;
+ overflow:hidden!important;overscroll-behavior:none!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:4px!important
+}
+body .thought-preview.peer-note-sheet .note-public-handle{flex:0 0 4px;margin:0 auto 5px!important}
+body .thought-preview.peer-note-sheet .note-public-top{flex:0 0 30px;margin:0 0 4px!important;font-size:14px!important}
+body .thought-preview.peer-note-sheet .note-owner-menu{width:32px;height:30px;font-size:18px}
+body .thought-preview.peer-note-sheet .note-public-message{flex:1 1 auto;min-height:0!important;max-height:100px;margin:0 2px!important;gap:10px!important;align-items:center!important}
+body .thought-preview.peer-note-sheet .note-public-avatar{width:66px!important;height:82px!important;flex:0 0 66px!important;font-size:25px!important}
+body .thought-preview.peer-note-sheet .note-public-message p{font-size:clamp(17px,4.5vw,23px)!important;line-height:1.15!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;overflow:hidden!important}
+body .thought-preview.peer-note-sheet .note-public-song{flex:0 0 auto;margin:2px auto 0!important;font-size:clamp(13px,3.5vw,17px)!important;min-height:22px}
+body .thought-preview.peer-note-sheet .note-public-song>span{font-size:22px!important}
+body .thought-preview.peer-note-sheet .note-public-play{flex:0 0 42px;width:42px!important;height:42px!important;margin:2px auto!important;border-width:2px!important;font-size:18px!important}
+body .thought-preview.peer-note-sheet .note-public-footer{flex:0 0 auto;margin:2px 0 0!important;padding-top:6px!important;gap:8px!important}
+body .thought-preview.peer-note-sheet .note-public-reply{min-height:42px!important;height:42px!important;padding:0 13px!important;font-size:13px!important}
+body .thought-preview.peer-note-sheet .note-public-heart{width:48px!important;height:48px!important;flex:0 0 48px!important;font-size:42px!important}
+body .thought-preview.peer-note-sheet .note-public-stats{flex:0 0 auto;margin-top:0!important;font-size:11px!important}
+@media(max-height:700px){body .thought-preview.peer-note-sheet .note-public-message{max-height:78px!important}body .thought-preview.peer-note-sheet .note-public-avatar{height:66px!important}body .thought-preview.peer-note-sheet .note-public-play{width:36px!important;height:36px!important;flex-basis:36px!important}body .thought-preview.peer-note-sheet .note-public-heart{width:42px!important;height:42px!important;flex-basis:42px!important;font-size:36px!important}}
 
 .note-public-handle{width:62px;height:5px;border-radius:8px;background:#a17be9;margin:0 auto 23px}
 .note-public-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:35px;text-align:center;color:#f3c96b;font-size:17px;font-weight:950;letter-spacing:.4px}
