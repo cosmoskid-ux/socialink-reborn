@@ -4430,6 +4430,7 @@ body.spotlight-open .bottom-nav{display:none!important;}
   const messageKey=(thread,index)=>thread+'::'+index;
   let openPickerIndex=null;
   let noticeTimer=null;
+  let liveEffectTimer=null;
 
   function showNotice(message){
     let notice=document.getElementById('socialink-feature-notice');
@@ -4540,6 +4541,7 @@ body.spotlight-open .bottom-nav{display:none!important;}
     saveMessageReactions(thread,index,reactions);
     recordHabit(reaction.emoji||reaction.customId);
     augmentThread();
+    showNotice('You reacted with '+(reaction.emoji||'a custom sticker')+'.');
   }
   function closePickers(){
     threadBox.querySelectorAll('.socialink-reaction-picker').forEach(picker=>picker.remove());
@@ -4727,7 +4729,8 @@ body.spotlight-open .bottom-nav{display:none!important;}
         layer.append(particle);
       }
     }
-    setTimeout(()=>{if(layer&&layer.parentNode){layer.className='';layer.replaceChildren()}},4700);
+    clearTimeout(liveEffectTimer);
+    liveEffectTimer=setTimeout(()=>{if(layer&&layer.parentNode){layer.className='';layer.replaceChildren()}},4700);
   }
 
   /* Read the text before the existing submit handler clears the composer. */
