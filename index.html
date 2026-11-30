@@ -4728,8 +4728,8 @@ body.spotlight-open .bottom-nav{display:none!important;}
     const thread=currentThread(),now=Date.now();
     const seen=safeRead(EFFECT_KEY,{});
     const key=thread+'::'+result.id;
-    if(result.firstPeriod){const periodKey=thread+'::greeting::'+new Date().toDateString()+'::'+result.firstPeriod;if(seen[periodKey])return;seen[periodKey]=now}
-    else if(seen[key]&&now-seen[key]<45000)return;
+    /* Every matching message should trigger. Do not suppress greetings for the rest of the day. */
+    if(seen[key]&&now-seen[key]<1800)return;
     seen[key]=now;safeWrite(EFFECT_KEY,seen);
     let layer=document.getElementById('socialink-live-effect');
     if(!layer){layer=document.createElement('div');layer.id='socialink-live-effect';panel.insertBefore(layer,panel.firstChild)}
@@ -4833,3 +4833,18 @@ body.spotlight-open .bottom-nav{display:none!important;}
 
 </body>
 </html>
+
+<style id="socialink-reaction-order-live-fix">
+/* Keep each reaction summary directly UNDER its own bubble. */
+#thread-panel .message-line{align-items:flex-start!important}
+#thread-panel .message-content{display:flex!important;flex-direction:column!important;align-items:flex-start!important;position:relative!important;min-width:0!important}
+#thread-panel .message-content>.message-bubble{order:1!important;align-self:flex-start!important}
+#thread-panel .message-content>.socialink-reaction-summary{order:2!important;position:static!important;display:flex!important;align-self:flex-start!important;width:fit-content!important;max-width:100%!important;margin:3px 0 0 0!important;padding:0!important;z-index:3!important}
+#thread-panel .message-line.mine .message-content{align-items:flex-end!important}
+#thread-panel .message-line.mine .message-content>.message-bubble{align-self:flex-end!important}
+#thread-panel .message-line.mine .message-content>.socialink-reaction-summary{align-self:flex-end!important}
+#thread-panel .message-content>.message-tools{order:3!important}
+/* Make live effects visible above chat surfaces without blocking taps. */
+#thread-panel #socialink-live-effect{z-index:30!important;inset:58px 0 48px!important;pointer-events:none!important;background:radial-gradient(ellipse at 50% 45%,rgba(39,24,65,.30),rgba(8,11,22,.10) 75%)!important}
+#thread-panel #socialink-live-effect.active{opacity:1!important}
+</style>
