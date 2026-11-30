@@ -1494,6 +1494,19 @@ body .thought-preview .thought-close{position:static!important;width:42px;height
 @media(max-width:390px){body .thought-preview{padding:16px 14px 20px!important}.note-public-top{margin-bottom:25px}.note-public-message{gap:12px}.note-public-avatar{width:82px;height:102px;flex-basis:82px}.note-public-message p{font-size:23px}.note-public-reply{min-height:56px;font-size:14px}.note-public-heart{width:60px;height:60px;flex-basis:60px;font-size:52px}}
 </style>
 
+
+<style id="socialink-note-focus-replies-v3">
+body .thoughts-backdrop{position:fixed!important;inset:0!important;z-index:2147482990!important;background:#03040d!important;backdrop-filter:none!important}
+body .thought-preview{z-index:2147483000!important}
+body .thought-preview .note-public-stats b{display:none!important}
+.note-reply-board{display:flex;gap:8px;align-items:flex-end;margin:12px 0 0;padding:10px;border:1px solid rgba(135,103,205,.4);border-radius:17px;background:#0d1027}
+.note-reply-board[hidden]{display:none!important}
+.note-reply-board textarea{flex:1;min-width:0;min-height:42px;max-height:110px;resize:vertical;border:1px solid rgba(143,116,201,.45);border-radius:12px;background:#080b1c;color:#F7FBFD;padding:10px;font:inherit;font-size:14px;outline:none}
+.note-reply-board button{border:0;border-radius:12px;padding:11px 14px;background:#f3c96b;color:#171126;font-weight:850}
+.note-reply-board p{flex-basis:100%;margin:0;color:#c9b9e5;font-size:11px}
+.note-reply-board{flex-wrap:wrap}
+.note-public-stats{margin-top:18px!important}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1577,8 +1590,9 @@ body .thought-preview .thought-close{position:static!important;width:42px;height
           <div class="note-public-message"><span class="note-public-avatar" id="thought-preview-avatar">🌙</span><p id="thought-preview-text"></p></div>
           <div class="note-public-song" id="thought-preview-song" hidden><span>♫</span><div class="note-song-marquee"><span id="thought-preview-song-text"></span></div></div>
           <button class="note-public-play" id="thought-note-play" aria-label="Play selected song">▶</button>
-          <div class="note-public-footer"><button class="note-public-reply" id="thought-reply">◯ <span>Reply to this note…</span></button><button class="note-public-heart" id="thought-react" aria-label="Like this note">♥</button></div>
-          <div class="note-public-stats"><span><b>♥</b> <span id="thought-like-label">Like this note</span></span><span>◎ <span id="thought-view-label">Views</span></span></div>
+          <div class="note-public-footer"><button class="note-public-reply" id="thought-reply">◯ <span>Reply to this note…</span></button><button class="note-public-heart" id="thought-react" aria-label="Like this note" aria-pressed="false">♥</button></div>
+          <div class="note-reply-board" id="note-reply-board" hidden><textarea id="note-reply-input" maxlength="500" placeholder="Write a thoughtful reply…"></textarea><button id="note-reply-send" type="button">Send</button><p id="note-reply-feedback" aria-live="polite"></p></div>
+          <div class="note-public-stats"><span><span id="thought-like-label">Like this note</span></span><span>◎ <span id="thought-view-label">Views</span></span></div>
         </div>
         <div class="thought-compose" id="thought-compose" role="dialog" aria-modal="true" aria-label="Edit Socialink Note" hidden>
           <div class="note-editor-top">
@@ -3108,7 +3122,10 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('thought-compose-close').addEventListener('click',closeModals);
     document.getElementById('thoughts-backdrop').addEventListener('click',closeModals);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
-    document.getElementById('thought-react').addEventListener('click',()=>{const b=document.getElementById('thought-react');const liked=b.classList.toggle('liked');b.setAttribute('aria-pressed',String(liked));document.getElementById('thought-like-label').textContent=liked?'You liked this note':'Like this note'}); 
+    document.getElementById('thought-react').addEventListener('click',()=>{const b=document.getElementById('thought-react');const liked=b.classList.toggle('liked');b.setAttribute('aria-pressed',String(liked));document.getElementById('thought-like-label').textContent=liked?'You liked this note':'Like this note'});
+    document.getElementById('thought-reply').addEventListener('click',()=>{const board=document.getElementById('note-reply-board');board.hidden=!board.hidden;if(!board.hidden)document.getElementById('note-reply-input').focus()});
+    document.getElementById('note-reply-send').addEventListener('click',()=>{const input=document.getElementById('note-reply-input'),feedback=document.getElementById('note-reply-feedback');const value=input.value.trim();if(!value){feedback.textContent='Write a reply first.';return}feedback.textContent='Reply ready. Sending replies between accounts will be enabled with the Notes reply service.';input.value=''});
+ 
     document.getElementById('note-owner-menu').addEventListener('click',()=>{if(previewOwner){closeModals();openEditor()}});
     document.getElementById('thought-note-play').addEventListener('click',()=>{const song=document.getElementById('thought-preview-song-text').textContent;if(song)document.getElementById('thought-note-play').textContent='♪';});
     document.getElementById('thought-reply').addEventListener('click',()=>{closeModals();const name=document.getElementById('thought-preview-name').textContent;const target=name==='You'?'Amara K.':name+' '+(name==='Amara'?'K.':name==='Nia'?'W.':'A.');if(typeof openThread==='function')openThread(target)});
