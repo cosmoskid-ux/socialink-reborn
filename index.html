@@ -5545,3 +5545,12 @@ body.spotlight-open .bottom-nav{display:none!important;}
   .note-colour-palette{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
 }
 </style>
+
+<script id="socialink-sw-register">
+/* Installable GitHub Pages PWA: keep the app shell available offline. */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('Socialink offline shell unavailable:',error));
+  });
+}
+</script>
