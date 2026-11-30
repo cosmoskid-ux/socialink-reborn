@@ -1507,6 +1507,13 @@ body .thought-preview .note-public-stats b{display:none!important}
 .note-reply-board{flex-wrap:wrap}
 .note-public-stats{margin-top:18px!important}
 </style>
+
+<style id="socialink-single-reply-bubble-v4">
+.note-public-reply{display:block!important;box-sizing:border-box!important;resize:none!important;min-height:65px!important;height:65px!important;padding:19px 20px!important;line-height:25px!important;font-family:inherit!important;outline:none!important;overflow:hidden!important}
+.note-public-reply::placeholder{color:#b8a8d4;opacity:1}
+.note-public-reply:focus{border-color:#a98be8!important;box-shadow:0 0 0 2px rgba(169,139,232,.12)}
+.note-public-footer{align-items:center!important}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1590,8 +1597,7 @@ body .thought-preview .note-public-stats b{display:none!important}
           <div class="note-public-message"><span class="note-public-avatar" id="thought-preview-avatar">🌙</span><p id="thought-preview-text"></p></div>
           <div class="note-public-song" id="thought-preview-song" hidden><span>♫</span><div class="note-song-marquee"><span id="thought-preview-song-text"></span></div></div>
           <button class="note-public-play" id="thought-note-play" aria-label="Play selected song">▶</button>
-          <div class="note-public-footer"><button class="note-public-reply" id="thought-reply">◯ <span>Reply to this note…</span></button><button class="note-public-heart" id="thought-react" aria-label="Like this note" aria-pressed="false">♥</button></div>
-          <div class="note-reply-board" id="note-reply-board" hidden><textarea id="note-reply-input" maxlength="500" placeholder="Write a thoughtful reply…"></textarea><button id="note-reply-send" type="button">Send</button><p id="note-reply-feedback" aria-live="polite"></p></div>
+          <div class="note-public-footer"><textarea class="note-public-reply" id="thought-reply" maxlength="500" rows="1" aria-label="Reply to this note" placeholder="Reply to this note…"></textarea><button class="note-public-heart" id="thought-react" aria-label="Like this note" aria-pressed="false">♥</button></div>
           <div class="note-public-stats"><span id="thought-like-label">Like this note</span><span id="note-view-stat" hidden>◎ <span id="thought-view-label">Your views</span></span></div>
         </div>
         <div class="thought-compose" id="thought-compose" role="dialog" aria-modal="true" aria-label="Edit Socialink Note" hidden>
@@ -3124,8 +3130,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('thoughts-backdrop').addEventListener('click',closeModals);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
     document.getElementById('thought-react').addEventListener('click',()=>{const b=document.getElementById('thought-react');const liked=b.classList.toggle('liked');b.setAttribute('aria-pressed',String(liked));document.getElementById('thought-like-label').textContent=liked?'You liked this note':'Like this note'});
-    document.getElementById('thought-reply').addEventListener('click',()=>{const board=document.getElementById('note-reply-board');board.hidden=!board.hidden;if(!board.hidden)document.getElementById('note-reply-input').focus()});
-    document.getElementById('note-reply-send').addEventListener('click',()=>{const input=document.getElementById('note-reply-input'),feedback=document.getElementById('note-reply-feedback');const value=input.value.trim();if(!value){feedback.textContent='Write a reply first.';return}feedback.textContent='Reply ready. Sending replies between accounts will be enabled with the Notes reply service.';input.value=''});
+    document.getElementById('thought-reply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const value=e.currentTarget.value.trim();if(value){e.currentTarget.value='';e.currentTarget.placeholder='Reply sending will be enabled soon…'}}});
  
     document.getElementById('note-owner-menu').addEventListener('click',()=>{if(previewOwner){closeModals();openEditor()}});
     document.getElementById('thought-note-play').addEventListener('click',()=>{const song=document.getElementById('thought-preview-song-text').textContent;if(song)document.getElementById('thought-note-play').textContent='♪';});
