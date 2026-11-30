@@ -4542,7 +4542,6 @@ body.spotlight-open .bottom-nav{display:none!important;}
     saveMessageReactions(thread,index,reactions);
     recordHabit(reaction.emoji||reaction.customId);
     augmentThread();
-    showNotice('You reacted with '+(reaction.emoji||'a custom sticker')+'.');
   }
   function closePickers(){
     threadBox.querySelectorAll('.socialink-reaction-picker').forEach(picker=>picker.remove());
