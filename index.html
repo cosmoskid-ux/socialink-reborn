@@ -2938,14 +2938,23 @@ window.addEventListener('DOMContentLoaded', () => {
       const prefs={lyricColour:document.getElementById('note-lyric-colour').value,lyricFont:document.getElementById('note-lyric-font').value,lyricAnimation:document.getElementById('note-lyric-animation').value,effect:document.getElementById('note-effect').value,background:document.getElementById('note-background').value,duration:document.getElementById('note-duration').value,privacy:document.getElementById('note-privacy').value};
       try{localStorage.setItem('socialink-note-editor-preferences',JSON.stringify(prefs))}catch(e){}
     }
+    function getThoughtStyle(){
+      return {colour:document.getElementById('note-lyric-colour').value||'#F7FBFD',font:document.getElementById('note-lyric-font').value||'bold',animation:document.getElementById('note-lyric-animation').value||'glow',effect:document.getElementById('note-effect').value||'none',background:document.getElementById('note-background').value||'galaxy'};
+    }
+    function applyThoughtStyle(node,style){
+      if(!node)return;const st=style||{};
+      node.style.color=st.colour||'#F7FBFD';node.style.webkitTextFillColor=st.colour||'#F7FBFD';
+      node.classList.remove('font-classic','font-soft','anim-glow','anim-float','thought-bg-galaxy','thought-bg-plain','thought-bg-purple');
+      if(st.font==='classic')node.classList.add('font-classic');if(st.font==='soft')node.classList.add('font-soft');
+      if(st.animation==='glow')node.classList.add('anim-glow');if(st.animation==='float')node.classList.add('anim-float');
+      if(['galaxy','plain','purple'].includes(st.background))node.classList.add('thought-bg-'+st.background);
+    }
     function openPreview(data){
       document.getElementById('thought-preview-avatar').textContent=data.avatar||'✦';
       document.getElementById('thought-preview-name').textContent=data.name||'You';
-      const text=document.getElementById('thought-preview-text');
-      text.textContent=data.text||'';
-      text.parentElement.hidden=!data.text;
-      const song=document.getElementById('thought-preview-song');
-      song.hidden=!data.song;
+      const text=document.getElementById('thought-preview-text');text.textContent=data.text||'';
+      text.parentElement.hidden=!data.text;applyThoughtStyle(text,data.lyricStyle||own.lyricStyle);
+      const song=document.getElementById('thought-preview-song');song.hidden=!data.song;
       document.getElementById('thought-preview-song-text').textContent=data.song||'';
       showModal('thought-preview');
     }
@@ -2962,6 +2971,11 @@ window.addEventListener('DOMContentLoaded', () => {
     function openEditor(){
       document.getElementById('thought-input').value=own.text||'';
       document.getElementById('thought-song-input').value=own.song||'';
+      const savedStyle=own.lyricStyle||{};
+      const styleIds={colour:'note-lyric-colour',font:'note-lyric-font',animation:'note-lyric-animation',effect:'note-effect',background:'note-background'};
+      Object.entries(styleIds).forEach(([key,id])=>{if(savedStyle[key])document.getElementById(id).value=savedStyle[key]});
+      document.querySelectorAll('.note-colour-swatch').forEach(b=>b.classList.toggle('selected',b.dataset.colour===(savedStyle.colour||'#F7FBFD')));
+      document.querySelectorAll('[data-choice-for]').forEach(toggle=>{const input=document.getElementById(toggle.dataset.choiceFor);if(input){const opt=document.querySelector('[data-choice-options="'+input.id+'"] [data-value="'+input.value+'"]');if(opt)toggle.textContent=opt.textContent.trim();}});
       document.getElementById('thought-limit').textContent=countWords(own.text||'')+' / '+wordLimit+' words';
       document.getElementById('thought-feedback').textContent='';
       document.getElementById('note-tools-drawer').hidden=true;
@@ -3018,12 +3032,13 @@ window.addEventListener('DOMContentLoaded', () => {
           user_id:session.user.id,
           thought_text:text,
           song:song||null,
+          lyric_style:getThoughtStyle(),
           updated_at:new Date().toISOString()
         },{onConflict:'user_id'});
         if(error)throw error;
 
         const wk=weekKey();if(!activeWeeks.includes(wk))activeWeeks.push(wk);
-        own={text,song,activeWeeks};
+        own={...own,text,song,lyricStyle:getThoughtStyle(),activeWeeks};
         try{localStorage.setItem(storeKey,JSON.stringify(own))}catch(e){}
         renderOwn();
         feedback.textContent='Thought saved successfully.';
@@ -3046,10 +3061,10 @@ window.addEventListener('DOMContentLoaded', () => {
     try{
       const session=await window.socialinkSessionReady;
       if(!session?.user?.id)throw new Error('No active Socialink session.');
-      const {data,error}=await supabase.from('socialink_thoughts').select('thought_text,song,updated_at').eq('user_id',session.user.id).maybeSingle();
+      const {data,error}=await supabase.from('socialink_thoughts').select('thought_text,song,lyric_style,updated_at').eq('user_id',session.user.id).maybeSingle();
       if(error)throw error;
       if(data){
-        own={...own,text:data.thought_text||'',song:data.song||''};
+        own={...own,text:data.thought_text||'',song:data.song||'',lyricStyle:data.lyric_style||own.lyricStyle||{}};
         try{localStorage.setItem(storeKey,JSON.stringify(own))}catch(e){}
         renderOwn();
       }else if(own.text||own.song){
@@ -3057,6 +3072,7 @@ window.addEventListener('DOMContentLoaded', () => {
           user_id:session.user.id,
           thought_text:own.text||'',
           song:own.song||null,
+          lyric_style:own.lyricStyle||getThoughtStyle(),
           updated_at:new Date().toISOString()
         },{onConflict:'user_id'});
         if(saveError)throw saveError;
@@ -5023,6 +5039,33 @@ body.spotlight-open .bottom-nav{display:none!important;}
 })();
 </script>
 
+
+<style id="socialink-thought-lyrics-style">
+#thought-preview-text.font-classic,#thought-input.font-classic{font-family:Georgia,serif!important;font-weight:500!important;font-style:italic!important}
+#thought-preview-text.font-soft,#thought-input.font-soft{font-weight:500!important;letter-spacing:.3px!important}
+#thought-preview-text.anim-glow{text-shadow:0 0 12px currentColor!important}
+#thought-preview-text.anim-float{animation:noteLyricsFloat 2.8s ease-in-out infinite}
+#thought-preview-text.thought-bg-plain{background:#111a2d!important}
+#thought-preview-text.thought-bg-purple{background:#21152f!important}
+#thought-preview-text.thought-bg-galaxy{background:radial-gradient(ellipse at center,rgba(111,70,163,.18),transparent 75%)!important}
+#thought-preview-text{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;transition:color .18s ease}
+</style>
+<script id="socialink-thought-live-lyrics-style">
+(()=>{
+ const input=document.getElementById('thought-input'),sample=document.getElementById('note-lyrics-preview');
+ if(!input)return;
+ const apply=(node,st)=>{node.style.color=st.colour;node.style.webkitTextFillColor=st.colour;node.classList.remove('font-classic','font-soft','anim-glow','anim-float','thought-bg-galaxy','thought-bg-plain','thought-bg-purple');if(st.font==='classic')node.classList.add('font-classic');if(st.font==='soft')node.classList.add('font-soft');if(st.animation==='glow')node.classList.add('anim-glow');if(st.animation==='float')node.classList.add('anim-float');if(['galaxy','plain','purple'].includes(st.background))node.classList.add('thought-bg-'+st.background);};
+ const update=()=>{
+  const st={colour:document.getElementById('note-lyric-colour')?.value||'#F7FBFD',font:document.getElementById('note-lyric-font')?.value||'bold',animation:document.getElementById('note-lyric-animation')?.value||'glow',background:document.getElementById('note-background')?.value||'galaxy'};
+  apply(input,st);if(sample){sample.textContent=input.value.trim()||'Your lyrics will appear here';apply(sample,st);}
+  const p=document.getElementById('thought-preview-text');if(p&&!document.getElementById('thought-preview').hidden)apply(p,st);
+ };
+ ['input','change'].forEach(ev=>input.addEventListener(ev,update));
+ ['note-lyric-colour','note-lyric-font','note-lyric-animation','note-background'].forEach(id=>document.getElementById(id)?.addEventListener('change',update));
+ document.querySelectorAll('.note-colour-swatch,[data-choice-for]').forEach(b=>b.addEventListener('click',()=>setTimeout(update,0)));
+ update();
+})();
+</script>
 </body>
 </html>
 
