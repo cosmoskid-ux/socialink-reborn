@@ -1476,15 +1476,56 @@ button,a,[role="button"]{
           <div class="thought-song" id="thought-preview-song" hidden>♫ <span id="thought-preview-song-text"></span></div>
           <div class="thought-preview-actions"><button id="thought-react">♡ React</button><button id="thought-reply">↗ Reply</button></div>
         </div>
-        <div class="thought-compose" id="thought-compose" role="dialog" aria-modal="true" aria-label="Create a Thought" hidden>
-          <button class="thought-close" id="thought-compose-close" aria-label="Close composer">×</button>
-          <div class="thought-compose-title">Share a Thought <span>💭</span></div>
-          <p class="thought-limit" id="thought-limit">20 words available</p>
-          <textarea id="thought-input" maxlength="500" placeholder="What's on your mind?"></textarea>
-          <label class="thought-song-label" for="thought-song-input">Add a song (optional)</label>
-          <input id="thought-song-input" type="text" maxlength="90" placeholder="Song title · Artist">
-          <button class="thought-publish" id="thought-publish">Share Thought</button>
-          <p class="thought-feedback" id="thought-feedback" aria-live="polite"></p>
+        <div class="thought-compose" id="thought-compose" role="dialog" aria-modal="true" aria-label="Edit Socialink Note" hidden>
+          <div class="note-editor-top">
+            <button class="note-back" id="thought-compose-close" aria-label="Back">‹</button>
+            <strong class="note-editor-brand">Socialink</strong>
+            <span class="note-editor-heading">Edit Note</span>
+            <button class="note-preview-jump" id="note-preview-jump">◉ Preview</button>
+          </div>
+          <div class="note-editor-body">
+            <section class="note-edit-row">
+              <div class="note-edit-avatar" aria-hidden="true">✦</div>
+              <div class="note-text-wrap">
+                <textarea id="thought-input" maxlength="500" placeholder="What's on your mind?"></textarea>
+                <span class="note-count" id="thought-limit">20 words available</span>
+              </div>
+            </section>
+            <section class="note-editor-section note-music-section">
+              <div class="note-section-title"><span>♫</span><strong>Music</strong><small>Optional</small></div>
+              <label class="note-song-label" for="thought-song-input">Song title · Artist</label>
+              <input id="thought-song-input" type="text" maxlength="90" placeholder="e.g. Commitment Issues · Central Cee">
+              <p class="note-helper">The song title and artist scroll from left to right in the public preview.</p>
+            </section>
+            <section class="note-editor-section note-lyrics-section">
+              <div class="note-section-title"><span>Aa</span><strong>Lyrics Styling</strong><small>Profile feature</small></div>
+              <p class="note-helper">Lyrics and their styling appear on your profile, not in the public Note Preview.</p>
+              <div class="note-style-grid">
+                <label>Text colour<select id="note-lyric-colour"><option value="#F7FBFD">Arctic Pearl</option><option value="#a875ff">Purple</option><option value="#36bdf4">Cyan</option><option value="#f178b5">Pink</option><option value="#f3c96b">Gold</option></select></label>
+                <label>Font style<select id="note-lyric-font"><option value="bold">Bold</option><option value="classic">Classic</option><option value="soft">Soft</option></select></label>
+                <label>Animation<select id="note-lyric-animation"><option value="glow">Glow</option><option value="float">Float</option><option value="none">None</option></select></label>
+              </div>
+            </section>
+            <div class="note-tools-grid">
+              <label class="note-tool">✧ <span>Add Effects<select id="note-effect"><option value="none">None</option><option value="sparkles">Sparkles</option><option value="soft-stars">Soft stars</option></select></span></label>
+              <label class="note-tool">▧ <span>Add Background<select id="note-background"><option value="galaxy">Midnight Galaxy</option><option value="plain">Deep Navy</option><option value="purple">Dark Purple</option></select></span></label>
+              <label class="note-tool">◷ <span>Set Duration<select id="note-duration"><option value="24h">24 hours</option><option value="12h">12 hours</option><option value="6h">6 hours</option></select></span></label>
+              <label class="note-tool">♙ <span>Privacy<select id="note-privacy"><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="friends">Close friends</option></select></span></label>
+            </div>
+            <section class="note-live-preview" id="note-live-preview">
+              <div class="note-live-head"><strong>✦ Live Preview</strong><span>Half Screen View</span></div>
+              <div class="note-public-card" id="note-public-card">
+                <div class="note-drag-handle"></div>
+                <div class="note-public-title">SOCIALINK NOTE</div>
+                <div class="note-public-message"><div class="note-public-avatar">✦</div><p id="note-live-text">Your note will appear here</p></div>
+                <div class="note-public-song" id="note-live-song" hidden><span>♫</span><div class="note-song-marquee"><span id="note-live-song-text"></span></div></div>
+                <div class="note-public-play">▶</div>
+                <div class="note-public-footer"><span>♡ Reply to this note…</span><b>♥</b></div>
+              </div>
+            </section>
+            <button class="thought-publish" id="thought-publish">Save Note</button>
+            <p class="thought-feedback" id="thought-feedback" aria-live="polite"></p>
+          </div>
         </div>
       </section>
       <section class="message-inbox-preview" aria-label="Recent and older conversations">
@@ -2806,6 +2847,23 @@ window.addEventListener('DOMContentLoaded', () => {
       cloud.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPreview(data)});
       avatar.appendChild(cloud);
     }
+    function updateNoteLivePreview(){
+      const text=document.getElementById('thought-input').value.trim();
+      const song=document.getElementById('thought-song-input').value.trim();
+      document.getElementById('note-live-text').textContent=text||'Your note will appear here';
+      const songRow=document.getElementById('note-live-song');
+      songRow.hidden=!song;
+      document.getElementById('note-live-song-text').textContent=song;
+      const card=document.getElementById('note-public-card');
+      const backgrounds={galaxy:'radial-gradient(ellipse at 50% 0%,rgba(91,54,143,.28),transparent 65%),linear-gradient(160deg,#08091c,#0a0715)',plain:'linear-gradient(160deg,#080d20,#08091a)',purple:'linear-gradient(160deg,#1a1030,#090716)'};
+      card.style.background=backgrounds[document.getElementById('note-background').value]||backgrounds.galaxy;
+      const effect=document.getElementById('note-effect').value;
+      card.style.boxShadow=effect==='sparkles'?'inset 0 0 28px rgba(199,157,255,.18)':effect==='soft-stars'?'inset 0 0 24px rgba(243,201,107,.12)':'none';
+    }
+    function saveNoteEditorPreferences(){
+      const prefs={lyricColour:document.getElementById('note-lyric-colour').value,lyricFont:document.getElementById('note-lyric-font').value,lyricAnimation:document.getElementById('note-lyric-animation').value,effect:document.getElementById('note-effect').value,background:document.getElementById('note-background').value,duration:document.getElementById('note-duration').value,privacy:document.getElementById('note-privacy').value};
+      try{localStorage.setItem('socialink-note-editor-preferences',JSON.stringify(prefs))}catch(e){}
+    }
     function openPreview(data){
       document.getElementById('thought-preview-avatar').textContent=data.avatar||'✦';
       document.getElementById('thought-preview-name').textContent=data.name||'You';
@@ -2845,7 +2903,19 @@ window.addEventListener('DOMContentLoaded', () => {
       const words=countWords(e.target.value),limit=wordLimit;
       document.getElementById('thought-limit').textContent=words+' / '+limit+' words';
       document.getElementById('thought-feedback').textContent=words>limit?'Please shorten your Thought to '+limit+' words.':'';
+      updateNoteLivePreview();
     });
+    document.getElementById('thought-song-input').addEventListener('input',updateNoteLivePreview);
+    ['note-effect','note-background','note-lyric-colour','note-lyric-font','note-lyric-animation','note-duration','note-privacy'].forEach(id=>{
+      document.getElementById(id).addEventListener('change',saveNoteEditorPreferences);
+      document.getElementById(id).addEventListener('change',updateNoteLivePreview);
+    });
+    document.getElementById('note-preview-jump').addEventListener('click',()=>document.getElementById('note-live-preview').scrollIntoView({behavior:'smooth',block:'center'}));
+    try{
+      const prefs=JSON.parse(localStorage.getItem('socialink-note-editor-preferences')||'{}');
+      Object.entries(prefs).forEach(([key,value])=>{const id={'lyricColour':'note-lyric-colour','lyricFont':'note-lyric-font','lyricAnimation':'note-lyric-animation','effect':'note-effect','background':'note-background','duration':'note-duration','privacy':'note-privacy'}[key];const el=id&&document.getElementById(id);if(el&&[...el.options].some(o=>o.value===value))el.value=value});
+    }catch(e){}
+    updateNoteLivePreview();
 
     document.getElementById('thought-publish').addEventListener('click',async()=>{
       const text=document.getElementById('thought-input').value.trim();
@@ -4868,4 +4938,62 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #messages-screen .thought-nebula p{
   text-align:center!important;
 }
+</style>
+
+
+<style id="socialink-note-editor-v2">
+#messages-screen .thought-compose{
+ position:fixed!important;z-index:10022!important;inset:0!important;left:50%!important;top:0!important;
+ transform:translateX(-50%)!important;width:min(100vw,680px)!important;max-width:680px!important;
+ height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:0 0 calc(22px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;
+ background:radial-gradient(ellipse at 50% -12%,rgba(105,47,180,.27),transparent 40%),linear-gradient(180deg,#0b0818,#070611 72%)!important;
+ box-shadow:none!important;color:#F7FBFD!important;
+}
+#messages-screen .thought-compose[hidden]{display:none!important}
+.note-editor-top{position:sticky;top:0;z-index:5;min-height:78px;padding:12px 15px;display:grid;grid-template-columns:38px auto 1fr auto;align-items:center;gap:9px;background:rgba(8,7,18,.96);border-bottom:1px solid rgba(145,91,220,.28);backdrop-filter:blur(15px)}
+.note-back,.note-preview-jump{border:1px solid rgba(126,69,213,.75);background:#100c21;color:#F7FBFD;border-radius:14px;min-height:42px}
+.note-back{font-size:30px;line-height:1}
+.note-editor-brand{font-size:22px;color:#f3c96b;font-weight:950;letter-spacing:-1px}
+.note-editor-heading{font-size:16px;font-weight:850;text-align:center}
+.note-preview-jump{padding:0 12px;font-weight:800;white-space:nowrap}
+.note-editor-body{padding:18px 16px 24px;display:grid;gap:17px}
+.note-edit-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+.note-edit-avatar{width:76px;height:94px;border-radius:50% / 42%;display:grid;place-items:center;background:radial-gradient(circle,#53317f,#171126);border:2px solid #e3c56e;color:#f3c96b;font-size:34px}
+.note-text-wrap{position:relative;min-width:0}
+#messages-screen #thought-input{width:100%;min-height:126px;resize:vertical;padding:15px 14px 29px;border:1px solid #5a3ca1;border-radius:20px;background:linear-gradient(145deg,#100c22,#0b0918);font-size:17px;font-weight:650;line-height:1.4;color:#F7FBFD}
+.note-count{position:absolute;right:12px;bottom:8px;color:#b9a5df;font-size:11px}
+.note-editor-section{padding:15px;border:1px solid rgba(119,74,196,.68);border-radius:21px;background:linear-gradient(145deg,rgba(24,17,46,.94),rgba(10,9,23,.96));box-shadow:inset 0 0 20px rgba(111,67,181,.06)}
+.note-section-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.note-section-title>span{font-size:25px;color:#f3c96b}.note-section-title strong{font-size:17px;color:#f3c96b}.note-section-title small{margin-left:auto;color:#bca7e5;font-size:10px}
+.note-song-label{display:block;margin:0 0 7px;color:#c9bce0;font-size:11px}
+#messages-screen #thought-song-input{padding:13px 14px;border:1px solid rgba(135,92,205,.55);border-radius:15px;background:#0d0a1c;color:#F7FBFD}
+.note-helper{margin:9px 2px 0;color:#aa9cbe;font-size:11px}
+.note-style-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+.note-style-grid label{display:grid;gap:6px;color:#cbbde2;font-size:10px;min-width:0}
+.note-style-grid select,.note-tool select{width:100%;min-width:0;padding:9px 7px;border:1px solid rgba(120,77,192,.6);border-radius:12px;background:#100c20;color:#F7FBFD;font:inherit;font-size:11px}
+.note-tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.note-tool{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:center;padding:11px 6px;border:1px solid rgba(116,72,190,.65);border-radius:16px;background:linear-gradient(145deg,#17112c,#0d0a1b);color:#f3c96b;font-size:20px;text-align:center}
+.note-tool span{width:100%;color:#ded3f0;font-size:10px}.note-tool select{margin-top:5px}
+.note-live-preview{padding:12px;border:1px solid #7440c5;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(97,44,170,.35),transparent 62%),#0b0818;box-shadow:0 0 18px rgba(113,54,197,.17)}
+.note-live-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#f3c96b;font-size:12px}
+.note-live-head span{color:#c4b1e8;font-size:10px}
+.note-public-card{padding:14px 12px 12px;border:2px solid #40266f;border-radius:34px 34px 25px 25px;background:radial-gradient(ellipse at 50% 0%,rgba(91,54,143,.28),transparent 65%),linear-gradient(160deg,#08091c,#0a0715);overflow:hidden}
+.note-drag-handle{width:46px;height:5px;border-radius:8px;margin:0 auto 14px;background:#9970e7}
+.note-public-title{text-align:center;color:#f3c96b;font-size:13px;font-weight:950;letter-spacing:.6px;margin-bottom:18px}
+.note-public-message{display:flex;align-items:center;gap:12px;min-height:78px}
+.note-public-avatar{width:55px;height:66px;flex:0 0 55px;border:2px solid #e6c66c;border-radius:50% / 42%;display:grid;place-items:center;background:#21163a;color:#f3c96b;font-size:23px}
+.note-public-message p{margin:0;flex:1;min-width:0;text-align:center;color:#F7FBFD;font-size:20px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+.note-public-song{display:flex;align-items:center;gap:9px;margin:16px auto 0;max-width:100%;color:#f3c96b;font-size:14px}
+.note-public-song>span{font-size:20px}
+.note-song-marquee{overflow:hidden;white-space:nowrap;flex:1;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.note-song-marquee span{display:inline-block;min-width:100%;animation:noteTicker 12s linear infinite}
+@keyframes noteTicker{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.note-public-play{width:46px;height:46px;margin:12px auto 0;border:2px solid #f3c96b;border-radius:50%;display:grid;place-items:center;color:#f3c96b;font-size:17px}
+.note-public-footer{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(133,91,194,.3)}
+.note-public-footer span{flex:1;padding:10px 12px;border:1px solid rgba(128,91,190,.45);border-radius:22px;color:#b8a8d4;font-size:11px}
+.note-public-footer b{color:#f3c96b;font-size:28px}
+#messages-screen .thought-publish{position:sticky;bottom:8px;z-index:3;margin:0 0 4px;padding:15px;border-radius:18px;background:linear-gradient(135deg,#ffe18b,#c58b32);color:#171020;font-size:16px;box-shadow:0 6px 24px rgba(205,151,58,.22)}
+#messages-screen .thought-feedback{text-align:center}
+@media(max-width:390px){.note-editor-top{grid-template-columns:32px auto 1fr auto;gap:6px;padding:10px}.note-editor-brand{font-size:18px}.note-editor-heading{font-size:14px}.note-preview-jump{font-size:11px;padding:0 8px}.note-editor-body{padding:14px 12px}.note-edit-row{grid-template-columns:62px minmax(0,1fr)}.note-edit-avatar{width:62px;height:78px}.note-style-grid{grid-template-columns:1fr 1fr}.note-style-grid label:first-child{grid-column:1/-1}.note-tools-grid{gap:5px}.note-tool{padding:9px 3px}.note-public-message p{font-size:17px}}
 </style>
