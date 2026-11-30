@@ -1456,17 +1456,17 @@ button,a,[role="button"]{
 </style>
 
 <style id="socialink-public-note-card-v2">
-#messages-screen .thought-preview{
- position:fixed!important;z-index:10020!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
- width:min(100%,680px)!important;max-height:88dvh!important;overflow:auto!important;margin:0 auto!important;
+body .thought-preview{
+ position:fixed!important;z-index:2147483000!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+ transform:none!important; width:min(100%,680px)!important;max-height:88dvh!important;overflow:auto!important;margin:0 auto!important;
  padding:18px 18px 22px!important;border:2px solid #6736d2!important;border-bottom:0!important;
  border-radius:42px 42px 0 0!important;background:radial-gradient(ellipse at 50% 0%,rgba(50,28,91,.18),transparent 46%),#07091d!important;
  box-shadow:0 -5px 24px rgba(112,65,221,.2)!important;color:#F7FBFD!important;
 }
-#messages-screen .thought-preview[hidden]{display:none!important}
+body .thought-preview[hidden]{display:none!important}
 .note-public-handle{width:62px;height:5px;border-radius:8px;background:#a17be9;margin:0 auto 23px}
 .note-public-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:35px;text-align:center;color:#f3c96b;font-size:17px;font-weight:950;letter-spacing:.4px}
-#messages-screen .thought-close{position:static!important;width:42px;height:42px;border:0!important;background:transparent!important;color:#F7FBFD!important;font-size:37px!important;line-height:1}
+body .thought-preview .thought-close{position:static!important;width:42px;height:42px;border:0!important;background:transparent!important;color:#F7FBFD!important;font-size:37px!important;line-height:1}
 .note-owner-menu{width:42px;height:42px;border:0;background:transparent;color:#F7FBFD;font-size:23px;letter-spacing:2px}
 .note-owner-menu[hidden]{display:none!important}
 .note-public-message{display:flex;align-items:center;gap:17px;min-height:128px;margin:0 3px 22px}
@@ -1491,7 +1491,7 @@ button,a,[role="button"]{
 .note-public-heart.liked{color:#ff6f9e;filter:drop-shadow(0 0 10px rgba(255,111,158,.4))}
 .note-public-stats{display:flex;justify-content:space-between;gap:10px;margin-top:22px;color:#ded7ec;font-size:14px}
 .note-public-stats b{color:#f3c96b;font-size:24px;vertical-align:middle}
-@media(max-width:390px){#messages-screen .thought-preview{padding:16px 14px 20px!important}.note-public-top{margin-bottom:25px}.note-public-message{gap:12px}.note-public-avatar{width:82px;height:102px;flex-basis:82px}.note-public-message p{font-size:23px}.note-public-reply{min-height:56px;font-size:14px}.note-public-heart{width:60px;height:60px;flex-basis:60px;font-size:52px}}
+@media(max-width:390px){body .thought-preview{padding:16px 14px 20px!important}.note-public-top{margin-bottom:25px}.note-public-message{gap:12px}.note-public-avatar{width:82px;height:102px;flex-basis:82px}.note-public-message p{font-size:23px}.note-public-reply{min-height:56px;font-size:14px}.note-public-heart{width:60px;height:60px;flex-basis:60px;font-size:52px}}
 </style>
 
 </head>
@@ -2952,6 +2952,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const root=document.getElementById('socialink-thoughts-v1');
     const list=document.querySelector('#messages-screen .message-people-list');
     if(!root||!list)return;
+    /* Keep the public viewer outside transformed/clipped app panels so fixed positioning uses the viewport. */
+    const publicBackdrop=root.querySelector('#thoughts-backdrop');
+    const publicPreview=root.querySelector('#thought-preview');
+    if(publicBackdrop&&publicBackdrop.parentElement!==document.body)document.body.appendChild(publicBackdrop);
+    if(publicPreview&&publicPreview.parentElement!==document.body)document.body.appendChild(publicPreview);
 
     const sample={
       'Amara K.':{avatar:'🌙',name:'Amara',text:'Make time for the things that make you feel alive ✨',song:'Golden Hour · JVKE'},
