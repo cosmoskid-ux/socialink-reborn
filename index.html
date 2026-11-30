@@ -3040,7 +3040,7 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       const avatar=button.querySelector('.message-person-avatar');
       if(avatar)avatar.querySelectorAll('.thought-cloud').forEach(node=>node.remove());
-      addCloud(button,{avatar:'✦',name:'You',text:own.text||'',song:own.song||''});
+      addCloud(button,{avatar:'✦',name:'You',text:own.text||'',song:own.song||'',isOwner:true});
     }
 
     renderOwn();
