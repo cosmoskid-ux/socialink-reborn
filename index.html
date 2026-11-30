@@ -2882,8 +2882,16 @@ window.addEventListener('DOMContentLoaded', () => {
     const heading=document.querySelector('#messages-screen .message-people-heading');
     if(heading){
       const add=document.createElement('button');add.type='button';add.className='thought-add-button';add.textContent='＋ Thought';
-      add.addEventListener('click',()=>{document.getElementById('thought-input').value=own.text||'';document.getElementById('thought-song-input').value=own.song||'';document.getElementById('thought-limit').textContent=wordLimit+' words available';document.getElementById('thought-feedback').textContent='';showModal('thought-compose')});
+      add.addEventListener('click',openEditor);
       heading.appendChild(add);
+    }
+    function openEditor(){
+      document.getElementById('thought-input').value=own.text||'';
+      document.getElementById('thought-song-input').value=own.song||'';
+      document.getElementById('thought-limit').textContent=countWords(own.text||'')+' / '+wordLimit+' words';
+      document.getElementById('thought-feedback').textContent='';
+      updateNoteLivePreview();
+      showModal('thought-compose');
     }
     function renderOwn(){
       let button=list.querySelector('.thought-own-person');
@@ -2891,7 +2899,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if(!button){
         button=document.createElement('button');button.type='button';button.className='message-person thought-own-person';button.innerHTML='<span class="message-person-avatar">✦</span><strong>You</strong><small>Your Thought</small>';
         list.prepend(button);
-        button.addEventListener('click',()=>openPreview({avatar:'✦',name:'You',text:own.text||'',song:own.song||''}));
+        button.addEventListener('click',openEditor);
       }
       const avatar=button.querySelector('.message-person-avatar');
       if(avatar)avatar.querySelectorAll('.thought-cloud').forEach(node=>node.remove());
