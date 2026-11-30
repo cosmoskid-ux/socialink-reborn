@@ -4383,6 +4383,25 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #thread-panel .socialink-reaction-picker button img{width:25px;height:25px;object-fit:contain}
 #thread-panel .socialink-reaction-picker .si-add-custom{font-size:20px;border:1px dashed rgba(243,201,107,.5);color:#f3c96b}
 #thread-panel .socialink-reaction-status{font-size:10px;color:#d8c9e8;padding:0 4px;white-space:nowrap}
+#thread-panel .socialink-reaction-chip{padding:2px 4px 2px 7px}
+#thread-panel .socialink-reaction-chip .si-reaction-emoji,#thread-panel .socialink-reaction-chip .si-reaction-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;min-height:20px;padding:0;border:0;background:transparent;color:#F7FBFD;font:inherit}
+#thread-panel .socialink-reaction-chip .si-reaction-count{min-width:17px;color:#d9d4e3;font-size:10px}
+#socialink-live-effect.theme-love,#socialink-live-effect.theme-love-emoji{background:radial-gradient(ellipse at 50% 48%,rgba(164,25,64,.25),rgba(54,8,28,.45) 48%,rgba(8,11,22,.12) 100%)}
+#socialink-live-effect.theme-roses,#socialink-live-effect.theme-rose-emoji{background:radial-gradient(ellipse at 50% 35%,rgba(151,50,94,.24),rgba(8,11,22,.1) 72%)}
+#socialink-live-effect.theme-birthday,#socialink-live-effect.theme-celebrate{background:radial-gradient(ellipse at 50% 44%,rgba(185,132,49,.22),rgba(8,11,22,.12) 75%)}
+#socialink-live-effect.theme-missing,#socialink-live-effect.theme-sadness,#socialink-live-effect.theme-disappointment,#socialink-live-effect.theme-loneliness,#socialink-live-effect.theme-fear{background:radial-gradient(ellipse at 50% 38%,rgba(39,93,151,.24),rgba(8,11,22,.12) 75%)}
+#socialink-live-effect.theme-gratitude,#socialink-live-effect.theme-comfort,#socialink-live-effect.theme-sunrise,#socialink-live-effect.theme-pride,#socialink-live-effect.theme-trust{background:radial-gradient(ellipse at 50% 40%,rgba(185,139,53,.2),rgba(8,11,22,.1) 75%)}
+#socialink-live-effect.theme-anger{background:radial-gradient(ellipse at 50% 40%,rgba(146,26,44,.25),rgba(8,11,22,.12) 75%)}
+#socialink-live-effect.theme-jealousy,#socialink-live-effect.theme-mischief{background:radial-gradient(ellipse at 50% 40%,rgba(99,48,151,.25),rgba(8,11,22,.12) 75%)}
+#socialink-live-effect.theme-frustration{background:radial-gradient(ellipse at 50% 40%,rgba(174,103,24,.22),rgba(8,11,22,.12) 75%)}
+#socialink-live-effect.theme-surprise,#socialink-live-effect.theme-joy,#socialink-live-effect.theme-humour{background:radial-gradient(ellipse at 50% 40%,rgba(174,134,48,.18),rgba(8,11,22,.1) 75%)}
+#socialink-live-effect .si-live-center{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);font-size:clamp(62px,18vw,98px);animation:siHeartPulse 2.8s ease forwards;filter:drop-shadow(0 7px 18px #0009)}
+#socialink-live-effect .si-live-rose-center{font-size:clamp(54px,15vw,82px);animation:siRoseFloat 3s ease forwards}
+#socialink-live-effect .si-live-burst-particle{position:absolute;left:50%;top:43%;font-size:23px;animation:siHeartBurst 1.9s ease-out forwards;filter:drop-shadow(0 3px 7px #0008)}
+@keyframes siHeartPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}42%{transform:translate(-50%,-50%) scale(.98)}100%{opacity:0;transform:translate(-50%,-62%) scale(.8)}}
+@keyframes siRoseFloat{0%{opacity:0;transform:translate(-50%,-20%) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-95%) scale(1.05)}}
+@keyframes siHeartBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5)}}
+
 @media(prefers-reduced-motion:reduce){
  #socialink-live-effect.active{animation:siLiveFade .8s ease forwards}
  #socialink-live-effect .si-live-particle{animation:none!important;opacity:.55}
@@ -4460,17 +4479,21 @@ body.spotlight-open .bottom-nav{display:none!important;}
       const grouped=new Map();
       reactions.forEach(reaction=>{
         const key=reaction.customId?'custom:'+reaction.customId:'emoji:'+reaction.emoji;
-        if(!grouped.has(key))grouped.set(key,{reaction,count:0,mine:false});
+        if(!grouped.has(key))grouped.set(key,{reaction,count:0,mine:false,users:[]});
         const group=grouped.get(key);group.count++;if(reaction.user==='You')group.mine=true;
+        if(reaction.user&&!group.users.includes(reaction.user))group.users.push(reaction.user);
       });
       grouped.forEach(group=>{
-        const chip=document.createElement('button');chip.type='button';chip.className='socialink-reaction-chip'+(group.mine?' mine':'');
-        chip.dataset.smartReactionToggle=String(index);
-        if(group.reaction.customId)chip.dataset.customId=group.reaction.customId;else chip.dataset.emoji=group.reaction.emoji;
-        makeReactionVisual(group.reaction,chip);
-        const count=document.createElement('small');count.textContent=String(group.count);chip.append(count);
-        chip.title=group.reaction.user==='You'?'Tap to remove your reaction':'Tap to react';
-        summary.append(chip);
+        const chip=document.createElement('span');chip.className='socialink-reaction-chip'+(group.mine?' mine':'');
+        const emojiButton=document.createElement('button');emojiButton.type='button';emojiButton.className='si-reaction-emoji';
+        emojiButton.dataset.smartReactionToggle=String(index);
+        if(group.reaction.customId)emojiButton.dataset.customId=group.reaction.customId;else emojiButton.dataset.emoji=group.reaction.emoji;
+        makeReactionVisual(group.reaction,emojiButton);
+        emojiButton.setAttribute('aria-label','Toggle '+reactionLabel(group.reaction));
+        const count=document.createElement('button');count.type='button';count.className='si-reaction-count';
+        count.dataset.smartReactionPeople=JSON.stringify(group.users);
+        count.textContent=String(group.count);count.setAttribute('aria-label','See who reacted');
+        chip.append(emojiButton,count);summary.append(chip);
       });
     });
   }
@@ -4586,6 +4609,8 @@ body.spotlight-open .bottom-nav{display:none!important;}
     if(customChoice){event.preventDefault();event.stopPropagation();const index=Number(customChoice.closest('.socialink-reaction-picker')?.dataset.pickerIndex);toggleReaction(index,{customId:customChoice.dataset.smartCustom});closePickers();return}
     const add=event.target.closest('[data-smart-add-custom]');
     if(add){event.preventDefault();event.stopPropagation();const choose=window.confirm('Create a custom emoji? Choose Cancel to upload a sticker instead.');if(choose)addCustomEmoji();else uploadCustomSticker();return}
+    const people=event.target.closest('[data-smart-reaction-people]');
+    if(people){event.preventDefault();event.stopPropagation();let names=[];try{names=JSON.parse(people.dataset.smartReactionPeople||'[]')}catch(_){}showNotice(names.length?'Reacted by: '+names.join(', '):'No reactions yet.');return}
     const chip=event.target.closest('[data-smart-reaction-toggle]');
     if(chip){event.preventDefault();event.stopPropagation();const index=Number(chip.dataset.smartReactionToggle);if(chip.dataset.customId)toggleReaction(index,{customId:chip.dataset.customId});else toggleReaction(index,{emoji:chip.dataset.emoji});return}
   });
@@ -4649,8 +4674,17 @@ body.spotlight-open .bottom-nav{display:none!important;}
     const negated=/\b(?:don't|dont|do not|never|not|no longer)\s+(?:really\s+)?(?:love|like|adore)\b/i.test(text);
     const negatedJoy=/\b(?:don't|dont|do not|never|not)\s+(?:feel\s+)?(?:happy|excited|glad)\b/i.test(text);
     const greeting=/\b(?:good morning|good afternoon|good evening|good night|buenos días|buenas tardes|buenas noches)\b/i.test(text);
-    if(greeting)return {id:'greeting-'+localDaypart(),theme:'greeting-'+localDaypart(),particles:({morning:['☀️','🌅','✨'],afternoon:['☀️','✨','🌤️'],evening:['🌇','✨','💛'],night:['🌙','⭐','💫']})[localDaypart()],firstPeriod:localDaypart()};
     const matches=liveRules.filter(rule=>rule.match.test(text)&&!(negated&&['love','affection'].includes(rule.id))&&!(negatedJoy&&rule.id==='joy'));
+    if(/🎂/.test(text))matches.push({id:'birthday-emoji',priority:120,theme:'birthday',particles:['🎊','🎉','✨','🎈']});
+    if(!negated&&/[❤️💗💖🥰😍]/u.test(text))matches.push({id:'love-emoji',priority:98,theme:'love',particles:['❤️','💗','💖','💕']});
+    if(/[🌹🌸]/u.test(text))matches.push({id:'rose-emoji',priority:96,theme:'roses',particles:['🌹','🌸','🌹','🌺']});
+    if(/[😂🤣😹]/u.test(text))matches.push({id:'laugh-emoji',priority:76,theme:'humour',particles:['😂','🤣','✨']});
+    if(/[🎉🥳🏆]/u.test(text))matches.push({id:'celebration-emoji',priority:80,theme:'celebrate',particles:['🎉','✨','⭐','🥳']});
+    if(/[😢😭🥺]/u.test(text))matches.push({id:'sad-emoji',priority:54,theme:'sadness',particles:['💧','🌧️','💙']});
+    if(/[😡🤬]/u.test(text))matches.push({id:'anger-emoji',priority:66,theme:'anger',particles:['🔴','💢']});
+    if(/[😮🤯😲]/u.test(text))matches.push({id:'surprise-emoji',priority:74,theme:'surprise',particles:['😲','✨','⭐']});
+    if(/[🤔🧐]/u.test(text))matches.push({id:'curiosity-emoji',priority:72,theme:'curiosity',particles:['❓','💭','✨']});
+    if(greeting){const part=localDaypart();matches.push({id:'greeting-'+part,priority:45,theme:'greeting-'+part,particles:({morning:['☀️','🌅','✨'],afternoon:['☀️','✨','🌤️'],evening:['🌇','✨','💛'],night:['🌙','⭐','💫']})[part],firstPeriod:part})}
     if(!matches.length)return null;
     return matches.sort((a,b)=>b.priority-a.priority)[0];
   }
@@ -4673,6 +4707,13 @@ body.spotlight-open .bottom-nav{display:none!important;}
       layer.append(candles);
       const title=document.createElement('div');title.className='si-live-title';title.textContent='HAPPY BIRTHDAY';layer.append(title);
     }
+    if(result.id==='love'||result.id==='love-emoji'){
+      const heart=document.createElement('div');heart.className='si-live-center';heart.textContent='❤️';layer.append(heart);
+      if(!reduced){for(let i=0;i<14;i++){const burst=document.createElement('span');burst.className='si-live-burst-particle';burst.textContent=['💖','✨','💕'][i%3];burst.style.setProperty('--dx',((Math.random()-.5)*240)+'px');burst.style.setProperty('--dy',((Math.random()-.5)*190)+'px');layer.append(burst)}}
+    }
+    if(result.id==='affection'||result.id==='rose-emoji'){
+      const roses=document.createElement('div');roses.className='si-live-center si-live-rose-center';roses.textContent='🌹';layer.append(roses);
+    }
     if(!reduced){
       const particles=result.particles||['✨','⭐'];
       const count=result.id==='birthday'?24:16;
@@ -4693,7 +4734,8 @@ body.spotlight-open .bottom-nav{display:none!important;}
   form.addEventListener('submit',event=>{
     const value=input.value.trim();
     if(!value)return;
-    const editing=document.querySelector('#reply-preview .reply-preview-copy')?.textContent==='Editing your message';
+    const replyPreview=document.getElementById('reply-preview');
+    const editing=!!replyPreview&&!replyPreview.hidden&&replyPreview.querySelector('.reply-preview-copy')?.textContent==='Editing your message';
     if(!editing)setTimeout(()=>showLiveBackground(value),70);
   },true);
 
