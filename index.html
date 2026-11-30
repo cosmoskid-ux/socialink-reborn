@@ -4436,7 +4436,7 @@ body.spotlight-open .bottom-nav{display:none!important;}
   function showNotice(message){
     let notice=document.getElementById('socialink-feature-notice');
     if(!notice){notice=document.createElement('div');notice.id='socialink-feature-notice';notice.style.cssText='position:fixed;z-index:2147483001;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 14px;border:1px solid rgba(243,201,107,.35);border-radius:13px;background:#171225;color:#F7FBFD;font:12px/1.4 system-ui;box-shadow:0 8px 28px #0009;text-align:center';document.body.append(notice)}
-    notice.textContent=message;notice.style.opacity='1';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.style.opacity='0'},2600);
+    notice.textContent=message;notice.style.pointerEvents='none';notice.style.opacity='1';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.style.opacity='0'},2600);
   }
 
   function getReactionStore(){return safeRead(REACTION_KEY,{})}
@@ -4848,4 +4848,8 @@ body.spotlight-open .bottom-nav{display:none!important;}
 /* Make live effects visible above chat surfaces without blocking taps. */
 #thread-panel #socialink-live-effect{z-index:30!important;inset:58px 0 48px!important;pointer-events:none!important;background:radial-gradient(ellipse at 50% 45%,rgba(39,24,65,.30),rgba(8,11,22,.10) 75%)!important}
 #thread-panel #socialink-live-effect.active{opacity:1!important}
+/* Keep transient notices from intercepting taps on the message composer. */
+#socialink-feature-notice{pointer-events:none!important}
+#thread-panel .message-compose{position:relative!important;z-index:5!important}
+#thread-panel .message-compose textarea{position:relative!important;z-index:6!important;pointer-events:auto!important;touch-action:manipulation!important}
 </style>
