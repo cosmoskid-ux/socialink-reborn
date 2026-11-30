@@ -3163,7 +3163,7 @@ window.addEventListener('DOMContentLoaded', () => {
       noteHeart.style.setProperty('color',liked?'#ff2020':'#f3c96b','important');
       noteHeart.style.setProperty('-webkit-text-fill-color',liked?'#ff2020':'#f3c96b','important');
       noteHeart.style.setProperty('filter',liked?'drop-shadow(0 0 10px rgba(255,32,32,.55))':'none','important');
-      document.getElementById('thought-like-label').textContent=liked?'You liked this note':'Like this note';
+      document.getElementById('thought-like-label').textContent='';
     });
     document.getElementById('thought-reply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const value=e.currentTarget.value.trim();if(value){e.currentTarget.value='';e.currentTarget.placeholder='Reply sending will be enabled soon…'}}});
  
