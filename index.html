@@ -3154,12 +3154,11 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('thought-compose-close').addEventListener('click',closeModals);
-    const thoughtBackdrop=document.getElementById('thoughts-backdrop');
-    /* One shared outside-tap handler for every profile using the public Thought viewer. */
+    /* Shared outside-tap dismissal for every profile using the public Thought viewer. */
     const closeFromOutside=event=>{
-      const backdrop=document.getElementById('thoughts-backdrop');
       const preview=document.getElementById('thought-preview');
-      if(!backdrop||backdrop.hidden||event.target!==backdrop||!preview||preview.hidden)return;
+      const backdrop=document.getElementById('thoughts-backdrop');
+      if(!preview||preview.hidden||!backdrop||backdrop.hidden||preview.contains(event.target))return;
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
       closeModals();
     };
