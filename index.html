@@ -1373,6 +1373,33 @@ button,a,[role="button"]{
 }
 .note-colour-swatch small{font-size:7px!important;line-height:1!important}
 .note-lyrics-preview{color:#F7FBFD}
+
+/* Clean compact colour dots; the phrase preview below is the live colour sample. */
+.note-colour-palette{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:9px!important;
+  align-items:center!important;
+  justify-items:center!important;
+  padding:8px 4px 12px!important;
+}
+.note-colour-swatch{
+  width:30px!important;height:30px!important;min-width:30px!important;
+  max-width:30px!important;min-height:30px!important;max-height:30px!important;
+  padding:0!important;display:block!important;flex:none!important;
+  border-radius:50%!important;border:2px solid rgba(255,255,255,.28)!important;
+  background:var(--swatch)!important;box-shadow:none!important;
+}
+.note-colour-swatch span,.note-colour-swatch small{display:none!important}
+.note-colour-swatch.selected{
+  outline:2px solid #f3c96b!important;outline-offset:3px!important;
+  border:2px solid #fff!important;box-shadow:0 0 0 1px rgba(243,201,107,.3)!important;
+}
+.note-lyrics-preview{
+  min-height:68px!important;display:grid!important;place-items:center!important;
+  color:#F7FBFD;transition:color .18s ease!important;
+}
+@media(max-width:360px){.note-colour-palette{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}}
 </style>
 
 
@@ -1511,34 +1538,34 @@ button,a,[role="button"]{
               </div>
             </section>
             <section class="note-editor-section note-lyrics-section">
-              <div class="note-section-title"><span>Your lyrics will appear here</span><strong>Lyrics Styling</strong><small>Live preview</small></div>
+              <div class="note-section-title"><span aria-hidden="true"></span><strong>Lyrics Styling</strong><small>Live preview</small></div>
               <p class="note-helper">Choose a style. The preview updates immediately.</p>
               <input id="note-lyric-colour" type="hidden" value="#F7FBFD">
               <div class="note-colour-palette" role="group" aria-label="Lyrics colour">
-                <button type="button" class="note-colour-swatch selected" data-colour="#F7FBFD" aria-label="Arctic Pearl" title="Arctic Pearl"><span>Your lyrics will appear here</span><small>Arctic Pearl</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#D7DCE8" aria-label="Moon Silver" title="Moon Silver"><span>Your lyrics will appear here</span><small>Moon Silver</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#C6A6FF" aria-label="Lavender" title="Lavender"><span>Your lyrics will appear here</span><small>Lavender</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#A875FF" aria-label="Violet" title="Violet"><span>Your lyrics will appear here</span><small>Violet</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#8456C8" aria-label="Royal Purple" title="Royal Purple"><span>Your lyrics will appear here</span><small>Royal Purple</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#B8E9FF" aria-label="Ice Blue" title="Ice Blue"><span>Your lyrics will appear here</span><small>Ice Blue</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#75D7F2" aria-label="Sky Blue" title="Sky Blue"><span>Your lyrics will appear here</span><small>Sky Blue</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#36BDF4" aria-label="Cyan" title="Cyan"><span>Your lyrics will appear here</span><small>Cyan</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#91AAFF" aria-label="Periwinkle" title="Periwinkle"><span>Your lyrics will appear here</span><small>Periwinkle</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#6685D8" aria-label="Sapphire" title="Sapphire"><span>Your lyrics will appear here</span><small>Sapphire</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#FFD0E4" aria-label="Blush" title="Blush"><span>Your lyrics will appear here</span><small>Blush</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#F178B5" aria-label="Rose" title="Rose"><span>Your lyrics will appear here</span><small>Rose</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#D85A91" aria-label="Berry" title="Berry"><span>Your lyrics will appear here</span><small>Berry</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#F3C96B" aria-label="Gold" title="Gold"><span>Your lyrics will appear here</span><small>Gold</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#FFE3A3" aria-label="Champagne" title="Champagne"><span>Your lyrics will appear here</span><small>Champagne</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#C5E8D1" aria-label="Mint" title="Mint"><span>Your lyrics will appear here</span><small>Mint</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#8FD6A8" aria-label="Sage" title="Sage"><span>Your lyrics will appear here</span><small>Sage</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#55B88A" aria-label="Emerald" title="Emerald"><span>Your lyrics will appear here</span><small>Emerald</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#FFD0B8" aria-label="Peach" title="Peach"><span>Your lyrics will appear here</span><small>Peach</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#FF9A68" aria-label="Coral" title="Coral"><span>Your lyrics will appear here</span><small>Coral</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#E8A24A" aria-label="Amber" title="Amber"><span>Your lyrics will appear here</span><small>Amber</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#F06D78" aria-label="Ruby" title="Ruby"><span>Your lyrics will appear here</span><small>Ruby</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#D9B7F0" aria-label="Lilac" title="Lilac"><span>Your lyrics will appear here</span><small>Lilac</small></button>
-                <button type="button" class="note-colour-swatch" data-colour="#A6B6C9" aria-label="Mist" title="Mist"><span>Your lyrics will appear here</span><small>Mist</small></button>
+                <button type="button" class="note-colour-swatch selected" data-colour="#F7FBFD" aria-label="Arctic Pearl" title="Arctic Pearl"><span aria-hidden="true"></span><small>Arctic Pearl</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#D7DCE8" aria-label="Moon Silver" title="Moon Silver"><span aria-hidden="true"></span><small>Moon Silver</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#C6A6FF" aria-label="Lavender" title="Lavender"><span aria-hidden="true"></span><small>Lavender</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#A875FF" aria-label="Violet" title="Violet"><span aria-hidden="true"></span><small>Violet</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#8456C8" aria-label="Royal Purple" title="Royal Purple"><span aria-hidden="true"></span><small>Royal Purple</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#B8E9FF" aria-label="Ice Blue" title="Ice Blue"><span aria-hidden="true"></span><small>Ice Blue</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#75D7F2" aria-label="Sky Blue" title="Sky Blue"><span aria-hidden="true"></span><small>Sky Blue</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#36BDF4" aria-label="Cyan" title="Cyan"><span aria-hidden="true"></span><small>Cyan</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#91AAFF" aria-label="Periwinkle" title="Periwinkle"><span aria-hidden="true"></span><small>Periwinkle</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#6685D8" aria-label="Sapphire" title="Sapphire"><span aria-hidden="true"></span><small>Sapphire</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#FFD0E4" aria-label="Blush" title="Blush"><span aria-hidden="true"></span><small>Blush</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#F178B5" aria-label="Rose" title="Rose"><span aria-hidden="true"></span><small>Rose</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#D85A91" aria-label="Berry" title="Berry"><span aria-hidden="true"></span><small>Berry</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#F3C96B" aria-label="Gold" title="Gold"><span aria-hidden="true"></span><small>Gold</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#FFE3A3" aria-label="Champagne" title="Champagne"><span aria-hidden="true"></span><small>Champagne</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#C5E8D1" aria-label="Mint" title="Mint"><span aria-hidden="true"></span><small>Mint</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#8FD6A8" aria-label="Sage" title="Sage"><span aria-hidden="true"></span><small>Sage</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#55B88A" aria-label="Emerald" title="Emerald"><span aria-hidden="true"></span><small>Emerald</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#FFD0B8" aria-label="Peach" title="Peach"><span aria-hidden="true"></span><small>Peach</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#FF9A68" aria-label="Coral" title="Coral"><span aria-hidden="true"></span><small>Coral</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#E8A24A" aria-label="Amber" title="Amber"><span aria-hidden="true"></span><small>Amber</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#F06D78" aria-label="Ruby" title="Ruby"><span aria-hidden="true"></span><small>Ruby</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#D9B7F0" aria-label="Lilac" title="Lilac"><span aria-hidden="true"></span><small>Lilac</small></button>
+                <button type="button" class="note-colour-swatch" data-colour="#A6B6C9" aria-label="Mist" title="Mist"><span aria-hidden="true"></span><small>Mist</small></button>
               </div>
               <div class="note-style-grid">
                 <div class="note-choice-control"><span>Font style</span><input id="note-lyric-font" type="hidden" value="bold"><button type="button" class="note-choice-toggle" data-choice-for="note-lyric-font" aria-expanded="false">Bold</button><div class="note-choice-options" data-choice-options="note-lyric-font" hidden><button type="button" data-value="bold">Bold</button><button type="button" data-value="classic">Classic</button><button type="button" data-value="soft">Soft</button></div></div>
