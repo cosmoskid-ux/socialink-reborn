@@ -2276,7 +2276,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt=item.title||'Moment photo';content.append(img)}
       else if(item.type==='video'){const v=document.createElement('video');v.src=item.data;v.controls=true;v.autoplay=true;v.playsInline=true;content.append(v)}
       else{const q=document.createElement('div');q.className='moment-viewer-text';q.textContent=item.text;q.style.background=item.background||'#17142b';q.style.fontFamily=item.font||fonts[0];content.append(q)}
-      if(item.caption&&item.type!=='text'){const overlay=document.createElement('div');overlay.className='moment-viewer-overlay-text';overlay.textContent=item.caption+(item.sticker?' '+item.sticker:'');overlay.style.fontFamily=item.font||fonts[0];content.append(overlay)}
+      if(item.caption&&item.type!=='text'){const overlay=document.createElement('div');overlay.className='moment-viewer-overlay-text';overlay.textContent=item.caption+(item.sticker?' '+item.sticker:'');overlay.style.fontFamily=item.font||fonts[0];overlay.style.left=(item.textX??50)+'%';overlay.style.top=(item.textY??50)+'%';overlay.style.right='auto';overlay.style.transform='translate(-50%,-50%)';content.append(overlay)}
       caption.textContent=item.type==='text'?'':(item.caption||'');viewer.hidden=false;
     }
     function render(){
@@ -2313,7 +2313,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
-    document.getElementById('moment-text-tool').addEventListener('click',()=>{const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;requestAnimationFrame(()=>{textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n)})});
+    document.getElementById('moment-text-tool').addEventListener('click',()=>{const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;document.dispatchEvent(new Event('socialink-moment-text-position-sync'));requestAnimationFrame(()=>{textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n)})});
     document.getElementById('moment-text-done').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=true;updateStage()});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
@@ -6478,7 +6478,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-font-chip{flex:0 0 auto;min-width:54px;padding:8px 10px;border:1px solid rgba(220,200,255,.22);border-radius:10px;background:rgba(255,255,255,.07);color:#F7FBFD;font-size:13px;white-space:nowrap}
 #moment-modal .moment-font-chip.active{background:#65458a;border-color:#e0c4ff}
 #moment-modal .moment-drag-handle{position:absolute;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);padding:7px 13px;border:1px solid rgba(255,255,255,.35);border-radius:20px;background:rgba(12,9,23,.78);color:#fff;font-size:11px;font-weight:800;pointer-events:auto;touch-action:none;user-select:none}
-#moment-modal #moment-overlay-text{width:84%;height:35%;transform:translate(-50%,-50%)}
+#moment-modal #moment-overlay-text{left:50%;top:50%;width:84%;height:35%;transform:translate(-50%,-50%)}
 #moment-modal .moment-stage-text,#moment-modal .moment-final-text{width:84%;left:50%;right:auto;transform:translate(-50%,-50%)}
 </style>
 <script id="socialink-moments-font-strip-drag-js">
