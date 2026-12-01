@@ -3090,6 +3090,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const publicPreview=root.querySelector('#thought-preview');
     if(publicBackdrop&&publicBackdrop.parentElement!==document.body)document.body.appendChild(publicBackdrop);
     if(publicPreview&&publicPreview.parentElement!==document.body)document.body.appendChild(publicPreview);
+    /* The editor was still trapped inside the Messages screen's transformed layer. Portal it to the viewport like the public viewer. */
+    const editor=root.querySelector('#thought-compose');
+    if(editor&&editor.parentElement!==document.body)document.body.appendChild(editor);
 
     const sample={
       'Amara K.':{avatar:'🌙',name:'Amara',text:'Make time for the things that make you feel alive ✨',song:'Golden Hour · JVKE'},
@@ -5541,6 +5544,32 @@ body>#education-panel .socialink-subscreen-head{padding-top:calc(env(safe-area-i
 #thought-compose .note-pencil-toggle{pointer-events:auto!important}
 #note-tools-drawer[hidden]{display:none!important}
 #note-tools-drawer:not([hidden]){pointer-events:auto!important}
+</style>
+
+<style id="socialink-thought-editor-viewport-input-fix">
+/* Keep the full-screen editor above every app panel and make its controls receive taps. */
+body>#thought-compose{
+  position:fixed!important;inset:0!important;left:50%!important;top:0!important;
+  transform:translateX(-50%)!important;width:min(100vw,680px)!important;max-width:680px!important;
+  height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;padding:0 0 calc(22px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:0!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(102,65,150,.26),transparent 48%),linear-gradient(160deg,#100b20,#080711 72%)!important;
+  box-shadow:none!important;color:#F7FBFD!important;z-index:2147483000!important;
+  pointer-events:auto!important;touch-action:pan-y!important;
+}
+body>#thought-compose[hidden]{display:none!important}
+body>#thought-compose button,body>#thought-compose textarea,body>#thought-compose input,body>#thought-compose select{
+  pointer-events:auto!important;-webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+}
+body>#thought-compose .note-editor-top{position:sticky!important;top:0!important;z-index:5!important}
+body>#thought-compose #thought-input,body>#thought-compose #thought-song-input{
+  width:100%!important;box-sizing:border-box!important;border:1px solid rgba(255,255,255,.13)!important;
+  border-radius:14px!important;background:#100c1b!important;color:#F7FBFD!important;
+  padding:13px!important;font:inherit!important;outline:none!important;
+}
+body>#thought-compose #thought-input{min-height:110px!important;resize:vertical!important}
+body>#thought-compose .note-tools-drawer:not([hidden]){display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 </style>
 </body>
 </html>
