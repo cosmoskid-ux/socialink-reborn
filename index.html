@@ -2322,6 +2322,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-sticker-tool').addEventListener('click',()=>showPanel('stickers'));
     document.getElementById('moment-ratio-tool').addEventListener('click',()=>showPanel('ratio'));
     document.getElementById('moment-background-tool').addEventListener('click',()=>showPanel('background'));
+    document.addEventListener('socialink-moment-font-swipe',e=>{fontIndex=(fontIndex+(e.detail&&e.detail.direction==='next'?1:fonts.length-1))%fonts.length;textInput.style.fontFamily=fonts[fontIndex];updateStage()});
     let pinchStartDistance=0,pinchStartZoom=1;
     const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
     [stage,finalStage].forEach(surface=>{
@@ -6404,13 +6405,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
    if(entry.hidden||e.changedTouches.length!==1)return;
    const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
    if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.25)return;
-   const current=fontList.indexOf(input.style.fontFamily||'Arial, sans-serif');
-   const next=(Math.max(0,current)+(dx<0?1:fontList.length-1))%fontList.length;
-   input.style.fontFamily=fontList[next];
-   const fontsNow=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
-   const editor=document.getElementById('moment-overlay-text');
-   const fontIndexNow=fontsNow.indexOf(input.style.fontFamily);
-   if(fontIndexNow>=0){window.__socialinkMomentFontIndex=fontIndexNow;input.style.fontFamily=fontsNow[fontIndexNow]}
+   document.dispatchEvent(new CustomEvent('socialink-moment-font-swipe',{detail:{direction:dx<0?'next':'previous'}}));
    input.focus();
  },{passive:true});
 })();
