@@ -2296,7 +2296,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       total.textContent=moments.length+' saved';
     }
     function showPanel(kind){
-      panel.replaceChildren();panel.hidden=false;
+      panel.replaceChildren();panel.hidden=false;panel.dataset.kind=kind;
       const addChoice=(label,action,cls='')=>{const b=document.createElement('button');b.type='button';b.className='moment-panel-choice '+cls;b.textContent=label;b.addEventListener('click',action);panel.append(b)};
       if(kind==='font'){fonts.forEach((font,i)=>addChoice(fontNames[i],()=>{fontIndex=i;updateStage();showPanel('font')},fontIndex===i?'selected':''))}
       if(kind==='theme'){themes.forEach((theme,i)=>addChoice(theme.name,()=>{themeIndex=i;updateStage();showPanel('theme')},themeIndex===i?'selected':''))}
@@ -2323,6 +2323,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     fileInput.addEventListener('change',()=>{chooseMedia(fileInput.files&&fileInput.files[0]);fileInput.value=''});
     document.getElementById('moment-theme-tool').addEventListener('click',()=>showPanel('theme'));
     document.getElementById('moment-sticker-tool').addEventListener('click',()=>showPanel('stickers'));
+    stage.addEventListener('pointerdown',e=>{if(panel.hidden||panel.dataset.kind!=='stickers')return;if(e.target.closest('#moment-tool-panel,#moment-sticker-tool'))return;panel.hidden=true;panel.replaceChildren();document.getElementById('moment-sticker-tool').classList.remove('active')},true);
     document.getElementById('moment-ratio-tool').addEventListener('click',()=>showPanel('ratio'));
     document.getElementById('moment-background-tool').addEventListener('click',()=>showPanel('background'));
     document.addEventListener('socialink-moment-font-swipe',e=>{fontIndex=(fontIndex+(e.detail&&e.detail.direction==='next'?1:fonts.length-1))%fonts.length;textInput.style.fontFamily=fonts[fontIndex];updateStage()});
