@@ -2312,10 +2312,13 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-sticker-tool').addEventListener('click',()=>showPanel('stickers'));
     document.getElementById('moment-ratio-tool').addEventListener('click',()=>showPanel('ratio'));
     document.getElementById('moment-background-tool').addEventListener('click',()=>showPanel('background'));
-    let touchX=0;stage.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});
-    stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(dx<-55){setPreview(true);document.getElementById('moment-text-entry').hidden=true}else if(dx>55)setPreview(false)},{passive:true});
-    finalStage.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});
-    finalStage.addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-touchX>55)setPreview(false)},{passive:true});
+    let touchX=0,pinchStartDistance=0,pinchStartZoom=1;
+    const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    [stage,finalStage].forEach(surface=>{
+      surface.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStartDistance=distance(e.touches[0],e.touches[1]);pinchStartZoom=zoom}else if(e.touches.length===1){touchX=e.touches[0].clientX}},{passive:true});
+      surface.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStartDistance){e.preventDefault();zoom=Math.max(1,Math.min(2.5,pinchStartZoom*distance(e.touches[0],e.touches[1])/pinchStartDistance));updateStage()}},{passive:false});
+      surface.addEventListener('touchend',e=>{if(e.touches.length<2)pinchStartDistance=0;if(e.changedTouches.length&&e.changedTouches[0].clientX){const dx=e.changedTouches[0].clientX-touchX;if(surface===stage&&dx<-55){setPreview(true);document.getElementById('moment-text-entry').hidden=true}else if(dx>55)setPreview(false)}},{passive:true});
+    });
     publish.addEventListener('click',async()=>{
       const caption=textInput.value.trim(),title=titleInput.value.trim();
       if(!mediaData&&!caption){toast('Choose a photo or video to get started');return}
