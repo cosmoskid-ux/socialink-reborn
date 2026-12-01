@@ -6645,3 +6645,91 @@ document.addEventListener('socialink-moment-text-position-sync',()=>{input.style
 #moment-modal .moment-text-entry .moment-text-entry-foot span{font-size:10px!important;color:#d8cbe7!important}
 @media(max-height:700px){#moment-modal .moment-text-entry:not([hidden]){max-height:39vh!important}}
 </style>
+
+<style id="socialink-typography-studio-layout-v2">
+/* Typography Studio: free-floating glass controls around an unobstructed live canvas. */
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-top-actions{z-index:96!important;pointer-events:none!important}
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-top-actions>*{pointer-events:auto!important}
+#moment-modal:has(#moment-text-entry:not([hidden])) #moment-undo,
+#moment-modal:has(#moment-text-entry:not([hidden])) #moment-redo{display:none!important}
+#moment-modal .moment-text-entry:not([hidden]){
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;
+ display:block!important;overflow:visible!important;padding:0!important;margin:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ pointer-events:none!important;z-index:90!important;
+}
+#moment-modal .moment-text-entry .moment-font-strip{
+ position:absolute!important;left:12px!important;right:70px!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;
+ width:auto!important;max-height:48px!important;min-height:0!important;height:auto!important;
+ display:flex!important;flex-direction:row!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;
+ padding:5px!important;border:1px solid rgba(230,222,255,.22)!important;border-radius:17px!important;
+ background:rgba(17,16,32,.34)!important;backdrop-filter:blur(18px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;box-shadow:0 5px 18px rgba(0,0,0,.16)!important;
+ pointer-events:auto!important;scrollbar-width:none!important;
+}
+#moment-modal .moment-text-entry .moment-font-strip::-webkit-scrollbar{display:none!important}
+#moment-modal .moment-text-entry .moment-font-strip button{
+ flex:0 0 auto!important;min-width:62px!important;min-height:36px!important;padding:5px 11px!important;
+ border:1px solid rgba(238,231,255,.25)!important;border-radius:12px!important;
+ color:#F7FBFD!important;background:rgba(245,241,255,.10)!important;
+ backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+}
+#moment-modal .moment-text-entry .socialink-type-toolbar{
+ position:absolute!important;right:10px!important;top:50%!important;bottom:auto!important;left:auto!important;
+ transform:translateY(-50%)!important;width:52px!important;max-height:72%!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;
+ overflow:visible!important;padding:6px!important;border:1px solid rgba(230,222,255,.24)!important;
+ border-radius:22px!important;background:rgba(17,16,32,.34)!important;
+ backdrop-filter:blur(18px) saturate(145%)!important;-webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.16)!important;pointer-events:auto!important;
+}
+#moment-modal .moment-text-entry .socialink-type-toolbar button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-height:48px!important;padding:6px 3px!important;
+ border:1px solid rgba(238,231,255,.2)!important;border-radius:14px!important;
+ color:#F7FBFD!important;background:rgba(245,241,255,.09)!important;
+ font-size:11px!important;line-height:1.1!important;white-space:normal!important;
+ backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+}
+#moment-modal .moment-text-entry .socialink-type-toolbar button[aria-pressed="true"],
+#moment-modal .moment-text-entry .socialink-type-toolbar button.active{
+ background:rgba(145,104,190,.34)!important;border-color:rgba(226,204,255,.48)!important;
+}
+#moment-modal .moment-text-entry .socialink-type-panel:not([hidden]){
+ position:absolute!important;right:70px!important;top:50%!important;bottom:auto!important;left:auto!important;
+ transform:translateY(-50%)!important;width:min(58vw,270px)!important;max-height:52vh!important;
+ overflow:auto!important;padding:12px!important;border:1px solid rgba(230,222,255,.24)!important;
+ border-radius:18px!important;background:rgba(17,16,32,.58)!important;
+ backdrop-filter:blur(20px) saturate(145%)!important;-webkit-backdrop-filter:blur(20px) saturate(145%)!important;
+ box-shadow:0 8px 26px rgba(0,0,0,.2)!important;pointer-events:auto!important;
+}
+#moment-modal .moment-text-entry .socialink-type-panel[hidden]{display:none!important}
+#moment-modal .moment-text-entry label{display:none!important}
+#moment-modal .moment-text-entry #moment-overlay-text{
+ position:absolute!important;left:12px!important;right:70px!important;bottom:calc(env(safe-area-inset-bottom) + 70px)!important;
+ width:auto!important;height:42px!important;min-height:42px!important;max-height:42px!important;
+ box-sizing:border-box!important;margin:0!important;padding:9px 13px!important;resize:none!important;
+ border:1px solid rgba(230,222,255,.2)!important;border-radius:14px!important;
+ background:rgba(17,16,32,.40)!important;color:#F7FBFD!important;font-size:15px!important;
+ text-align:left!important;text-shadow:none!important;backdrop-filter:blur(16px)!important;
+ -webkit-backdrop-filter:blur(16px)!important;pointer-events:auto!important;
+}
+#moment-modal .moment-text-entry .moment-text-entry-foot{display:contents!important}
+#moment-modal .moment-text-entry .moment-text-entry-foot span{display:none!important}
+#moment-modal .moment-text-entry #moment-text-done{
+ position:absolute!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;
+ z-index:110!important;min-width:82px!important;min-height:42px!important;padding:9px 16px!important;
+ border:1px solid rgba(238,222,255,.32)!important;border-radius:16px!important;
+ color:#fff!important;background:rgba(104,64,145,.48)!important;
+ backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.18)!important;pointer-events:auto!important;
+}
+#moment-modal .moment-text-entry #moment-text-done::after{content:" ✓"}
+@media(max-width:390px){
+ #moment-modal .moment-text-entry .socialink-type-toolbar{right:7px!important;width:48px!important;gap:6px!important}
+ #moment-modal .moment-text-entry .socialink-type-toolbar button{min-height:44px!important;font-size:10px!important}
+ #moment-modal .moment-text-entry #moment-overlay-text{left:8px!important;right:64px!important}
+ #moment-modal .moment-text-entry .moment-font-strip{left:8px!important;right:64px!important}
+ #moment-modal .moment-text-entry #moment-text-done{top:9px!important;right:9px!important}
+}
+</style>
