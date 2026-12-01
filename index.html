@@ -1801,12 +1801,12 @@ body .thought-preview .note-public-stats b{display:none!important}
     </div>
     <div class="profile-content" id="profile-content"><div class="profile-empty"><span>✧</span><strong>Your story starts here</strong><small>Your posts will appear here when you share them.</small></div></div>
   </section>
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <button class="nav-item active" data-screen="Home"><span class="nav-icon">⌂</span><span>Home</span></button>
-    <button class="nav-item" data-screen="Reels"><span class="nav-icon">▷</span><span>Reels</span></button>
-    <button class="create" id="create-button" aria-label="Open create menu" aria-haspopup="menu" aria-expanded="false">＋</button>
-    <button class="nav-item" data-screen="Messages"><span class="nav-icon">✉</span><span>Messages</span></button>
-    <button class="nav-item" data-screen="Your Page" onclick="(function(){var p=document.getElementById('profile-screen');if(p){p.hidden=false;p.removeAttribute('hidden');p.style.setProperty('display','block','important');p.style.setProperty('visibility','visible','important');}document.body.classList.add('socialink-profile-open');document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n===event.currentTarget);});document.querySelectorAll('main > .section,main > .feed').forEach(function(n){n.style.display='none';});})();"><span class="nav-icon">♙</span><span>Your Page</span></button>
+  <nav class="bottom-nav galaxy-navigation-dock" aria-label="Main navigation">
+    <button class="nav-item active" data-screen="Home" aria-label="Home"><span class="nav-icon nav-glass-house" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4.5 14.2 16 4.8l11.5 9.4v12.2H19v-8h-6v8H4.5z"/><path d="M10 11.8 16 7l6 4.8"/></svg></span><span>Home</span></button>
+    <button class="nav-item" data-screen="Reels" aria-label="Reels"><span class="nav-icon nav-reels-holo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="3.8" width="18" height="24.4" rx="4.2"/><path d="m13.5 11 7 5-7 5z"/><path d="M7.5 8.5h17M7.5 23.5h17"/></svg></span><span>Reels</span></button>
+    <button class="create galaxy-create-core" id="create-button" aria-label="Open create menu" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="aperture-ring" cx="24" cy="24" r="18.2"/><circle class="aperture-inner" cx="24" cy="24" r="13.2"/><path class="stellar-cross" d="M24 12.2 27.2 20.8 35.8 24 27.2 27.2 24 35.8 20.8 27.2 12.2 24 20.8 20.8z"/></svg></button>
+    <button class="nav-item" data-screen="Messages" aria-label="Messages"><span class="nav-icon nav-cosmic-messages" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3.8 7.2a4 4 0 0 1 4-4h10.4a4 4 0 0 1 4 4v7.1a4 4 0 0 1-4 4h-6l-5.1 4v-4.3a4 4 0 0 1-3.3-3.9z"/><path d="M12.8 13.2a4 4 0 0 1 4-4h7.4a4 4 0 0 1 4 4v7a4 4 0 0 1-3.3 3.9v4.1l-5-4h-3.1"/></svg></span><span>Messages</span></button>
+    <button class="nav-item" data-screen="Your Page" aria-label="My Page"><span class="nav-icon nav-profile-glass" aria-hidden="true"><span class="nav-profile-content" id="nav-profile-content">✦</span></span><span>My Page</span></button>
   </nav>
   <div class="create-menu-backdrop" id="create-menu-backdrop" hidden></div>
   <input id="reel-video-upload" type="file" accept="video/*" hidden aria-label="Choose a video for your Reel">
@@ -5904,5 +5904,51 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
+<style id="socialink-galaxy-navigation-dock">
+.bottom-nav.galaxy-navigation-dock{
+ position:fixed!important;z-index:40!important;
+ background:linear-gradient(180deg,rgba(27,20,52,.95),rgba(10,9,27,.98))!important;
+ border:1px solid rgba(164,112,255,.34)!important;border-bottom:0!important;
+ border-radius:22px 22px 0 0!important;
+ box-shadow:0 -8px 30px rgba(45,20,91,.24),inset 0 1px 0 rgba(226,205,255,.12)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important;
+ overflow:hidden!important;isolation:isolate;padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px))!important;gap:2px!important;
+}
+.bottom-nav.galaxy-navigation-dock::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% -35%,rgba(157,91,255,.17),transparent 62%),linear-gradient(115deg,transparent 12%,rgba(206,181,255,.035) 48%,transparent 78%)}
+.bottom-nav.galaxy-navigation-dock::after{content:"";position:absolute;z-index:4;pointer-events:none;top:0;bottom:0;left:0;width:30%;opacity:0;background:linear-gradient(90deg,transparent,rgba(181,116,255,.06),rgba(211,173,255,.9),rgba(150,87,255,.18),transparent);filter:blur(5px);transform:translateX(-150%)}
+.bottom-nav.galaxy-navigation-dock.torch-sweep::after{opacity:1;animation:galaxyTorchSweep .34s cubic-bezier(.2,.72,.25,1) both}
+@keyframes galaxyTorchSweep{from{transform:translateX(-150%)}to{transform:translateX(480%)}}
+.bottom-nav.galaxy-navigation-dock .nav-item{position:relative;z-index:2;min-width:0;min-height:51px;border:1px solid transparent!important;border-radius:15px!important;background:transparent!important;color:#F7FBFD!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:5px 2px!important;font-size:9px!important;letter-spacing:.12px!important;font-weight:500!important;transition:background .28s ease,border-color .28s ease,box-shadow .28s ease,transform .28s ease,color .28s ease!important;-webkit-tap-highlight-color:transparent}
+.bottom-nav.galaxy-navigation-dock .nav-item .nav-icon{width:30px;height:30px;display:grid;place-items:center;color:#F7FBFD!important;font-size:22px!important;text-shadow:none!important;transition:filter .28s ease,transform .28s ease,color .28s ease!important}
+.bottom-nav.galaxy-navigation-dock .nav-icon svg{width:27px;height:27px;overflow:visible}
+.bottom-nav.galaxy-navigation-dock .nav-icon svg path,.bottom-nav.galaxy-navigation-dock .nav-icon svg rect{fill:rgba(184,143,255,.075);stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav.galaxy-navigation-dock .nav-item.active{color:#F7FBFD!important;background:linear-gradient(145deg,rgba(124,66,207,.23),rgba(49,30,83,.42))!important;border-color:rgba(177,119,255,.46)!important;box-shadow:inset 0 3px 8px rgba(4,2,15,.64),inset 0 0 13px rgba(154,88,255,.26),0 0 13px rgba(143,77,255,.24)!important;transform:translateY(1px)}
+.bottom-nav.galaxy-navigation-dock .nav-item.active .nav-icon{color:#D9B8FF!important;filter:drop-shadow(0 0 5px rgba(171,104,255,.95)) drop-shadow(0 0 10px rgba(135,70,255,.55))}
+.bottom-nav.galaxy-navigation-dock .nav-item:active{transform:scale(.96)}
+.bottom-nav.galaxy-navigation-dock .nav-item.active::after{content:"";position:absolute;bottom:3px;width:12px;height:2px;border-radius:9px;background:#C58BFF;box-shadow:0 0 7px #A85CFF,0 0 13px rgba(173,103,255,.8)}
+.nav-profile-glass{width:29px!important;height:29px!important;border-radius:50%;border:1.5px solid rgba(204,165,255,.88);background:linear-gradient(145deg,rgba(220,196,255,.18),rgba(92,51,150,.16));box-shadow:inset 0 1px 4px rgba(255,255,255,.18),0 0 7px rgba(157,91,255,.2);overflow:hidden}
+.nav-profile-content{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;overflow:hidden;color:#E5D2FF;font-size:16px}
+.nav-profile-content img,.nav-profile-content video{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.bottom-nav.galaxy-navigation-dock .create.galaxy-create-core{position:relative;z-index:3;width:48px!important;height:48px!important;min-width:48px;margin:0!important;justify-self:center;align-self:center;display:grid!important;place-items:center!important;padding:0!important;border-radius:50%!important;border:1px solid rgba(190,139,255,.68)!important;color:#E9D7FF!important;background:linear-gradient(145deg,rgba(76,44,119,.72),rgba(24,16,48,.96))!important;box-shadow:inset 0 1px 5px rgba(255,255,255,.17),0 0 12px rgba(139,76,227,.26)!important;transform:translateY(-2px)!important;transition:filter .25s ease,transform .25s ease!important}
+.galaxy-create-core svg{width:43px;height:43px;overflow:visible;filter:drop-shadow(0 0 4px rgba(166,103,255,.55))}
+.galaxy-create-core .aperture-ring{fill:rgba(127,73,196,.13);stroke:#B67AFF;stroke-width:1.6}
+.galaxy-create-core .aperture-inner{fill:rgba(174,119,255,.13);stroke:rgba(222,194,255,.68);stroke-width:1}
+.galaxy-create-core .stellar-cross{fill:#E5CFFF;stroke:#C08BFF;stroke-width:1;stroke-linejoin:round}
+.galaxy-create-core:active{transform:translateY(-1px) scale(.96)!important;filter:brightness(1.22)}
+@media(max-width:380px){.bottom-nav.galaxy-navigation-dock .nav-item{font-size:8px!important}.bottom-nav.galaxy-navigation-dock .nav-item .nav-icon{width:27px;height:27px}.bottom-nav.galaxy-navigation-dock .create.galaxy-create-core{width:44px!important;height:44px!important;min-width:44px}}
+@media(prefers-reduced-motion:reduce){.bottom-nav.galaxy-navigation-dock *{transition:none!important;animation:none!important}.bottom-nav.galaxy-navigation-dock.torch-sweep::after{display:none}}
+</style>
+<script id="socialink-galaxy-navigation-behaviour">
+(function(){
+ const dock=document.querySelector('.bottom-nav.galaxy-navigation-dock');if(!dock)return;
+ const profile=document.getElementById('profile-avatar'),target=document.getElementById('nav-profile-content');
+ function syncProfile(){if(!profile||!target)return;target.replaceChildren(...Array.from(profile.childNodes).map(node=>node.cloneNode(true)));if(profile.getAttribute('style'))target.setAttribute('style',profile.getAttribute('style'));else target.removeAttribute('style')}
+ syncProfile();
+ if(profile&&window.MutationObserver)new MutationObserver(syncProfile).observe(profile,{childList:true,subtree:true,attributes:true,characterData:true});
+ let lastActive=[...dock.querySelectorAll('.nav-item')].find(button=>button.classList.contains('active'));
+ new MutationObserver(()=>{const active=[...dock.querySelectorAll('.nav-item')].find(button=>button.classList.contains('active'));if(active&&active!==lastActive){lastActive=active;dock.classList.remove('torch-sweep');void dock.offsetWidth;dock.classList.add('torch-sweep');window.setTimeout(()=>dock.classList.remove('torch-sweep'),380)}}).observe(dock,{subtree:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
 </body>
 </html>
