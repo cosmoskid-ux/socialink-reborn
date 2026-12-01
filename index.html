@@ -6849,3 +6849,39 @@ stage.addEventListener('click',e=>{
 })();
 </script>
 
+
+
+<!-- Final mobile keyboard and caret safeguard -->
+<style id="socialink-mobile-caret-guard">
+#moment-modal #moment-overlay-text{
+  caret-color:#FFD76A!important;
+  -webkit-text-fill-color:#F7FBFD!important;
+  color:#F7FBFD!important;
+  opacity:1!important;
+}
+#moment-modal #moment-overlay-text:focus{
+  caret-color:#FFD76A!important;
+}
+</style>
+<script id="socialink-mobile-caret-guard-script">
+(()=>{
+ const button=document.getElementById('moment-text-tool');
+ const entry=document.getElementById('moment-text-entry');
+ const input=document.getElementById('moment-overlay-text');
+ if(!button||!entry||!input)return;
+ button.addEventListener('click',()=>{
+   entry.hidden=false;
+   entry.classList.remove('moment-text-finished');
+   input.readOnly=false;
+   input.disabled=false;
+   input.setAttribute('inputmode','text');
+   input.style.pointerEvents='auto';
+   input.style.caretColor='#FFD76A';
+   try{input.focus();input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
+ },false);
+ input.addEventListener('click',()=>{
+   if(input.readOnly){input.readOnly=false;entry.hidden=false;entry.classList.remove('moment-text-finished')}
+   try{input.focus();input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
+ });
+})();
+</script>
