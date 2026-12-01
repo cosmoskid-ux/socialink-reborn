@@ -2210,9 +2210,11 @@ body .thought-preview .note-public-stats b{display:none!important}
       preview.style.background=backgroundInput.value;preview.style.fontFamily=fontInput.value;
       previewTitle.textContent=titleInput.value.trim();previewText.textContent=textInput.value.trim();
       previewPlaceholder.hidden=!!(previewTitle.textContent||previewText.textContent||pendingFile||pendingCover);
-      preview.style.backgroundImage=pendingCover?'linear-gradient(rgba(8,7,18,.22),rgba(8,7,18,.62)),url("'+preview.dataset.cover+'")':'none';
+      const visual=preview.dataset.cover||(pendingFile&&pendingFile.type.startsWith('image/')?preview.dataset.media:'');
+      preview.style.backgroundImage=visual?'linear-gradient(rgba(8,7,18,.22),rgba(8,7,18,.62)),url("'+visual+'")':'none';
+      if(pendingFile&&pendingFile.type.startsWith('video/')&&!previewTitle.textContent&&!previewText.textContent)previewPlaceholder.textContent='Video selected • ready to share';else previewPlaceholder.textContent='Your Moment preview appears here';
     }
-    function closeModal(){modal.hidden=true;pendingFile=null;pendingCover=null;fileInput.value='';coverInput.value='';textInput.value='';titleInput.value='';backgroundInput.value='#17142b';fontInput.selectedIndex=0;fileName.textContent='Nothing selected yet';coverName.textContent='Optional';preview.dataset.cover='';preview.style.backgroundImage='none'}
+    function closeModal(){modal.hidden=true;pendingFile=null;pendingCover=null;fileInput.value='';coverInput.value='';textInput.value='';titleInput.value='';backgroundInput.value='#17142b';fontInput.selectedIndex=0;fileName.textContent='Nothing selected yet';coverName.textContent='Optional';preview.dataset.cover='';preview.dataset.media='';preview.style.backgroundImage='none'}
     function openModal(){modal.hidden=false;syncPreview();titleInput.focus()}
     function openViewer(item){
       const viewer=document.getElementById('moment-viewer'),content=document.getElementById('moment-viewer-content'),caption=document.getElementById('moment-viewer-caption'),title=document.getElementById('moment-viewer-title');
@@ -2243,7 +2245,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-choose-cover').addEventListener('click',()=>coverInput.click());
     [titleInput,textInput,backgroundInput,fontInput].forEach(el=>el.addEventListener('input',syncPreview));
     [backgroundInput,fontInput].forEach(el=>el.addEventListener('change',syncPreview));
-    fileInput.addEventListener('change',()=>{pendingFile=fileInput.files&&fileInput.files[0]||null;if(!pendingFile){fileName.textContent='No media selected';return}if(!pendingFile.type.startsWith('image/')&&!pendingFile.type.startsWith('video/')){pendingFile=null;toast('Choose a photo or video');return}if(pendingFile.size>3*1024*1024){pendingFile=null;fileInput.value='';fileName.textContent='No media selected';toast('For now, choose media under 3 MB');return}fileName.textContent=pendingFile.name;syncPreview()});
+    fileInput.addEventListener('change',()=>{pendingFile=fileInput.files&&fileInput.files[0]||null;if(!pendingFile){fileName.textContent='No media selected';return}if(!pendingFile.type.startsWith('image/')&&!pendingFile.type.startsWith('video/')){pendingFile=null;toast('Choose a photo or video');return}if(pendingFile.size>3*1024*1024){pendingFile=null;fileInput.value='';fileName.textContent='No media selected';toast('For now, choose media under 3 MB');return}fileName.textContent=pendingFile.name;if(pendingFile.type.startsWith('image/'))readFile(pendingFile).then(data=>{preview.dataset.media=data;syncPreview()});else{preview.dataset.media='';syncPreview()}});
     coverInput.addEventListener('change',()=>{pendingCover=coverInput.files&&coverInput.files[0]||null;if(!pendingCover){coverName.textContent='No custom cover selected';return}if(!pendingCover.type.startsWith('image/')){pendingCover=null;toast('Choose an image for the cover');return}if(pendingCover.size>3*1024*1024){pendingCover=null;coverInput.value='';coverName.textContent='No custom cover selected';toast('Choose a cover under 3 MB');return}coverName.textContent=pendingCover.name;readFile(pendingCover).then(data=>{preview.dataset.cover=data;syncPreview()})});
     document.getElementById('moment-publish').addEventListener('click',async()=>{
       const caption=textInput.value.trim(),title=titleInput.value.trim();
