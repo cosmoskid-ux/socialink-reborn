@@ -6733,4 +6733,25 @@ document.addEventListener('socialink-moment-text-position-sync',()=>{input.style
  #moment-modal .moment-text-entry #moment-text-done{top:9px!important;right:9px!important}
 }
 #moment-modal:has(#moment-text-entry:not([hidden])) .moment-top-actions .moment-next{display:none!important}
+
+/* Type directly on the media: the textarea becomes an invisible-canvas editor with a visible caret. */
+#moment-modal .moment-text-entry .socialink-type-panel[hidden]{display:none!important;width:0!important;height:0!important;min-height:0!important;padding:0!important;border:0!important}
+#moment-modal .moment-text-entry #moment-overlay-text{
+ position:absolute!important;left:8%!important;right:17%!important;top:20%!important;bottom:24%!important;
+ width:75%!important;height:56%!important;min-height:0!important;max-height:none!important;
+ padding:12px!important;margin:0!important;box-sizing:border-box!important;resize:none!important;
+ border:0!important;border-radius:0!important;outline:0!important;
+ background:transparent!important;color:transparent!important;
+ -webkit-text-fill-color:transparent!important;caret-color:#F7FBFD!important;
+ font-size:28px!important;line-height:1.2!important;font-weight:800!important;
+ text-align:center!important;text-shadow:none!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ pointer-events:auto!important;z-index:105!important;overflow:auto!important;
+}
+#moment-modal .moment-text-entry #moment-overlay-text::placeholder{color:transparent!important}
+#moment-modal .moment-text-entry #moment-overlay-text:focus{outline:0!important;box-shadow:none!important}
+#moment-modal .moment-text-entry #moment-text-done{z-index:120!important}
+@media(max-width:390px){
+ #moment-modal .moment-text-entry #moment-overlay-text{left:5%!important;right:16%!important;width:79%!important;top:18%!important;height:59%!important}
+}
 </style>
