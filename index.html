@@ -2025,6 +2025,25 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{
     document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
     const screen=btn.dataset.screen,home=screen==='Home',reels=screen==='Reels',messages=screen==='Messages',profile=screen==='Your Page';
+    // Keep the profile overlay state in sync with every navigation destination.
+    document.body.classList.toggle('socialink-profile-open',profile);
+    const profileScreen=document.getElementById('profile-screen');
+    if(profileScreen){
+      profileScreen.hidden=!profile;
+      if(!profile){
+        profileScreen.style.removeProperty('display');
+        profileScreen.style.removeProperty('visibility');
+        profileScreen.style.removeProperty('position');
+        profileScreen.style.removeProperty('top');
+        profileScreen.style.removeProperty('bottom');
+        profileScreen.style.removeProperty('left');
+        profileScreen.style.removeProperty('transform');
+        profileScreen.style.removeProperty('width');
+        profileScreen.style.removeProperty('overflow-y');
+        profileScreen.style.removeProperty('background');
+        profileScreen.style.removeProperty('padding');
+      }
+    }
     document.querySelector('.spotlights').parentElement.style.display=home?'':'none';
     document.querySelector('.discover').parentElement.style.display=home?'':'none';
     document.querySelector('.feed').style.display=home?'':'none';
