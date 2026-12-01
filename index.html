@@ -6011,5 +6011,25 @@ body{padding-bottom:122px!important}
 .reel-side-rail .reel-rail-btn:active{transform:scale(.93)}
 @media(prefers-reduced-motion:reduce){.reel-side-rail .reel-rail-btn{transition:none}}
 </style>
+
+<style id="socialink-reels-action-icon-fix">
+/* The SVG comment bubble already contains its own tail; remove the legacy CSS bubble layer. */
+html body .reel-card .reel-side-rail .reel-rail-btn .rail-comment{
+  width:34px!important;height:34px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;position:static!important;
+}
+html body .reel-card .reel-side-rail .reel-rail-btn .rail-comment:after{content:none!important;display:none!important}
+html body .reel-card .reel-side-rail .reel-rail-btn .rail-comment svg{width:30px;height:30px}
+/* A liked Reel uses a clear true-red heart and matching count. */
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked,
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked .rail-glyph,
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked .rail-glyph svg,
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked small{
+  color:#ff2020!important;-webkit-text-fill-color:#ff2020!important;
+}
+html body .reel-card .reel-side-rail .reel-rail-btn[data-reel-like].liked .rail-glyph svg path{
+  fill:#ff2020!important;stroke:#ff2020!important;
+}
+</style>
 </body>
 </html>
