@@ -2062,20 +2062,28 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
   });
 
-  function openHomeShareSheet(data){
-    document.getElementById('home-share-sheet')?.remove();
-    const sheet=document.createElement('div');sheet.id='home-share-sheet';sheet.className='home-share-backdrop';sheet.innerHTML='<section class="home-share-card" role="dialog" aria-modal="true" aria-label="Share post"><div class="home-share-grip"></div><div class="home-share-title">Share this post</div><p class="home-share-description"></p><div class="home-share-options"><button type="button" data-share-action="native"><span>↗</span>More sharing options</button><button type="button" data-share-action="whatsapp"><span>◉</span>WhatsApp</button><button type="button" data-share-action="sms"><span>✉</span>Messages</button><button type="button" data-share-action="copy"><span>⧉</span>Copy link</button></div><button type="button" class="home-share-close">Close</button></section>';
-    sheet.querySelector('.home-share-description').textContent=data.author+' · '+data.caption;
-    const close=()=>sheet.remove();
-    sheet.addEventListener('click',event=>{if(event.target===sheet||event.target.closest('.home-share-close'))close()});
-    sheet.querySelector('[data-share-action="native"]').addEventListener('click',async()=>{if(!navigator.share){toast('Android sharing is unavailable in this browser. Choose WhatsApp, Messages or Copy link.');return}try{await navigator.share({title:'Socialink post by '+data.author,text:data.author+': '+data.caption,url:data.url})}catch(e){if(e.name!=='AbortError')toast('Could not open Android sharing')}});
-    sheet.querySelector('[data-share-action="whatsapp"]').addEventListener('click',()=>GenUIOpenExternal('https://wa.me/?text='+encodeURIComponent(data.author+': '+data.caption+' '+data.url)));
-    sheet.querySelector('[data-share-action="sms"]').addEventListener('click',()=>GenUIOpenExternal('sms:?body='+encodeURIComponent(data.author+': '+data.caption+' '+data.url)));
-    sheet.querySelector('[data-share-action="copy"]').addEventListener('click',async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(data.url);else{const field=document.createElement('textarea');field.value=data.url;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();if(!document.execCommand('copy'))throw new Error('copy failed');field.remove()}close();toast('Post link copied')}catch(e){toast('Could not copy link in this browser')}});
-    document.body.append(sheet);
-  }
-  function GenUIOpenExternal(url){window.location.href=url}
-  document.querySelectorAll('.feed .post .share').forEach((btn,index)=>btn.addEventListener('click',()=>{const post=btn.closest('.post');const author=post?.querySelector('.post-user strong')?.textContent?.trim()||'A Socialink creator';const caption=post?.querySelector('.post-caption')?.textContent?.trim()||'Connect beyond the ordinary.';openHomeShareSheet({author,caption,url:location.origin+location.pathname+'#home-post-'+(index+1)})}));
+  document.querySelectorAll('.feed .post .share').forEach((btn,index)=>btn.addEventListener('click',async()=>{
+    const post=btn.closest('.post');
+    const author=post?.querySelector('.post-user strong')?.textContent?.trim()||'A Socialink creator';
+    const caption=post?.querySelector('.post-caption')?.textContent?.trim()||'Connect beyond the ordinary.';
+    const url=location.origin+location.pathname+'#home-post-'+(index+1);
+    const shareData={title:'Socialink post by '+author,text:author+': '+caption,url};
+    // Open the phone's native share sheet directly, just like other social apps.
+    if(navigator.share){
+      try{await navigator.share(shareData)}
+      catch(error){if(error.name!=='AbortError')toast('Could not share this post. Please try again.')}
+      return;
+    }
+    // Clipboard is only a fallback on browsers that do not support native sharing.
+    try{
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);
+      else{
+        const field=document.createElement('textarea');field.value=url;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+        const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Copy unavailable');
+      }
+      toast('Your post link is copied. You can paste it into any app.');
+    }catch(error){toast('Sharing is not supported in this browser. Open Socialink in Chrome and try again.')}
+  }));
   document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{
     document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
     const screen=btn.dataset.screen,home=screen==='Home',reels=screen==='Reels',messages=screen==='Messages',profile=screen==='Your Page';
