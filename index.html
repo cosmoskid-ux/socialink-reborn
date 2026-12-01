@@ -1602,7 +1602,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     </section>
     
     <section class="messages-screen" id="messages-screen" aria-label="Messages">
-      <div class="messages-heading"><div><h2>Messages</h2></div><div class="messages-head-actions"><button class="messages-mini-action" data-message-view="groups">Groups</button><button class="messages-mini-action new-group-mini" id="new-group-open"><span>＋</span> New Group</button><button class="messages-mini-action" data-message-view="games">Games</button><button class="messages-mini-action rooms-mini-action" id="messages-rooms-open">✦ Rooms</button><button class="education-btn" id="education-open" aria-label="Education Dashboard">🎓</button></div></div>
+      <div class="messages-heading"><div><h2>Messages</h2></div><div class="messages-head-actions"><button class="messages-mini-action" data-message-view="groups">Groups</button><button class="messages-mini-action new-group-mini" id="new-group-open"><span>＋</span> New Group</button><button type="button" class="messages-mini-action" data-message-view="games" aria-controls="games-panel">Games</button><button type="button" class="messages-mini-action rooms-mini-action" id="messages-rooms-open" aria-controls="rooms-panel">✦ Rooms</button><button type="button" class="education-btn" id="education-open" aria-label="Education Dashboard" aria-controls="education-panel">🎓</button></div></div>
       <section class="message-people-dashboard" aria-label="People who messaged you">
         <div class="message-people-heading"><h3>People</h3></div>
         <div class="message-people-list">
@@ -2319,53 +2319,72 @@ body .thought-preview .note-public-stats b{display:none!important}
   cutoutSend.addEventListener('click',()=>{if(!cutoutResult)return;(chats[activeThread]||(chats[activeThread]=[])).push({mine:true,imageUrl:cutoutResult,text:'Photo cut-out'});cutoutEditor.hidden=true;cutoutImage=null;cutoutResult=null;cutoutTracePoints=[];cutoutTracing=false;cutoutTraceLayer.hidden=true;cutoutTraceLine.setAttribute('points','');cutoutFile.value='';cutoutSend.disabled=true;cutoutSave.disabled=true;cutoutCut.disabled=true;drawThread()});
   document.querySelectorAll('[data-editor-close]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.editorClose==='draw')closeDrawEditor();else cutoutEditor.hidden=true}));
 
-  // Messages, Groups and Galaxy Rooms — local prototype interactions
+  // Socialink Messages navigation: one panel controller for dedicated screens.
   const messagePanels=['inbox-panel','groups-panel','search-panel','games-panel','group-detail-panel','rooms-panel','thread-panel','education-panel','create-group-panel'];
+  const dedicatedMessageScreens=new Set(['games-panel','rooms-panel','education-panel']);
+  let roomsBackTarget='inbox-panel';
+  let educationBackTarget='inbox-panel';
   function showMessagePanel(id){
     messagePanels.forEach(key=>{
       const panel=document.getElementById(key);
       if(!panel)return;
       const active=key===id;
       panel.classList.toggle('active',active);
+      panel.hidden=!active;
       panel.setAttribute('aria-hidden',String(!active));
-      if(active){panel.hidden=false;panel.style.setProperty('display','block','important');}
-      else{panel.style.removeProperty('display');}
+      panel.classList.toggle('socialink-dedicated-screen',active&&dedicatedMessageScreens.has(key));
+      if(active){
+        panel.style.removeProperty('display');
+        if(dedicatedMessageScreens.has(key)) window.scrollTo(0,0);
+      }else{
+        panel.style.removeProperty('display');
+      }
     });
   }
-  // Games uses a direct click route. Avoid pointerdown preventDefault here:
-  // on some Android browsers it suppresses the synthesized click event.
-  function activateMessageTool(view){document.querySelectorAll('[data-message-view]').forEach(b=>b.classList.toggle('active',b.dataset.messageView===view));showMessagePanel(view==='groups'?'groups-panel':view==='search'?'search-panel':view==='games'?'games-panel':'inbox-panel')}
-  document.querySelectorAll('[data-message-view]').forEach(btn=>btn.addEventListener('click',()=>activateMessageTool(btn.dataset.messageView)));
-  const gamesNavButton=document.querySelector('#messages-screen [data-message-view="games"]');
-  if(gamesNavButton){
-    gamesNavButton.addEventListener('click',event=>{
+  function activateMessageTool(view){
+    document.querySelectorAll('[data-message-view]').forEach(button=>button.classList.toggle('active',button.dataset.messageView===view));
+    const destination=view==='groups'?'groups-panel':view==='search'?'search-panel':view==='games'?'games-panel':'inbox-panel';
+    showMessagePanel(destination);
+  }
+  document.querySelectorAll('[data-message-view]').forEach(button=>{
+    button.addEventListener('click',event=>{
       event.preventDefault();
-      activateMessageTool('games');
-      showMessagePanel('games-panel');
-      window.scrollTo({top:0,behavior:'instant'});
+      activateMessageTool(button.dataset.messageView);
     });
-  }
-  const gamesBackButton=document.getElementById('games-screen-back');
-  if(gamesBackButton){
-    gamesBackButton.addEventListener('click',event=>{
-      event.preventDefault();
-      activateMessageTool('inbox');
-      showMessagePanel('inbox-panel');
-    });
-  }
+  });
   let activeGroup='Orbit Crew',activeThread='Amara K.';
   const groupMeta={'Orbit Crew':{icon:'🌌',members:'8 members'},'Study Circle':{icon:'📚',members:'6 members'}};
   document.querySelectorAll('[data-group]').forEach(btn=>btn.addEventListener('click',()=>openGroup(btn.dataset.group)));
-  function openGroup(name){activeGroup=name;const meta=groupMeta[name]||{icon:'✦',members:'1 member'};document.getElementById('detail-group-name').textContent=name;document.getElementById('detail-group-avatar').textContent=meta.icon;document.getElementById('detail-group-meta').textContent=meta.members+' · Group chat';showMessagePanel('group-detail-panel');document.querySelectorAll('[data-message-view]').forEach(b=>b.classList.toggle('active',b.dataset.messageView==='groups'))}
+  function openGroup(name){
+    activeGroup=name;
+    const meta=groupMeta[name]||{icon:'✦',members:'1 member'};
+    document.getElementById('detail-group-name').textContent=name;
+    document.getElementById('detail-group-avatar').textContent=meta.icon;
+    document.getElementById('detail-group-meta').textContent=meta.members+' · Group chat';
+    showMessagePanel('group-detail-panel');
+    document.querySelectorAll('[data-message-view]').forEach(b=>b.classList.toggle('active',b.dataset.messageView==='groups'));
+  }
   document.getElementById('groups-screen-back').addEventListener('click',()=>activateMessageTool('inbox'));
   document.getElementById('games-screen-back').addEventListener('click',()=>activateMessageTool('inbox'));
   document.getElementById('groups-back').addEventListener('click',()=>activateMessageTool('groups'));
-  let roomsBackTarget='group-detail-panel',educationBackTarget='groups-panel';
-  document.getElementById('galaxy-rooms-open').addEventListener('click',()=>{roomsBackTarget='group-detail-panel';showMessagePanel('rooms-panel')});
+  document.getElementById('messages-rooms-open').addEventListener('click',()=>{
+    roomsBackTarget='inbox-panel';
+    showMessagePanel('rooms-panel');
+  });
+  document.getElementById('galaxy-rooms-open').addEventListener('click',()=>{
+    roomsBackTarget='group-detail-panel';
+    showMessagePanel('rooms-panel');
+  });
   document.getElementById('rooms-back').addEventListener('click',()=>showMessagePanel(roomsBackTarget));
   document.getElementById('group-chat-open').addEventListener('click',()=>openThread(activeGroup));
-  document.getElementById('education-open').addEventListener('click',()=>{educationBackTarget='inbox-panel';showMessagePanel('education-panel')});
-  document.getElementById('education-groups').addEventListener('click',()=>{educationBackTarget='groups-panel';showMessagePanel('education-panel')});
+  document.getElementById('education-open').addEventListener('click',()=>{
+    educationBackTarget='inbox-panel';
+    showMessagePanel('education-panel');
+  });
+  document.getElementById('education-groups').addEventListener('click',()=>{
+    educationBackTarget='groups-panel';
+    showMessagePanel('education-panel');
+  });
   document.getElementById('education-back').addEventListener('click',()=>showMessagePanel(educationBackTarget));
   document.getElementById('new-group-open')?.addEventListener('click',()=>{showMessagePanel('create-group-panel');document.getElementById('new-group-name').focus()});
   document.getElementById('create-group-back').addEventListener('click',()=>activateMessageTool('groups'));
@@ -5346,6 +5365,52 @@ body.spotlight-open .bottom-nav{display:none!important;}
 }
 </style>
 
+<style id="socialink-dedicated-message-screens-v2">
+#messages-screen .messages-panel.socialink-dedicated-screen{
+  display:block!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:100500!important;
+  box-sizing:border-box!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  background:radial-gradient(ellipse at 85% 0%,rgba(111,73,158,.22),transparent 48%),linear-gradient(180deg,#100b1d 0%,#090712 72%,#070611 100%)!important;
+  transform:none!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+#messages-screen .messages-panel.socialink-dedicated-screen[hidden]{display:none!important}
+#messages-screen .messages-panel.socialink-dedicated-screen .socialink-subscreen-head{
+  position:sticky!important;top:0!important;z-index:2!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;margin:-2px 0 20px!important;padding:10px 0 14px!important;
+  background:linear-gradient(180deg,#100b1d 75%,rgba(16,11,29,0))!important;
+}
+#messages-screen .messages-panel.socialink-dedicated-screen .socialink-screen-back{
+  min-height:40px!important;padding:0 13px!important;border-radius:12px!important;
+  border:1px solid rgba(243,201,107,.28)!important;background:#21182f!important;
+  color:#F7FBFD!important;touch-action:manipulation!important;
+}
+#messages-screen .messages-panel.socialink-dedicated-screen h2{
+  margin:0!important;color:#F7FBFD!important;font-size:21px!important;font-weight:900!important;
+}
+#messages-screen .messages-panel.socialink-dedicated-screen .socialink-subscreen-head>span{color:#f3c96b!important}
+#messages-screen [data-message-view="games"],
+#messages-screen #messages-rooms-open,
+#messages-screen #education-open{
+  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+}
+</style>
 </body>
 </html>
 
