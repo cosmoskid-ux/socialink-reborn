@@ -2316,8 +2316,8 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
     document.getElementById('moment-text-tool').addEventListener('click',()=>{syncActiveMomentText();const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;const layer={id:'text-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:'',x:50,y:50,style:{...(window.socialinkTypographyStyle||{})}};textLayers.push(layer);activeTextLayerId=layer.id;textInput.value='';textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>{textInput.focus();textInput.setSelectionRange(0,0)})});
-    document.getElementById('moment-text-done').addEventListener('click',()=>{syncActiveMomentText();textInput.blur();textInput.readOnly=true;document.getElementById('moment-text-done').textContent='Add another text';updateStage()});
-    textInput.addEventListener('click',()=>{if(textInput.readOnly){textInput.readOnly=false;textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n);document.getElementById('moment-text-done').textContent='Done'}});
+    document.getElementById('moment-text-done').addEventListener('click',()=>{syncActiveMomentText();textInput.blur();textInput.readOnly=true;document.getElementById('moment-text-done').textContent='Done';document.getElementById('moment-text-entry').classList.add('moment-text-finished');updateStage()});
+    textInput.addEventListener('click',()=>{if(textInput.readOnly){textInput.readOnly=false;document.getElementById('moment-text-entry').hidden=false;document.getElementById('moment-text-entry').classList.remove('moment-text-finished');textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n);document.getElementById('moment-text-done').textContent='Done'}});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
     fileInput.addEventListener('change',()=>{chooseMedia(fileInput.files&&fileInput.files[0]);fileInput.value=''});
@@ -6754,4 +6754,22 @@ document.addEventListener('socialink-moment-text-position-sync',()=>{input.style
 @media(max-width:390px){
  #moment-modal .moment-text-entry #moment-overlay-text{left:5%!important;right:16%!important;width:79%!important;top:18%!important;height:59%!important}
 }
+
+/* Finished text is selectable, but never intercepts taps meant for studio controls. */
+#moment-modal .moment-text-entry #moment-overlay-text[readonly]{pointer-events:none!important}
+#moment-modal .moment-text-entry #moment-overlay-text:not([readonly]){pointer-events:auto!important}
+#moment-modal .moment-text-entry.moment-text-finished .socialink-type-toolbar,
+#moment-modal .moment-text-entry.moment-text-finished .moment-font-strip{opacity:.82}
 </style>
+
+<script id="socialink-canvas-tap-dismiss-controls">
+(()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text');if(!modal||!stage||!entry||!input)return;
+stage.addEventListener('click',e=>{
+ if(entry.hidden||!input.readOnly)return;
+ if(e.target.closest('.moment-canvas-text-layer'))return;
+ entry.hidden=true;
+ entry.classList.remove('moment-text-finished');
+ input.blur();
+});
+})();
+</script>
