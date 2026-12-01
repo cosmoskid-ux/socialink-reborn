@@ -1992,8 +1992,8 @@ body .thought-preview .note-public-stats b{display:none!important}
       toast(active?'Following account':'Unfollowed account');
     });
   });
-  document.querySelectorAll('.like').forEach(btn=>btn.addEventListener('click',()=>{const on=btn.classList.toggle('liked');btn.querySelector('.ico').textContent='♥';const count=btn.querySelector('.count');count.textContent=Number(count.textContent)+(on?1:-1)}));
-  document.querySelectorAll('.save').forEach(btn=>btn.addEventListener('click',()=>{const on=btn.classList.toggle('saved');btn.querySelector('.ico').textContent=on?'★':'▣';btn.lastElementChild.textContent=on?'Saved':'Save';toast(on?'Post saved':'Post removed from saved')}));
+  document.querySelectorAll('.like').forEach(btn=>btn.addEventListener('click',()=>{const on=btn.classList.toggle('liked');const count=btn.querySelector('.count');if(count)count.textContent=Number(count.textContent)+(on?1:-1);btn.setAttribute('aria-pressed',String(on));}));
+  document.querySelectorAll('.save').forEach(btn=>btn.addEventListener('click',()=>{const on=btn.classList.toggle('saved');const label=btn.querySelector(':scope > span:not(.ico)');if(label)label.textContent=on?'Saved':'Save';btn.setAttribute('aria-pressed',String(on));toast(on?'Post saved':'Post removed from saved')}));
 
   const starterComments=[
     [{name:'Jayden M.',avatar:'🪐',text:'Needed this reminder today. Keep creating! ✨'},{name:'Nia W.',avatar:'🦋',text:'Your own universe. I love that. 💜'}],
@@ -6047,6 +6047,16 @@ html body .post-actions .action.liked .home-glyph svg path{fill:#ff2020!importan
 html body .post-actions .action.saved,html body .post-actions .action.saved .home-glyph{color:#f1c96e!important}
 html body .post-actions .action:active{transform:scale(.93)!important}
 @media(prefers-reduced-motion:reduce){html body .post-actions .action{transition:none!important}}
+</style>
+
+
+<style id="socialink-home-action-state-svg-fix">
+/* Preserve the inline SVGs when Home actions change state. */
+html body .post-actions .action.like.liked .home-like svg path{fill:#ff2020!important;stroke:#ff2020!important}
+html body .post-actions .action.like:not(.liked) .home-like svg path{fill:currentColor!important;stroke:currentColor!important}
+html body .post-actions .action.save.saved .home-save svg path:first-child{fill:rgba(243,201,107,.28)!important;stroke:#f1c96e!important}
+html body .post-actions .action.save:not(.saved) .home-save svg path:first-child{fill:rgba(243,201,107,.10)!important;stroke:currentColor!important}
+html body .post-actions .action.save.saved .home-save svg path:last-child{stroke:#f1c96e!important}
 </style>
 
 </body>
