@@ -2355,16 +2355,16 @@ body .thought-preview .note-public-stats b{display:none!important}
     const messagesTools=document.querySelectorAll('#messages-screen [data-message-view="games"],#messages-screen #messages-rooms-open,#messages-screen #education-open');
     messagesTools.forEach(button=>{button.hidden=id!=='inbox-panel';});
   }
-  let handlingSocialinkPopstate=false;
+  window.__socialinkHandlingPopstate=false;
   window.addEventListener('popstate',event=>{
     const thoughtBackdrop=document.getElementById('thoughts-backdrop');
     const thoughtPreview=document.getElementById('thought-preview');
     const thoughtCompose=document.getElementById('thought-compose');
     if(thoughtBackdrop&&!thoughtBackdrop.hidden){
-      handlingSocialinkPopstate=true;
+      window.__socialinkHandlingPopstate=true;
       if(typeof closeModals==='function') closeModals();
       else {thoughtBackdrop.hidden=true;if(thoughtPreview)thoughtPreview.hidden=true;if(thoughtCompose)thoughtCompose.hidden=true;}
-      handlingSocialinkPopstate=false;
+      window.__socialinkHandlingPopstate=false;
       return;
     }
     const destination=event.state&&messagePanels.includes(event.state.socialinkPanel)?event.state.socialinkPanel:'inbox-panel';
@@ -3150,7 +3150,7 @@ window.addEventListener('DOMContentLoaded', () => {
       showModal('thought-preview');
     }
     function showModal(id){if(!history.state||history.state.socialinkOverlay!=='thought')history.pushState({...(history.state||{}),socialinkOverlay:'thought'},'');document.getElementById('thoughts-backdrop').hidden=false;document.getElementById('thought-preview').hidden=id!=='thought-preview';document.getElementById('thought-compose').hidden=id!=='thought-compose'}
-    function closeModals(){document.getElementById('thoughts-backdrop').hidden=true;document.getElementById('thought-preview').hidden=true;document.getElementById('thought-compose').hidden=true;if(!handlingSocialinkPopstate&&history.state&&history.state.socialinkOverlay==='thought')history.back()}
+    function closeModals(){document.getElementById('thoughts-backdrop').hidden=true;document.getElementById('thought-preview').hidden=true;document.getElementById('thought-compose').hidden=true;if(!window.__socialinkHandlingPopstate&&history.state&&history.state.socialinkOverlay==='thought')history.back()}
     Object.entries(sample).forEach(([key,data])=>{const button=list.querySelector('[data-chat="'+key+'"]');if(button)addCloud(button,data)});
 
     const heading=document.querySelector('#messages-screen .message-people-heading');
