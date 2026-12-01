@@ -1829,7 +1829,6 @@ body .thought-preview .note-public-stats b{display:none!important}
         <div class="moment-text-entry" id="moment-text-entry" hidden><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Drag is coming later • text appears on your Moment</span><button type="button" id="moment-text-done">Done</button></div></div>
         <div class="moment-top-actions"><button type="button" id="moment-undo" aria-label="Undo" title="Undo">↶</button><button type="button" id="moment-redo" aria-label="Redo" title="Redo">↷</button><button type="button" class="moment-next" id="moment-next">Next <span>→</span></button></div><div class="moment-tools" id="moment-tools">
           <button type="button" class="moment-tool" id="moment-text-tool"><span>Ss</span><small>Text</small></button>
-          <button type="button" class="moment-tool" id="moment-font-tool"><span>Aa</span><small>Font</small></button>
           <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
           <button type="button" class="moment-tool" id="moment-sticker-tool"><span>☺</span><small>Stickers</small></button>
           <button type="button" class="moment-tool" id="moment-ratio-tool"><span>⤢</span><small>Ratio</small></button>
@@ -2314,12 +2313,11 @@ body .thought-preview .note-public-stats b{display:none!important}
     window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
-    document.getElementById('moment-text-tool').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=false;textInput.focus()});
+    document.getElementById('moment-text-tool').addEventListener('click',()=>{const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;requestAnimationFrame(()=>{textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n)})});
     document.getElementById('moment-text-done').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=true;updateStage()});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
     fileInput.addEventListener('change',()=>{chooseMedia(fileInput.files&&fileInput.files[0]);fileInput.value=''});
-    document.getElementById('moment-font-tool').addEventListener('click',()=>showPanel('font'));
     document.getElementById('moment-theme-tool').addEventListener('click',()=>showPanel('theme'));
     document.getElementById('moment-sticker-tool').addEventListener('click',()=>showPanel('stickers'));
     document.getElementById('moment-ratio-tool').addEventListener('click',()=>showPanel('ratio'));
@@ -6380,6 +6378,43 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-final-media img,#moment-modal .moment-final-media video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 #moment-modal .moment-swipe-hint{display:none!important}
 </style>
+
+<style id="socialink-moments-ig-text-mode">
+/* Ss opens an Instagram-style text layer directly over the media. */
+#moment-modal .moment-text-entry{position:absolute!important;z-index:28!important;inset:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important;display:block}
+#moment-modal .moment-text-entry[hidden]{display:none!important}
+#moment-modal .moment-text-entry label,#moment-modal .moment-text-entry-foot{position:absolute;left:50%;transform:translateX(-50%);z-index:2;pointer-events:auto}
+#moment-modal .moment-text-entry label{top:calc(env(safe-area-inset-top) + 62px);font-size:11px;color:#F7FBFD;text-shadow:0 1px 5px #000}
+#moment-modal #moment-overlay-text{position:absolute;left:8%;top:25%;width:84%;height:48%;resize:none;overflow:auto;padding:12px 4px;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;text-align:center;font-size:28px!important;font-weight:850;line-height:1.25;text-shadow:0 2px 12px #000;pointer-events:auto!important;caret-color:#fff}
+#moment-modal #moment-overlay-text::placeholder{color:rgba(255,255,255,.72)}
+#moment-modal .moment-text-entry-foot{left:78px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:9px 11px;border:1px solid rgba(220,200,255,.18);border-radius:15px;background:rgba(12,9,23,.82);backdrop-filter:blur(14px)}
+#moment-modal .moment-text-entry-foot span{margin-right:auto;font-size:10px;color:#d8cbe7}
+#moment-modal .moment-text-entry-foot button{padding:9px 16px;border:1px solid rgba(220,200,255,.25);border-radius:12px;background:#50336f;color:#fff;font-weight:800}
+#moment-modal .moment-tool-panel{z-index:40!important;pointer-events:auto}
+#moment-modal .moment-tools{z-index:41!important}
+</style>
+<script id="socialink-moments-font-swipe">
+(()=>{
+ const stage=document.getElementById('moment-stage'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text');
+ if(!stage||!entry||!input)return;
+ const fontList=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
+ let startX=0,startY=0;
+ stage.addEventListener('touchstart',e=>{if(entry.hidden||e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});
+ stage.addEventListener('touchend',e=>{
+   if(entry.hidden||e.changedTouches.length!==1)return;
+   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+   if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.25)return;
+   const current=fontList.indexOf(input.style.fontFamily||'Arial, sans-serif');
+   const next=(Math.max(0,current)+(dx<0?1:fontList.length-1))%fontList.length;
+   input.style.fontFamily=fontList[next];
+   const fontsNow=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
+   const editor=document.getElementById('moment-overlay-text');
+   const fontIndexNow=fontsNow.indexOf(input.style.fontFamily);
+   if(fontIndexNow>=0){window.__socialinkMomentFontIndex=fontIndexNow;input.style.fontFamily=fontsNow[fontIndexNow]}
+   input.focus();
+ },{passive:true});
+})();
+</script>
 </body>
 </html>
 
