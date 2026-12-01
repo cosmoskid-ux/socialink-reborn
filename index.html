@@ -1826,7 +1826,7 @@ body .thought-preview .note-public-stats b{display:none!important}
             <div class="moment-final-text" id="moment-final-text"></div><span class="moment-final-label">MOMENT PREVIEW</span>
           </div>
         </div>
-        <div class="moment-text-entry" id="moment-text-entry" hidden><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Drag is coming later • text appears on your Moment</span><button type="button" id="moment-text-done">Done</button></div></div>
+        <div class="moment-text-entry" id="moment-text-entry" hidden><div class="moment-font-strip" id="moment-font-strip" aria-label="Choose a font"></div><label for="moment-overlay-text">Your message</label><div class="moment-drag-handle" id="moment-text-drag" aria-label="Move text">⠿ Move text</div><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Move text with the handle</span><button type="button" id="moment-text-done">Done</button></div></div>
         <div class="moment-top-actions"><button type="button" id="moment-undo" aria-label="Undo" title="Undo">↶</button><button type="button" id="moment-redo" aria-label="Redo" title="Redo">↷</button><button type="button" class="moment-next" id="moment-next">Next <span>→</span></button></div><div class="moment-tools" id="moment-tools">
           <button type="button" class="moment-tool" id="moment-text-tool"><span>Ss</span><small>Text</small></button>
           <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
@@ -2217,17 +2217,17 @@ body .thought-preview .note-public-stats b{display:none!important}
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
     const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try a smaller photo or video.');return false}};
     const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
-    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',previewMode=false;let publishMode=false;
+    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',previewMode=false,textX=50,textY=50;let publishMode=false;
     function showWorkspace(){startScreen.hidden=true;workspace.hidden=false;document.getElementById('moment-step-label').textContent=previewMode?'PREVIEW':'EDIT'}
     let momentHistory=[],momentRedo=[],momentLastState=null,momentClosingFromPop=false;
-    function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,text:textInput.value}}
+    function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,text:textInput.value,textX,textY}}
     function momentStateKey(v){return JSON.stringify(v)}
     function recordMomentState(){const now=momentSnapshot();if(momentLastState&&momentStateKey(now)!==momentStateKey(momentLastState)){momentHistory.push(momentLastState);if(momentHistory.length>60)momentHistory.shift();momentRedo=[]}momentLastState=now;syncMomentHistoryButtons()}
     function syncMomentHistoryButtons(){const u=document.getElementById("moment-undo"),r=document.getElementById("moment-redo");if(u)u.disabled=!momentHistory.length;if(r)r.disabled=!momentRedo.length}
-    function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;textInput.value=v.text;momentLastState=v;updateStage();syncMomentHistoryButtons()}
+    function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;textInput.value=v.text;textX=v.textX??50;textY=v.textY??50;momentLastState=v;updateStage();syncMomentHistoryButtons()}
     function closeModal(fromPop=false){
       if(!fromPop&&history.state&&history.state.socialinkMoment){momentClosingFromPop=true;history.back()}
-      modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';previewMode=false;
+      modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';previewMode=false;textX=50;textY=50;
       fileInput.value='';coverInput.value='';titleInput.value='';textInput.value='';panel.hidden=true;panel.replaceChildren();
       document.getElementById('moment-text-entry').hidden=true;workspace.hidden=true;startScreen.hidden=false;publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-next').hidden=false;document.getElementById('moment-tools').hidden=false;
       document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Share Moment <span>→</span>';momentHistory=[];momentRedo=[];momentLastState=momentSnapshot();syncMomentHistoryButtons();
@@ -2246,12 +2246,12 @@ body .thought-preview .note-public-stats b{display:none!important}
       stageText.textContent=textInput.value;stageText.style.fontFamily=fonts[fontIndex];stageText.style.background='transparent';
       stageText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
       stageText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';
-      stageText.style.fontSize='25px';stageText.style.display=textInput.value||sticker?'block':'none';
+      stageText.style.fontSize='25px';stageText.style.left=textX+'%';stageText.style.top=textY+'%';stageText.style.right='auto';stageText.style.transform='translate(-50%,-50%)';stageText.style.display=textInput.value||sticker?'block':'none';
       stageText.dataset.sticker=sticker;
       applyMedia(finalMedia);finalMedia.style.transform='scale('+zoom+')';finalMedia.style.filter=themes[themeIndex].filter;
       document.getElementById('moment-final-tint').style.background=themes[themeIndex].tint;
       finalStage.style.backgroundColor=background;finalText.textContent=textInput.value+(sticker?' '+sticker:'');finalText.style.fontFamily=fonts[fontIndex];finalText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
-      finalText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';finalText.style.display=textInput.value||sticker?'block':'none';
+      finalText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';finalText.style.left=textX+'%';finalText.style.top=textY+'%';finalText.style.right='auto';finalText.style.transform='translate(-50%,-50%)';finalText.style.display=textInput.value||sticker?'block':'none';
       stageText.textContent=textInput.value+(sticker?' '+sticker:'');
     }
     function setPreview(on){previewMode=on;stage.hidden=on;finalStage.hidden=!on;document.getElementById('moment-step-label').textContent=on?'PREVIEW':'EDIT';document.getElementById('moment-swipe-hint').textContent=on?'← Swipe right to edit':'Swipe left to preview →';updateStage()}
@@ -2264,7 +2264,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       readFile(file).then(data=>{if(!data)throw new Error("empty media");mediaData=data;applyMedia(stageMedia);applyMedia(finalMedia);showWorkspace();updateStage();momentLastState=momentSnapshot();syncMomentHistoryButtons();const image=stageMedia.querySelector('img');if(image){image.onload=()=>updateStage();image.onerror=()=>{toast("This photo format could not be opened. Try another photo.");mediaData='';startScreen.hidden=false;workspace.hidden=true}}}).catch(()=>{mediaData='';toast("Could not open that photo. Try another image.");startScreen.hidden=false;workspace.hidden=true});
     }
     function openEditor(item){
-      editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';
+      editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';textX=item.textX??50;textY=item.textY??50;
       titleInput.value=item.title||'';textInput.value=item.caption||item.text||'';
       document.getElementById('moment-modal-title').textContent='Edit your Moment';publish.innerHTML='Save Changes <span>✓</span>';
       modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");showWorkspace();setPreview(false);updateStage();viewer.hidden=true;
@@ -2323,6 +2323,10 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-ratio-tool').addEventListener('click',()=>showPanel('ratio'));
     document.getElementById('moment-background-tool').addEventListener('click',()=>showPanel('background'));
     document.addEventListener('socialink-moment-font-swipe',e=>{fontIndex=(fontIndex+(e.detail&&e.detail.direction==='next'?1:fonts.length-1))%fonts.length;textInput.style.fontFamily=fonts[fontIndex];updateStage()});
+    window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;
+    document.addEventListener('socialink-moment-text-move',e=>{textX=e.detail.x;textY=e.detail.y;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;updateStage()});
+    document.addEventListener('socialink-moment-text-moved',()=>{recordMomentState()});
+    document.addEventListener('socialink-moment-font-select',e=>{fontIndex=e.detail.index;textInput.style.fontFamily=fonts[fontIndex];updateStage()});
     let pinchStartDistance=0,pinchStartZoom=1;
     const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
     [stage,finalStage].forEach(surface=>{
@@ -2336,7 +2340,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     publish.addEventListener('click',async()=>{
       const caption=textInput.value.trim(),destination=document.querySelector('input[name="moment-destination"]:checked')?.value||'new';const title=destination==='existing'?document.getElementById('moment-existing-select').value:titleInput.value.trim();
       if(!mediaData&&!caption){toast('Choose a photo or video to get started');return}if(publishMode&&!title){toast(destination==='existing'?'Choose an existing Moment':'Give your new Moment a name');return}
-      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,background,font:fonts[fontIndex],themeIndex,zoom,sticker,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
+      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,background,font:fonts[fontIndex],themeIndex,zoom,sticker,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
       const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
       if(!save(next))return;moments=next;render();closeModal();toast(editingId?'Moment updated ✦':'Moment added to your profile ✦');
     });
@@ -6385,7 +6389,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-text-entry{position:absolute!important;z-index:28!important;inset:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important;display:block}
 #moment-modal .moment-text-entry[hidden]{display:none!important}
 #moment-modal .moment-text-entry label,#moment-modal .moment-text-entry-foot{position:absolute;left:50%;transform:translateX(-50%);z-index:2;pointer-events:auto}
-#moment-modal .moment-text-entry label{top:calc(env(safe-area-inset-top) + 62px);font-size:11px;color:#F7FBFD;text-shadow:0 1px 5px #000}
+#moment-modal .moment-text-entry label{top:calc(env(safe-area-inset-top) + 108px);font-size:11px;color:#F7FBFD;text-shadow:0 1px 5px #000}
 #moment-modal #moment-overlay-text{position:absolute;left:8%;top:25%;width:84%;height:48%;resize:none;overflow:auto;padding:12px 4px;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;text-align:center;font-size:28px!important;font-weight:850;line-height:1.25;text-shadow:0 2px 12px #000;pointer-events:auto!important;caret-color:#fff}
 #moment-modal #moment-overlay-text::placeholder{color:rgba(255,255,255,.72)}
 #moment-modal .moment-text-entry-foot{left:78px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:9px 11px;border:1px solid rgba(220,200,255,.18);border-radius:15px;background:rgba(12,9,23,.82);backdrop-filter:blur(14px)}
@@ -6467,3 +6471,25 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-publish-screen #moment-publish{position:static;margin-top:18px}
 @media(max-width:380px){#moment-modal .moment-tools{left:5px;width:53px}#moment-modal .moment-tool{width:43px}#moment-modal .moment-tool-panel{left:65px;width:calc(100vw - 82px)}}
 </style>
+
+<style id="socialink-moments-font-strip-drag">
+#moment-modal .moment-font-strip{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 52px);left:10px;right:10px;display:flex;gap:7px;overflow-x:auto;padding:7px 5px;pointer-events:auto;scrollbar-width:none;background:rgba(12,9,23,.72);border:1px solid rgba(220,200,255,.2);border-radius:14px;backdrop-filter:blur(12px)}
+#moment-modal .moment-font-strip::-webkit-scrollbar{display:none}
+#moment-modal .moment-font-chip{flex:0 0 auto;min-width:54px;padding:8px 10px;border:1px solid rgba(220,200,255,.22);border-radius:10px;background:rgba(255,255,255,.07);color:#F7FBFD;font-size:13px;white-space:nowrap}
+#moment-modal .moment-font-chip.active{background:#65458a;border-color:#e0c4ff}
+#moment-modal .moment-drag-handle{position:absolute;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);padding:7px 13px;border:1px solid rgba(255,255,255,.35);border-radius:20px;background:rgba(12,9,23,.78);color:#fff;font-size:11px;font-weight:800;pointer-events:auto;touch-action:none;user-select:none}
+#moment-modal #moment-overlay-text{width:84%;height:35%;transform:translate(-50%,-50%)}
+#moment-modal .moment-stage-text,#moment-modal .moment-final-text{width:84%;left:50%;right:auto;transform:translate(-50%,-50%)}
+</style>
+<script id="socialink-moments-font-strip-drag-js">
+(()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text'),strip=document.getElementById('moment-font-strip'),handle=document.getElementById('moment-text-drag');if(!modal||!stage||!entry||!input||!strip||!handle)return;
+const names=['Aa','Serif','Classic','Clean','Round','Mono'],family=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif',"'Courier New', monospace"];
+family.forEach((font,i)=>{const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.textContent=names[i];b.style.fontFamily=font;b.addEventListener('click',()=>{document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index:i}}));input.focus()});strip.append(b)});
+const sync=()=>{input.style.left=(window.socialinkMomentTextX??50)+'%';input.style.top=(window.socialinkMomentTextY??50)+'%'};
+let dragging=false,sx=0,sy=0,bx=50,by=50;
+handle.addEventListener('pointerdown',e=>{if(entry.hidden)return;dragging=true;sx=e.clientX;sy=e.clientY;bx=window.socialinkMomentTextX??50;by=window.socialinkMomentTextY??50;handle.setPointerCapture(e.pointerId);e.preventDefault()});
+handle.addEventListener('pointermove',e=>{if(!dragging)return;const r=stage.getBoundingClientRect(),x=Math.max(8,Math.min(92,bx+(e.clientX-sx)/r.width*100)),y=Math.max(12,Math.min(88,by+(e.clientY-sy)/r.height*100));window.socialinkMomentTextX=x;window.socialinkMomentTextY=y;sync();document.dispatchEvent(new CustomEvent('socialink-moment-text-move',{detail:{x,y}}))});
+const stop=()=>{if(dragging){dragging=false;document.dispatchEvent(new Event('socialink-moment-text-moved'))}};handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);
+document.addEventListener('socialink-moment-text-position-sync',sync);
+})();
+</script>
