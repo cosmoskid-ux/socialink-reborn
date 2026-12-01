@@ -6493,6 +6493,31 @@ const stop=()=>{if(dragging){dragging=false;document.dispatchEvent(new Event('so
 document.addEventListener('socialink-moment-text-position-sync',()=>{input.style.left=(window.socialinkMomentTextX??50)+'%';input.style.top=(window.socialinkMomentTextY??50)+'%'});
 })();
 </script>
+<style id="socialink-moments-font-strip-restore">
+/* Keep the font picker as a clear, visible horizontal row above the Moment text. */
+#moment-modal .moment-text-entry:not([hidden]){
+  position:absolute!important;inset:0!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;height:100%!important;max-width:none!important;margin:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  z-index:35!important;pointer-events:none!important;display:block!important;overflow:visible!important
+}
+#moment-modal .moment-font-strip{
+  position:absolute!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+  top:calc(env(safe-area-inset-top) + 58px)!important;left:78px!important;right:12px!important;
+  width:auto!important;height:auto!important;min-height:42px!important;max-height:54px!important;
+  padding:5px 7px!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  visibility:visible!important;opacity:1!important;z-index:60!important;pointer-events:auto!important;
+  background:rgba(12,9,23,.96)!important;border:0!important;border-radius:12px!important;
+  box-shadow:0 3px 14px rgba(0,0,0,.28)!important;backdrop-filter:none!important
+}
+#moment-modal .moment-font-chip{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:54px!important;min-height:32px!important;
+  padding:7px 10px!important;color:#F7FBFD!important;font-size:13px!important;
+  white-space:nowrap!important;opacity:1!important;visibility:visible!important
+}
+#moment-modal .moment-font-chip.active{background:#65458a!important;border-color:#e0c4ff!important}
+</style>
 <style id="socialink-moments-clarity-and-dismiss">
 #moment-modal .moment-stage-media,#moment-modal .moment-stage-media img,#moment-modal .moment-stage-media video,
 #moment-modal .moment-final-media,#moment-modal .moment-final-media img,#moment-modal .moment-final-media video{
