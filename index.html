@@ -6789,3 +6789,53 @@ stage.addEventListener('click',e=>{
 });
 })();
 </script>
+
+
+<script id="socialink-typography-panel-dismiss-cursor-fix">
+(()=> {
+ const modal=document.getElementById('moment-modal');
+ const stage=document.getElementById('moment-stage');
+ const entry=document.getElementById('moment-text-entry');
+ const input=document.getElementById('moment-overlay-text');
+ const panel=document.getElementById('socialink-type-panel');
+ const toolbar=document.getElementById('socialink-type-toolbar');
+ if(!modal||!stage||!entry||!input||!panel||!toolbar)return;
+ let savedStart=0,savedEnd=0;
+ const remember=()=>{try{savedStart=input.selectionStart??input.value.length;savedEnd=input.selectionEnd??savedStart}catch(_){savedStart=savedEnd=input.value.length}};
+ input.addEventListener('select',remember);
+ input.addEventListener('keyup',remember);
+ input.addEventListener('input',remember);
+ const closeStylePanel=()=>{
+   panel.hidden=true;
+   toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+   input.blur();
+   input.readOnly=true;
+   entry.classList.add('moment-text-finished');
+ };
+ stage.addEventListener('pointerdown',e=>{
+   if(entry.hidden||panel.hidden)return;
+   if(e.target.closest('#socialink-type-toolbar,#socialink-type-panel,.moment-font-strip,#moment-text-done'))return;
+   closeStylePanel();
+ },true);
+ stage.addEventListener('click',e=>{
+   if(entry.hidden)return;
+   if(e.target.closest('#socialink-type-toolbar,#socialink-type-panel,.moment-font-strip,#moment-text-done'))return;
+   if(e.target.closest('.moment-canvas-text-layer'))return;
+   if(panel.hidden && input.readOnly){
+     entry.classList.add('moment-text-finished');
+     input.blur();
+   }
+ },true);
+ input.addEventListener('focus',()=>{
+   if(input.readOnly)return;
+   requestAnimationFrame(()=>{try{input.setSelectionRange(savedStart,savedEnd)}catch(_){}});
+ });
+ document.addEventListener('socialink-moment-font-select',()=>{
+   remember();
+   input.blur();
+   input.readOnly=true;
+   entry.classList.add('moment-text-finished');
+ });
+})();
+</script>
+
