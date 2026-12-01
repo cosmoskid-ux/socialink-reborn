@@ -1841,6 +1841,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     <div id="moment-viewer-title"></div>
     <div id="moment-viewer-content"></div>
     <div id="moment-viewer-caption"></div>
+    <div class="moment-viewer-actions"><button type="button" id="moment-edit-existing">Edit Moment</button><button type="button" id="moment-delete-existing">Delete Moment</button></div>
   </div>
   <nav class="bottom-nav galaxy-navigation-dock" aria-label="Main navigation">
     <button class="nav-item active" data-screen="Home" aria-label="Home"><span class="nav-icon nav-glass-house" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4.5 14.2 16 4.8l11.5 9.4v12.2H19v-8h-6v8H4.5z"/><path d="M10 11.8 16 7l6 4.8"/></svg></span><span>Home</span></button>
@@ -2195,30 +2196,55 @@ body .thought-preview .note-public-stats b{display:none!important}
     }));
   })();
 
-  // Moments: locally saved photo, video and styled text Moments with titles and custom covers.
+  // Moments: locally saved photo, video and styled text Moments with edit/delete controls.
   (function(){
     const grid=document.getElementById('moments-grid'),modal=document.getElementById('moment-modal');
     const fileInput=document.getElementById('moment-file-input'),coverInput=document.getElementById('moment-cover-input'),textInput=document.getElementById('moment-text');
     const titleInput=document.getElementById('moment-title'),backgroundInput=document.getElementById('moment-background'),fontInput=document.getElementById('moment-font');
     const fileName=document.getElementById('moment-file-name'),coverName=document.getElementById('moment-cover-name'),total=document.getElementById('moments-total');
     const preview=document.getElementById('moment-live-preview'),previewTitle=document.getElementById('moment-preview-title'),previewText=document.getElementById('moment-preview-text'),previewPlaceholder=preview.querySelector('.moment-preview-placeholder');
+    const publishButton=document.getElementById('moment-publish');
+    const viewer=document.getElementById('moment-viewer');
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
     const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try smaller media or a smaller cover.');return false}};
     const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file)});
-    let moments=read(),pendingFile=null,pendingCover=null;
+    let moments=read(),pendingFile=null,pendingCover=null,editingId=null,editingItem=null,viewingId=null;
     function syncPreview(){
       preview.style.background=backgroundInput.value;preview.style.fontFamily=fontInput.value;
       previewTitle.textContent=titleInput.value.trim();previewText.textContent=textInput.value.trim();
-      previewPlaceholder.hidden=!!(previewTitle.textContent||previewText.textContent||pendingFile||pendingCover);
-      const visual=preview.dataset.cover||(pendingFile&&pendingFile.type.startsWith('image/')?preview.dataset.media:'');
+      previewPlaceholder.hidden=!!(previewTitle.textContent||previewText.textContent||pendingFile||pendingCover||(editingItem&&(editingItem.data||editingItem.cover)));
+      const visual=preview.dataset.cover||(pendingFile&&pendingFile.type.startsWith('image/')?preview.dataset.media:(!pendingFile&&editingItem?(editingItem.cover||(editingItem.type==='image'?editingItem.data:'')):'')); 
       preview.style.backgroundImage=visual?'linear-gradient(rgba(8,7,18,.22),rgba(8,7,18,.62)),url("'+visual+'")':'none';
-      if(pendingFile&&pendingFile.type.startsWith('video/')&&!previewTitle.textContent&&!previewText.textContent)previewPlaceholder.textContent='Video selected • ready to share';else previewPlaceholder.textContent='Your Moment preview appears here';
+      if(pendingFile&&pendingFile.type.startsWith('video/')&&!previewTitle.textContent&&!previewText.textContent)previewPlaceholder.textContent='Video selected • ready to share';
+      else previewPlaceholder.textContent='Your Moment preview appears here';
     }
-    function closeModal(){modal.hidden=true;pendingFile=null;pendingCover=null;fileInput.value='';coverInput.value='';textInput.value='';titleInput.value='';backgroundInput.value='#17142b';fontInput.selectedIndex=0;fileName.textContent='Nothing selected yet';coverName.textContent='Optional';preview.dataset.cover='';preview.dataset.media='';preview.style.backgroundImage='none'}
-    function openModal(){modal.hidden=false;syncPreview();titleInput.focus()}
+    function closeModal(){
+      modal.hidden=true;pendingFile=null;pendingCover=null;editingId=null;editingItem=null;
+      fileInput.value='';coverInput.value='';textInput.value='';titleInput.value='';
+      backgroundInput.value='#17142b';fontInput.selectedIndex=0;fileName.textContent='Nothing selected yet';coverName.textContent='Optional';
+      preview.dataset.cover='';preview.dataset.media='';preview.style.backgroundImage='none';
+      publishButton.innerHTML='Share Moment <span>→</span>';
+      document.getElementById('moment-modal-title').textContent='Create a Moment';
+    }
+    function openModal(){editingId=null;editingItem=null;modal.hidden=false;syncPreview();titleInput.focus()}
+    function openEditor(item){
+      editingId=item.id;editingItem=item;pendingFile=null;pendingCover=null;
+      fileInput.value='';coverInput.value='';fileName.textContent='Keep existing media';coverName.textContent='Keep existing cover';
+      titleInput.value=item.title||'';textInput.value=item.caption||item.text||'';
+      backgroundInput.value=item.background||'#17142b';
+      const fontOption=Array.from(fontInput.options).find(o=>o.value===(item.font||'Arial, sans-serif'));fontInput.value=fontOption?fontOption.value:'Arial, sans-serif';
+      preview.dataset.cover='';preview.dataset.media='';
+      document.getElementById('moment-modal-title').textContent='Edit your Moment';
+      publishButton.innerHTML='Save Changes <span>✓</span>';
+      viewer.hidden=true;modal.hidden=false;syncPreview();
+      titleInput.focus();
+    }
+    function closeViewer(){
+      const video=viewer.querySelector('video');if(video)video.pause();viewer.hidden=true;viewingId=null;
+    }
     function openViewer(item){
-      const viewer=document.getElementById('moment-viewer'),content=document.getElementById('moment-viewer-content'),caption=document.getElementById('moment-viewer-caption'),title=document.getElementById('moment-viewer-title');
-      content.replaceChildren();title.textContent=item.title||'';title.hidden=!item.title;
+      const content=document.getElementById('moment-viewer-content'),caption=document.getElementById('moment-viewer-caption'),title=document.getElementById('moment-viewer-title');
+      viewingId=item.id;content.replaceChildren();title.textContent=item.title||'';title.hidden=!item.title;
       if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt=item.title||'Moment photo';content.append(img)}
       else if(item.type==='video'){const video=document.createElement('video');video.src=item.data;video.controls=true;video.autoplay=true;video.playsInline=true;content.append(video)}
       else{const quote=document.createElement('div');quote.className='moment-viewer-text';quote.textContent=item.text;quote.style.background=item.background||'#17142b';quote.style.fontFamily=item.font||'Arial, sans-serif';content.append(quote)}
@@ -2245,19 +2271,35 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-choose-cover').addEventListener('click',()=>coverInput.click());
     [titleInput,textInput,backgroundInput,fontInput].forEach(el=>el.addEventListener('input',syncPreview));
     [backgroundInput,fontInput].forEach(el=>el.addEventListener('change',syncPreview));
-    fileInput.addEventListener('change',()=>{pendingFile=fileInput.files&&fileInput.files[0]||null;if(!pendingFile){fileName.textContent='No media selected';return}if(!pendingFile.type.startsWith('image/')&&!pendingFile.type.startsWith('video/')){pendingFile=null;toast('Choose a photo or video');return}if(pendingFile.size>3*1024*1024){pendingFile=null;fileInput.value='';fileName.textContent='No media selected';toast('For now, choose media under 3 MB');return}fileName.textContent=pendingFile.name;if(pendingFile.type.startsWith('image/'))readFile(pendingFile).then(data=>{preview.dataset.media=data;syncPreview()});else{preview.dataset.media='';syncPreview()}});
-    coverInput.addEventListener('change',()=>{pendingCover=coverInput.files&&coverInput.files[0]||null;if(!pendingCover){coverName.textContent='No custom cover selected';return}if(!pendingCover.type.startsWith('image/')){pendingCover=null;toast('Choose an image for the cover');return}if(pendingCover.size>3*1024*1024){pendingCover=null;coverInput.value='';coverName.textContent='No custom cover selected';toast('Choose a cover under 3 MB');return}coverName.textContent=pendingCover.name;readFile(pendingCover).then(data=>{preview.dataset.cover=data;syncPreview()})});
-    document.getElementById('moment-publish').addEventListener('click',async()=>{
+    fileInput.addEventListener('change',()=>{pendingFile=fileInput.files&&fileInput.files[0]||null;if(!pendingFile){fileName.textContent=editingItem?'Keep existing media':'Nothing selected yet';return}if(!pendingFile.type.startsWith('image/')&&!pendingFile.type.startsWith('video/')){pendingFile=null;toast('Choose a photo or video');return}if(pendingFile.size>3*1024*1024){pendingFile=null;fileInput.value='';fileName.textContent='No media selected';toast('For now, choose media under 3 MB');return}fileName.textContent=pendingFile.name;if(pendingFile.type.startsWith('image/'))readFile(pendingFile).then(data=>{preview.dataset.media=data;syncPreview()});else{preview.dataset.media='';syncPreview()}});
+    coverInput.addEventListener('change',()=>{pendingCover=coverInput.files&&coverInput.files[0]||null;if(!pendingCover){coverName.textContent=editingItem?'Keep existing cover':'Optional';return}if(!pendingCover.type.startsWith('image/')){pendingCover=null;toast('Choose an image for the cover');return}if(pendingCover.size>3*1024*1024){pendingCover=null;coverInput.value='';coverName.textContent='No custom cover selected';toast('Choose a cover under 3 MB');return}coverName.textContent=pendingCover.name;readFile(pendingCover).then(data=>{preview.dataset.cover=data;syncPreview()})});
+    publishButton.addEventListener('click',async()=>{
       const caption=textInput.value.trim(),title=titleInput.value.trim();
-      if(!pendingFile&&!caption){toast('Add a photo, video or some text first');return}
+      if(!pendingFile&&!caption&&!(editingItem&&editingItem.data)){toast('Add a photo, video or some text first');return}
       try{
         const [data,cover]=await Promise.all([readFile(pendingFile),readFile(pendingCover)]);
-        const item={id:'moment-'+Date.now(),type:pendingFile?(pendingFile.type.startsWith('video/')?'video':'image'):'text',data,cover,text:caption,caption,title,background:backgroundInput.value,font:fontInput.value,createdAt:Date.now()};
-        const next=[item,...moments];if(!save(next))return;moments=next;render();closeModal();toast('Moment added to your profile ✦');
+        if(editingId){
+          const index=moments.findIndex(m=>m.id===editingId);if(index<0){toast('This Moment could not be found');return}
+          const old=moments[index];
+          const updated={...old,type:pendingFile?(pendingFile.type.startsWith('video/')?'video':'image'):old.type,data:pendingFile?data:old.data,cover:pendingCover?cover:old.cover,text:caption,caption,title,background:backgroundInput.value,font:fontInput.value,updatedAt:Date.now()};
+          const next=moments.slice();next[index]=updated;if(!save(next))return;moments=next;render();closeModal();toast('Moment updated ✦');
+        }else{
+          if(!pendingFile&&!caption){toast('Add a photo, video or some text first');return}
+          const item={id:'moment-'+Date.now(),type:pendingFile?(pendingFile.type.startsWith('video/')?'video':'image'):'text',data,cover,text:caption,caption,title,background:backgroundInput.value,font:fontInput.value,createdAt:Date.now()};
+          const next=[item,...moments];if(!save(next))return;moments=next;render();closeModal();toast('Moment added to your profile ✦');
+        }
       }catch(e){toast('Could not read your media. Please try again.')}
     });
-    document.getElementById('moment-viewer-close').addEventListener('click',()=>{const viewer=document.getElementById('moment-viewer');const video=viewer.querySelector('video');if(video)video.pause();viewer.hidden=true});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!modal.hidden)closeModal();document.getElementById('moment-viewer').hidden=true}});
+    document.getElementById('moment-edit-existing').addEventListener('click',()=>{
+      const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found');
+    });
+    document.getElementById('moment-delete-existing').addEventListener('click',()=>{
+      const item=moments.find(m=>m.id===viewingId);if(!item){closeViewer();return}
+      if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;
+      const next=moments.filter(m=>m.id!==viewingId);if(!save(next))return;moments=next;closeViewer();render();toast('Moment deleted');
+    });
+    document.getElementById('moment-viewer-close').addEventListener('click',closeViewer);
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!modal.hidden)closeModal();if(!viewer.hidden)closeViewer()}});
     render();
     window.socialinkAddMoment=openModal;
   })();
@@ -6265,6 +6307,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 .moment-modal-card .moment-modal-close{z-index:2}.moment-viewer>button{position:absolute}
 @media(max-width:380px){.moment-modal{padding:9px}.moment-modal-card{padding:18px 13px 14px}.moment-live-preview{min-height:125px}}
 .moment-viewer{flex-direction:column;gap:15px}
+.moment-viewer-actions{display:flex;gap:10px;justify-content:center;width:min(100%,440px)}.moment-viewer-actions button{flex:1;min-height:42px;border-radius:12px;border:1px solid rgba(190,150,255,.28);background:rgba(255,255,255,.07);color:#F7FBFD;font-size:12px;font-weight:800}.moment-viewer-actions #moment-delete-existing{border-color:rgba(255,105,125,.35);color:#ff9aa8;background:rgba(160,35,60,.12)}
 #moment-viewer-content{width:min(100%,480px);height:min(72vh,680px);display:grid;place-items:center}
 #moment-viewer-content img,#moment-viewer-content video{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
 #moment-viewer-caption{max-width:440px;color:#F7FBFD;text-align:center;font-size:13px;white-space:pre-wrap}
