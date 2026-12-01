@@ -1826,7 +1826,7 @@ body .thought-preview .note-public-stats b{display:none!important}
             <div class="moment-final-text" id="moment-final-text"></div><span class="moment-final-label">MOMENT PREVIEW</span>
           </div>
         </div>
-        <div class="moment-text-entry" id="moment-text-entry" hidden><div class="moment-font-strip" id="moment-font-strip" aria-label="Choose a font"></div><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Tap outside the text to finish</span><button type="button" id="moment-text-done">Done</button></div></div>
+        <div class="moment-text-entry" id="moment-text-entry" hidden><div class="moment-font-strip" id="moment-font-strip" aria-label="Choose a font"></div><div class="socialink-type-toolbar" id="socialink-type-toolbar" aria-label="Typography Studio"><button type="button" data-type-tab="font">Font</button><button type="button" data-type-tab="colour">Colour</button><button type="button" data-type-tab="design">Design</button><button type="button" data-type-tab="motion">Motion</button></div><div class="socialink-type-panel" id="socialink-type-panel" hidden></div><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Tap outside the text to finish</span><button type="button" id="moment-text-done">Done</button></div></div>
         <div class="moment-top-actions"><button type="button" id="moment-undo" aria-label="Undo" title="Undo">↶</button><button type="button" id="moment-redo" aria-label="Redo" title="Redo">↷</button><button type="button" class="moment-next" id="moment-next">Next <span>→</span></button></div><div class="moment-tools" id="moment-tools">
           <button type="button" class="moment-tool" id="moment-text-tool"><span>Ss</span><small>Text</small></button>
           <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
@@ -2265,7 +2265,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     }
     function openEditor(item){
       editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';textX=item.textX??50;textY=item.textY??50;
-      titleInput.value=item.title||'';textInput.value=item.caption||item.text||'';
+      titleInput.value=item.title||'';textInput.value=item.caption||item.text||'';window.socialinkTypographyStyle=item.typographyStyle||{};
       document.getElementById('moment-modal-title').textContent='Edit your Moment';publish.innerHTML='Save Changes <span>✓</span>';
       modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");showWorkspace();setPreview(false);updateStage();viewer.hidden=true;
     }
@@ -2341,7 +2341,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     publish.addEventListener('click',async()=>{
       const caption=textInput.value.trim(),destination=document.querySelector('input[name="moment-destination"]:checked')?.value||'new';const title=destination==='existing'?document.getElementById('moment-existing-select').value:titleInput.value.trim();
       if(!mediaData&&!caption){toast('Choose a photo or video to get started');return}if(publishMode&&!title){toast(destination==='existing'?'Choose an existing Moment':'Give your new Moment a name');return}
-      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,background,font:fonts[fontIndex],themeIndex,zoom,sticker,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
+      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
       const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
       if(!save(next))return;moments=next;render();closeModal();toast(editingId?'Moment updated ✦':'Moment added to your profile ✦');
     });
@@ -6413,6 +6413,78 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
    document.dispatchEvent(new CustomEvent('socialink-moment-font-swipe',{detail:{direction:dx<0?'next':'previous'}}));
    input.focus();
  },{passive:true});
+})();
+</script>
+
+<style id="socialink-typography-studio-v1">
+#moment-modal .socialink-type-toolbar{display:flex;gap:7px;overflow-x:auto;padding:7px 2px;margin:7px 0;scrollbar-width:none;pointer-events:auto}
+#moment-modal .socialink-type-toolbar button{flex:0 0 auto;border:1px solid rgba(191,158,239,.25);border-radius:999px;padding:8px 13px;background:#171126;color:#F7FBFD;font-size:11px;font-weight:800}
+#moment-modal .socialink-type-toolbar button.active{background:linear-gradient(120deg,#563779,#302044);border-color:#c6a4ed;color:#fff}
+#moment-modal .socialink-type-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:5px 0 9px;border:1px solid rgba(191,158,239,.2);border-radius:14px;background:#100d1c;pointer-events:auto}
+#moment-modal .socialink-type-panel button{border:1px solid rgba(220,200,255,.22);border-radius:10px;padding:8px 10px;background:#211832;color:#F7FBFD;font-size:11px}
+#moment-modal .socialink-type-panel button.active{border-color:#e3c477;background:#49345f}
+#moment-modal .socialink-type-panel input[type=color]{width:34px;height:32px;padding:2px;border:0;background:transparent}
+#moment-modal .socialink-type-panel input[type=range]{width:112px;accent-color:#b68ae8}
+#moment-modal .socialink-type-panel .type-hint{width:100%;font-size:10px;color:#b9abc9}
+</style>
+<script id="socialink-typography-studio-v1">
+(()=> {
+ const modal=document.getElementById('moment-modal'), entry=document.getElementById('moment-text-entry');
+ const input=document.getElementById('moment-overlay-text'), panel=document.getElementById('socialink-type-panel'), toolbar=document.getElementById('socialink-type-toolbar');
+ if(!modal||!entry||!input||!panel||!toolbar)return;
+ const fonts=[
+  ['Modern','Arial, sans-serif'],['Elegant','Georgia, serif'],['Handwriting','cursive'],
+  ['Bold','Impact, sans-serif'],['Artistic','Palatino, serif'],['Minimal','Verdana, sans-serif'],
+  ['Decorative','fantasy'],['Futuristic','monospace']
+ ];
+ const state=()=>window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
+ const apply=()=>{
+  const v=state(),stageText=document.getElementById('moment-stage-text'),finalText=document.getElementById('moment-final-text');
+  [input,stageText,finalText].filter(Boolean).forEach(el=>{
+   el.style.fontFamily=v.font||'Arial, sans-serif';el.style.color=v.colour||'#F7FBFD';
+   el.style.fontWeight=v.bold?'800':'400';el.style.fontStyle=v.italic?'italic':'normal';
+   el.style.webkitTextStroke=v.outline?'1px '+(v.outlineColour||'#24143d'):'0 transparent';
+   el.style.textShadow=v.shadow?'0 3px 14px rgba(0,0,0,.85)':'none';
+   el.style.letterSpacing=(v.spacing||0)+'px';
+   el.style.opacity=String(v.opacity??1);
+  });
+  if(stageText)stageText.style.background=v.textBackground||'transparent';
+  if(finalText)finalText.style.background=v.textBackground||'transparent';
+  document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...v}}));
+ };
+ const button=(label,fn,active=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(active)b.classList.add('active');b.addEventListener('click',fn);panel.append(b);return b};
+ const show=tab=>{
+  panel.replaceChildren();panel.hidden=false;
+  toolbar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.typeTab===tab));
+  const v=state();
+  if(tab==='font'){
+   fonts.forEach(([name,font])=>button(name,()=>{v.font=font;apply();show('font')},v.font===font));
+   const hint=document.createElement('span');hint.className='type-hint';hint.textContent='Choose a font category; preview updates immediately.';panel.append(hint);
+  }else if(tab==='colour'){
+   const colours=['#F7FBFD','#D6B45D','#A982E8','#73D5E8','#FF8BB8','#111827'];
+   colours.forEach(c=>button('● '+c,()=>{v.colour=c;apply();show('colour')},v.colour===c));
+   const picker=document.createElement('input');picker.type='color';picker.value=v.colour||'#F7FBFD';picker.setAttribute('aria-label','Custom text colour');picker.addEventListener('input',()=>{v.colour=picker.value;apply()});panel.append(picker);
+   button('Galaxy gradient',()=>{v.colour=' #d6b45d';v.textBackground='linear-gradient(90deg,#8d62d4,#65cde0,#e4bd68)';apply()});
+  }else if(tab==='design'){
+   button('Bold',()=>{v.bold=!v.bold;apply();show('design')},!!v.bold);
+   button('Italic',()=>{v.italic=!v.italic;apply();show('design')},!!v.italic);
+   button('Outline',()=>{v.outline=!v.outline;apply();show('design')},!!v.outline);
+   button('Shadow',()=>{v.shadow=!v.shadow;apply();show('design')},!!v.shadow);
+   button('Text background',()=>{v.textBackground=v.textBackground?'':'rgba(12,9,23,.72)';apply();show('design')},!!v.textBackground);
+   const range=document.createElement('input');range.type='range';range.min='0';range.max='8';range.value=String(v.spacing||0);range.setAttribute('aria-label','Letter spacing');range.addEventListener('input',()=>{v.spacing=Number(range.value);apply()});panel.append(range);
+   const op=document.createElement('input');op.type='range';op.min='.3';op.max='1';op.step='.05';op.value=String(v.opacity??1);op.setAttribute('aria-label','Text opacity');op.addEventListener('input',()=>{v.opacity=Number(op.value);apply()});panel.append(op);
+  }else if(tab==='motion'){
+   ['Cosmic Reveal','Royal Metal','Holo Glass','Light Trail','Petal Drift','Liquid Chrome','Typewriter','Pulse','Wave Flow'].forEach(name=>button(name,()=>{v.motion=name;apply();show('motion')},v.motion===name));
+   const speed=document.createElement('input');speed.type='range';speed.min='.5';speed.max='2';speed.step='.1';speed.value=String(v.speed||1);speed.setAttribute('aria-label','Animation speed');speed.addEventListener('input',()=>{v.speed=Number(speed.value);apply()});panel.append(speed);
+   const hint=document.createElement('span');hint.className='type-hint';hint.textContent='Motion preset is saved with this Moment. Animated playback is the next integration step.';panel.append(hint);
+  }
+ };
+ toolbar.addEventListener('click',e=>{const b=e.target.closest('[data-type-tab]');if(!b)return;show(b.dataset.typeTab)});
+ input.addEventListener('input',apply);
+ document.addEventListener('socialink-moment-font-select',e=>{v=state();v.font=fonts[Math.min(7,e.detail.index)]?.[1]||fonts[0][1];apply()});
+ const originalDone=document.getElementById('moment-text-done');
+ if(originalDone)originalDone.addEventListener('click',()=>{apply();panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'))});
+ const obs=new MutationObserver(()=>{if(!entry.hidden)apply()});obs.observe(entry,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
 </body>
