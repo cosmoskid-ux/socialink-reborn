@@ -1819,7 +1819,6 @@ body .thought-preview .note-public-stats b{display:none!important}
             <div class="moment-stage-media" id="moment-stage-media"></div>
             <div class="moment-stage-tint" id="moment-stage-tint"></div>
             <div class="moment-stage-text" id="moment-stage-text"></div>
-            <button type="button" class="moment-a-tool" id="moment-a-tool" aria-label="Add text to Moment"><span>Ss</span></button>
             <span class="moment-swipe-hint" id="moment-swipe-hint">Swipe left to preview →</span>
           </div>
           <div class="moment-final-stage" id="moment-final-stage" hidden>
@@ -1829,6 +1828,7 @@ body .thought-preview .note-public-stats b{display:none!important}
         </div>
         <div class="moment-text-entry" id="moment-text-entry" hidden><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Drag is coming later • text appears on your Moment</span><button type="button" id="moment-text-done">Done</button></div></div>
         <div class="moment-top-actions"><button type="button" id="moment-undo" aria-label="Undo" title="Undo">↶</button><button type="button" id="moment-redo" aria-label="Redo" title="Redo">↷</button><button type="button" class="moment-next" id="moment-next">Next <span>→</span></button></div><div class="moment-tools" id="moment-tools">
+          <button type="button" class="moment-tool" id="moment-text-tool"><span>Ss</span><small>Text</small></button>
           <button type="button" class="moment-tool" id="moment-font-tool"><span>Aa</span><small>Font</small></button>
           <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
           <button type="button" class="moment-tool" id="moment-sticker-tool"><span>☺</span><small>Stickers</small></button>
@@ -2314,7 +2314,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
-    document.getElementById('moment-a-tool').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=false;textInput.focus()});
+    document.getElementById('moment-text-tool').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=false;textInput.focus()});
     document.getElementById('moment-text-done').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=true;updateStage()});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
