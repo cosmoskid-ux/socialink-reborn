@@ -3149,8 +3149,8 @@ window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('thought-view-label').textContent='Your views';
       showModal('thought-preview');
     }
-    function showModal(id){if(!history.state||history.state.socialinkOverlay!=='thought')history.pushState({...(history.state||{}),socialinkOverlay:'thought'},'');document.getElementById('thoughts-backdrop').hidden=false;document.getElementById('thought-preview').hidden=id!=='thought-preview';document.getElementById('thought-compose').hidden=id!=='thought-compose'}
-    function closeModals(){document.getElementById('thoughts-backdrop').hidden=true;document.getElementById('thought-preview').hidden=true;document.getElementById('thought-compose').hidden=true;if(!window.__socialinkHandlingPopstate&&history.state&&history.state.socialinkOverlay==='thought')history.back()}
+    function showModal(id){if(!history.state||history.state.socialinkOverlay!=='thought')history.pushState({...(history.state||{}),socialinkOverlay:'thought'},'');const backdrop=document.getElementById('thoughts-backdrop');const preview=document.getElementById('thought-preview');const compose=document.getElementById('thought-compose');backdrop.hidden=false;preview.hidden=id!=='thought-preview';compose.hidden=id!=='thought-compose';backdrop.style.pointerEvents=id==='thought-compose'?'none':'auto';}
+    function closeModals(){const backdrop=document.getElementById('thoughts-backdrop');backdrop.hidden=true;backdrop.style.pointerEvents='auto';document.getElementById('thought-preview').hidden=true;document.getElementById('thought-compose').hidden=true;if(!window.__socialinkHandlingPopstate&&history.state&&history.state.socialinkOverlay==='thought')history.back()}
     Object.entries(sample).forEach(([key,data])=>{const button=list.querySelector('[data-chat="'+key+'"]');if(button)addCloud(button,data)});
 
     const heading=document.querySelector('#messages-screen .message-people-heading');
