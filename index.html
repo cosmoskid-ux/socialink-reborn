@@ -2322,6 +2322,12 @@ body .thought-preview .note-public-stats b{display:none!important}
   // Socialink Messages navigation: one panel controller for dedicated screens.
   const messagePanels=['inbox-panel','groups-panel','search-panel','games-panel','group-detail-panel','rooms-panel','thread-panel','education-panel','create-group-panel'];
   const dedicatedMessageScreens=new Set(['games-panel','rooms-panel','education-panel']);
+  // Detach these destinations from the Messages layout entirely.
+  // This prevents parent layout/overflow rules from trapping them below the inbox.
+  dedicatedMessageScreens.forEach(id=>{
+    const screen=document.getElementById(id);
+    if(screen && screen.parentElement!==document.body) document.body.appendChild(screen);
+  });
   let roomsBackTarget='inbox-panel';
   let educationBackTarget='inbox-panel';
   function showMessagePanel(id){
@@ -5409,6 +5415,39 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #messages-screen #messages-rooms-open,
 #messages-screen #education-open{
   touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+}
+</style>
+<style id="socialink-detached-destination-screens">
+body>#games-panel.messages-panel.active,
+body>#rooms-panel.messages-panel.active,
+body>#education-panel.messages-panel.active{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;inset:0!important;z-index:2147483000!important;
+  box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;
+  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 30px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;transform:none!important;
+  background:radial-gradient(ellipse at 85% 0%,rgba(111,73,158,.22),transparent 48%),linear-gradient(180deg,#100b1d 0%,#090712 72%,#070611 100%)!important;
+  pointer-events:auto!important;
+}
+body>#games-panel.messages-panel[hidden],
+body>#rooms-panel.messages-panel[hidden],
+body>#education-panel.messages-panel[hidden]{display:none!important}
+body>#games-panel .socialink-subscreen-head,
+body>#rooms-panel .socialink-subscreen-head,
+body>#education-panel .socialink-subscreen-head{
+  position:sticky!important;top:0!important;z-index:2!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;margin:-2px 0 20px!important;padding:10px 0 14px!important;
+  background:linear-gradient(180deg,#100b1d 75%,rgba(16,11,29,0))!important;
+}
+body>#games-panel .socialink-screen-back,
+body>#rooms-panel .socialink-screen-back,
+body>#education-panel .socialink-screen-back{
+  min-height:40px!important;padding:0 13px!important;border-radius:12px!important;
+  border:1px solid rgba(243,201,107,.28)!important;background:#21182f!important;
+  color:#F7FBFD!important;touch-action:manipulation!important;
 }
 </style>
 </body>
