@@ -6491,6 +6491,15 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
  const obs=new MutationObserver(()=>{if(!entry.hidden)apply()});obs.observe(entry,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
+
+<style id="socialink-typography-visible-caret">
+/* High-contrast cursor for the transparent live-typing layer. */
+#moment-modal .moment-text-entry #moment-overlay-text,
+#moment-modal .moment-text-entry #moment-overlay-text:focus{
+  caret-color:#D6B45D!important;
+}
+</style>
+
 </body>
 </html>
 
