@@ -2330,7 +2330,11 @@ body .thought-preview .note-public-stats b{display:none!important}
   });
   let roomsBackTarget='inbox-panel';
   let educationBackTarget='inbox-panel';
-  function showMessagePanel(id){
+  function showMessagePanel(id,fromHistory=false){
+    const current=messagePanels.find(key=>document.getElementById(key)?.classList.contains('active'))||'inbox-panel';
+    if(!fromHistory&&id!==current){
+      try{history.pushState({socialinkPanel:id},'');}catch(error){}
+    }
     messagePanels.forEach(key=>{
       const panel=document.getElementById(key);
       if(!panel)return;
@@ -2346,7 +2350,23 @@ body .thought-preview .note-public-stats b{display:none!important}
         panel.style.removeProperty('display');
       }
     });
+    const messagesHeading=document.querySelector('#messages-screen .messages-heading');
+    if(messagesHeading) messagesHeading.hidden=id!=='inbox-panel';
+    const messagesTools=document.querySelectorAll('#messages-screen [data-message-view="games"],#messages-screen #messages-rooms-open,#messages-screen #education-open');
+    messagesTools.forEach(button=>{button.hidden=id!=='inbox-panel';});
   }
+  window.addEventListener('popstate',event=>{
+    const thoughtBackdrop=document.getElementById('thoughts-backdrop');
+    const thoughtPreview=document.getElementById('thought-preview');
+    const thoughtCompose=document.getElementById('thought-compose');
+    if(thoughtBackdrop&&!thoughtBackdrop.hidden){
+      if(typeof closeModals==='function') closeModals();
+      else {thoughtBackdrop.hidden=true;if(thoughtPreview)thoughtPreview.hidden=true;if(thoughtCompose)thoughtCompose.hidden=true;}
+      return;
+    }
+    const destination=event.state&&messagePanels.includes(event.state.socialinkPanel)?event.state.socialinkPanel:'inbox-panel';
+    showMessagePanel(destination,true);
+  });
   function activateMessageTool(view){
     document.querySelectorAll('[data-message-view]').forEach(button=>button.classList.toggle('active',button.dataset.messageView===view));
     const destination=view==='groups'?'groups-panel':view==='search'?'search-panel':view==='games'?'games-panel':'inbox-panel';
@@ -2370,9 +2390,13 @@ body .thought-preview .note-public-stats b{display:none!important}
     showMessagePanel('group-detail-panel');
     document.querySelectorAll('[data-message-view]').forEach(b=>b.classList.toggle('active',b.dataset.messageView==='groups'));
   }
-  document.getElementById('groups-screen-back').addEventListener('click',()=>activateMessageTool('inbox'));
-  document.getElementById('games-screen-back').addEventListener('click',()=>activateMessageTool('inbox'));
-  document.getElementById('groups-back').addEventListener('click',()=>activateMessageTool('groups'));
+  const returnToPreviousSocialinkScreen=fallback=>{
+    if(history.state&&history.state.socialinkPanel){history.back();}
+    else showMessagePanel(fallback||'inbox-panel');
+  };
+  document.getElementById('groups-screen-back').addEventListener('click',()=>returnToPreviousSocialinkScreen('inbox-panel'));
+  document.getElementById('games-screen-back').addEventListener('click',()=>returnToPreviousSocialinkScreen('inbox-panel'));
+  document.getElementById('groups-back').addEventListener('click',()=>returnToPreviousSocialinkScreen('groups-panel'));
   document.getElementById('messages-rooms-open').addEventListener('click',()=>{
     roomsBackTarget='inbox-panel';
     showMessagePanel('rooms-panel');
@@ -2381,7 +2405,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     roomsBackTarget='group-detail-panel';
     showMessagePanel('rooms-panel');
   });
-  document.getElementById('rooms-back').addEventListener('click',()=>showMessagePanel(roomsBackTarget));
+  document.getElementById('rooms-back').addEventListener('click',()=>returnToPreviousSocialinkScreen(roomsBackTarget));
   document.getElementById('group-chat-open').addEventListener('click',()=>openThread(activeGroup));
   document.getElementById('education-open').addEventListener('click',()=>{
     educationBackTarget='inbox-panel';
@@ -2391,7 +2415,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     educationBackTarget='groups-panel';
     showMessagePanel('education-panel');
   });
-  document.getElementById('education-back').addEventListener('click',()=>showMessagePanel(educationBackTarget));
+  document.getElementById('education-back').addEventListener('click',()=>returnToPreviousSocialinkScreen(educationBackTarget));
   document.getElementById('new-group-open')?.addEventListener('click',()=>{showMessagePanel('create-group-panel');document.getElementById('new-group-name').focus()});
   document.getElementById('create-group-back').addEventListener('click',()=>activateMessageTool('groups'));
   const followerChecks=[...document.querySelectorAll('#follower-select-list input[type="checkbox"]')];
@@ -5449,6 +5473,14 @@ body>#education-panel .socialink-screen-back{
   border:1px solid rgba(243,201,107,.28)!important;background:#21182f!important;
   color:#F7FBFD!important;touch-action:manipulation!important;
 }
+</style>
+<style id="socialink-messages-only-actions-and-android-back">
+#messages-screen .messages-heading[hidden],
+#messages-screen .messages-heading [hidden]{display:none!important}
+#messages-screen .messages-heading{transition:opacity .16s ease}
+body>#games-panel .socialink-subscreen-head,
+body>#rooms-panel .socialink-subscreen-head,
+body>#education-panel .socialink-subscreen-head{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 </style>
 </body>
 </html>
