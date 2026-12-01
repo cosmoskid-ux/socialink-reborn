@@ -6558,7 +6558,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 </style>
 <script id="socialink-moments-font-strip-drag-js">
 (()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text'),strip=document.getElementById('moment-font-strip');if(!modal||!stage||!entry||!input||!strip)return;
-const names=['Aa','Serif','Classic','Clean','Round','Mono'],family=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif',"'Courier New', monospace"];
+const names=['Aa','Serif','Classic','Clean','Round','Mono'],family=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
 family.forEach((font,i)=>{const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.textContent=names[i];b.style.fontFamily=font;b.addEventListener('click',()=>{document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index:i}}));input.focus()});strip.append(b)});
 let dragging=false,sx=0,sy=0,bx=50,by=50;
 input.addEventListener('pointerdown',e=>{if(!input.readOnly)return;dragging=true;sx=e.clientX;sy=e.clientY;bx=window.socialinkMomentTextX??50;by=window.socialinkMomentTextY??50;input.setPointerCapture(e.pointerId);e.preventDefault()});
