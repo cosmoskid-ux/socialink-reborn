@@ -1826,7 +1826,7 @@ body .thought-preview .note-public-stats b{display:none!important}
             <div class="moment-final-text" id="moment-final-text"></div><span class="moment-final-label">MOMENT PREVIEW</span>
           </div>
         </div>
-        <div class="moment-text-entry" id="moment-text-entry" hidden><div class="moment-font-strip" id="moment-font-strip" aria-label="Choose a font"></div><div class="socialink-type-toolbar" id="socialink-type-toolbar" aria-label="Typography Studio"><button type="button" data-type-tab="font">Font</button><button type="button" data-type-tab="colour">Colour</button><button type="button" data-type-tab="design">Design</button><button type="button" data-type-tab="motion">Motion</button></div><div class="socialink-type-panel" id="socialink-type-panel" hidden></div><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Tap outside the text to finish</span><button type="button" id="moment-text-done">Done</button></div></div>
+        <div class="moment-text-entry" id="moment-text-entry" hidden><div class="moment-font-strip" id="moment-font-strip" aria-label="Choose a font"></div><div class="socialink-type-toolbar" id="socialink-type-toolbar" aria-label="Typography Studio"><button type="button" data-type-tab="font">Font</button><button type="button" data-type-tab="colour">Colour</button><button type="button" data-type-tab="design">Design</button><button type="button" data-type-tab="motion">Motion</button></div><div class="socialink-type-panel" id="socialink-type-panel" hidden></div><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Your text appears live on the canvas</span><button type="button" id="moment-text-done">Done</button></div></div>
         <div class="moment-top-actions"><button type="button" id="moment-undo" aria-label="Undo" title="Undo">↶</button><button type="button" id="moment-redo" aria-label="Redo" title="Redo">↷</button><button type="button" class="moment-next" id="moment-next">Next <span>→</span></button></div><div class="moment-tools" id="moment-tools">
           <button type="button" class="moment-tool" id="moment-text-tool"><span>Ss</span><small>Text</small></button>
           <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
@@ -6622,3 +6622,26 @@ document.addEventListener('socialink-moment-text-position-sync',()=>{input.style
 <script id="socialink-live-preview-canvas-events">
 (()=>{const input=document.getElementById('moment-overlay-text');if(!input)return;document.addEventListener('socialink-typography-style-change',()=>{if(!input.value)return;input.dispatchEvent(new Event('input',{bubbles:true}))});})();
 </script>
+
+<style id="socialink-typography-canvas-layout-fix">
+/* In text-edit mode, let the media canvas take priority and replace the old side rail with a compact bottom studio. */
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-tools,
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-tool-panel{display:none!important}
+#moment-modal .moment-text-entry:not([hidden]){
+ position:absolute!important;z-index:70!important;
+ left:12px!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom) + 10px)!important;
+ top:auto!important;width:auto!important;height:auto!important;max-height:34vh!important;
+ display:flex!important;flex-direction:column!important;gap:6px!important;overflow-y:auto!important;
+ padding:9px!important;border:1px solid rgba(211,184,247,.25)!important;border-radius:17px!important;
+ background:rgba(12,9,23,.97)!important;box-shadow:0 8px 28px rgba(0,0,0,.34)!important;
+}
+#moment-modal .moment-text-entry .moment-font-strip{position:static!important;order:0!important;display:flex!important;flex:0 0 auto!important;width:100%!important;max-height:40px!important;min-height:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px!important;background:transparent!important;border:0!important}
+#moment-modal .moment-text-entry .socialink-type-toolbar{position:static!important;order:1!important;display:flex!important;flex:0 0 auto!important;width:100%!important;gap:6px!important;margin:0!important;padding:2px!important;overflow-x:auto!important}
+#moment-modal .moment-text-entry .socialink-type-toolbar button{padding:8px 12px!important}
+#moment-modal .moment-text-entry .socialink-type-panel{position:static!important;order:2!important;flex:0 0 auto!important;width:auto!important;max-height:90px!important;overflow:auto!important;margin:0!important;padding:7px!important}
+#moment-modal .moment-text-entry label{display:none!important}
+#moment-modal .moment-text-entry #moment-overlay-text{position:static!important;order:3!important;display:block!important;flex:0 0 auto!important;width:100%!important;height:58px!important;min-height:58px!important;max-height:80px!important;box-sizing:border-box!important;margin:0!important;padding:10px 12px!important;resize:none!important;border:1px solid rgba(200,174,234,.24)!important;border-radius:11px!important;background:#191326!important;color:#F7FBFD!important;font-size:16px!important;text-align:left!important;text-shadow:none!important}
+#moment-modal .moment-text-entry .moment-text-entry-foot{position:static!important;order:4!important;display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:34px!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#moment-modal .moment-text-entry .moment-text-entry-foot span{font-size:10px!important;color:#d8cbe7!important}
+@media(max-height:700px){#moment-modal .moment-text-entry:not([hidden]){max-height:39vh!important}}
+</style>
