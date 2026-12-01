@@ -1807,7 +1807,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     </div>
     <div class="profile-content" id="profile-content"><div class="profile-empty"><span>✧</span><strong>Your story starts here</strong><small>Your posts will appear here when you share them.</small></div></div>
   </section>
-  <input id="moment-file-input" type="file" accept="image/*,video/*" hidden aria-label="Choose a Moment photo or video">
+  <input id="moment-file-input" type="file" accept="image/*,video/*" aria-label="Choose a Moment photo or video">
   <input id="moment-cover-input" type="file" accept="image/*" hidden aria-label="Choose a Moment cover image">
   <div class="moment-modal" id="moment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="moment-modal-title">
     <div class="moment-modal-card moment-studio-card">
@@ -1819,7 +1819,7 @@ body .thought-preview .note-public-stats b{display:none!important}
             <div class="moment-stage-media" id="moment-stage-media"></div>
             <div class="moment-stage-tint" id="moment-stage-tint"></div>
             <div class="moment-stage-text" id="moment-stage-text"></div>
-            <button type="button" class="moment-a-tool" id="moment-a-tool" aria-label="Add text to Moment"><span>A</span></button>
+            <button type="button" class="moment-a-tool" id="moment-a-tool" aria-label="Add text to Moment"><span>Ss</span></button>
             <span class="moment-swipe-hint" id="moment-swipe-hint">Swipe left to preview →</span>
           </div>
           <div class="moment-final-stage" id="moment-final-stage" hidden>
@@ -1828,7 +1828,7 @@ body .thought-preview .note-public-stats b{display:none!important}
           </div>
         </div>
         <div class="moment-text-entry" id="moment-text-entry" hidden><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Drag is coming later • text appears on your Moment</span><button type="button" id="moment-text-done">Done</button></div></div>
-        <button type="button" class="moment-next" id="moment-next">Next <span>→</span></button><div class="moment-tools" id="moment-tools">
+        <div class="moment-top-actions"><button type="button" id="moment-undo" aria-label="Undo" title="Undo">↶</button><button type="button" id="moment-redo" aria-label="Redo" title="Redo">↷</button><button type="button" class="moment-next" id="moment-next">Next <span>→</span></button></div><div class="moment-tools" id="moment-tools">
           <button type="button" class="moment-tool" id="moment-font-tool"><span>Aa</span><small>Font</small></button>
           <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
           <button type="button" class="moment-tool" id="moment-sticker-tool"><span>☺</span><small>Stickers</small></button>
@@ -2220,13 +2220,20 @@ body .thought-preview .note-public-stats b{display:none!important}
     const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
     let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',previewMode=false;let publishMode=false;
     function showWorkspace(){startScreen.hidden=true;workspace.hidden=false;document.getElementById('moment-step-label').textContent=previewMode?'PREVIEW':'EDIT'}
-    function closeModal(){
+    let momentHistory=[],momentRedo=[],momentLastState=null,momentClosingFromPop=false;
+    function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,text:textInput.value}}
+    function momentStateKey(v){return JSON.stringify(v)}
+    function recordMomentState(){const now=momentSnapshot();if(momentLastState&&momentStateKey(now)!==momentStateKey(momentLastState)){momentHistory.push(momentLastState);if(momentHistory.length>60)momentHistory.shift();momentRedo=[]}momentLastState=now;syncMomentHistoryButtons()}
+    function syncMomentHistoryButtons(){const u=document.getElementById("moment-undo"),r=document.getElementById("moment-redo");if(u)u.disabled=!momentHistory.length;if(r)r.disabled=!momentRedo.length}
+    function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;textInput.value=v.text;momentLastState=v;updateStage();syncMomentHistoryButtons()}
+    function closeModal(fromPop=false){
+      if(!fromPop&&history.state&&history.state.socialinkMoment){momentClosingFromPop=true;history.back()}
       modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';previewMode=false;
       fileInput.value='';coverInput.value='';titleInput.value='';textInput.value='';panel.hidden=true;panel.replaceChildren();
       document.getElementById('moment-text-entry').hidden=true;workspace.hidden=true;startScreen.hidden=false;publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-next').hidden=false;document.getElementById('moment-tools').hidden=false;
-      document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Share Moment <span>→</span>';
+      document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Share Moment <span>→</span>';momentHistory=[];momentRedo=[];momentLastState=momentSnapshot();syncMomentHistoryButtons();
     }
-    function openModal(){closeModal();modal.hidden=false}
+    function openModal(){closeModal(true);modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");momentLastState=momentSnapshot();syncMomentHistoryButtons()}
     function applyMedia(container){
       container.replaceChildren();
       if(!mediaData)return;
@@ -2234,6 +2241,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       else{const img=document.createElement('img');img.src=mediaData;img.alt='Moment photo';container.append(img)}
     }
     function updateStage(){
+      recordMomentState();
       stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
       document.getElementById('moment-stage-tint').style.background=themes[themeIndex].tint;
       stageText.textContent=textInput.value;stageText.style.fontFamily=fonts[fontIndex];stageText.style.background='transparent';
@@ -2253,7 +2261,8 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){toast('Choose a photo or video');return}
       if(file.size>3*1024*1024){toast('For now, choose media under 3 MB');return}
       pendingFile=file;mediaType=file.type.startsWith('video/')?'video':'image';
-      readFile(file).then(data=>{mediaData=data;showWorkspace();updateStage();}).catch(()=>toast('Could not open that media'));
+      toast("Loading your photo…");
+      readFile(file).then(data=>{if(!data)throw new Error("empty media");mediaData=data;showWorkspace();updateStage();momentLastState=momentSnapshot();syncMomentHistoryButtons();}).catch(()=>{toast("Could not open that photo. Try another image.");startScreen.hidden=false;workspace.hidden=true});
     }
     function openEditor(item){
       editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';
@@ -2300,9 +2309,14 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-add').addEventListener('click',openModal);
     document.getElementById('moment-modal-close').addEventListener('click',closeModal);
     modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
-    document.getElementById('moment-start-pick').addEventListener('click',()=>fileInput.click());
+    document.getElementById('moment-start-pick').addEventListener('click',()=>{fileInput.click()});
+    fileInput.addEventListener("click",()=>{fileInput.value=""});
+    window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
+    document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
+    document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
     document.getElementById('moment-a-tool').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=false;textInput.focus()});
     document.getElementById('moment-text-done').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=true;updateStage()});
+    document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
     fileInput.addEventListener('change',()=>{chooseMedia(fileInput.files&&fileInput.files[0]);fileInput.value=''});
     document.getElementById('moment-font-tool').addEventListener('click',()=>showPanel('font'));
@@ -6378,7 +6392,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-start-screen{position:absolute;inset:0;min-height:0;border:0;border-radius:0;background:radial-gradient(circle at 50% 40%,rgba(105,70,150,.16),transparent 55%),#070611}
 #moment-modal .moment-workspace{position:absolute;inset:0;display:block;overflow:hidden;background:#070611}
 #moment-modal .moment-stage-wrap{position:absolute;inset:0;width:100%;max-width:none;margin:0}
-#moment-modal .moment-stage,#moment-modal .moment-final-stage{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:0;background:transparent;touch-action:none}
+#moment-modal .moment-stage,#moment-modal .moment-final-stage{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:0;background:transparent;touch-action:none;user-select:none;-webkit-user-select:none}#moment-modal .moment-stage-media img,#moment-modal .moment-stage-media video,#moment-modal .moment-final-media img,#moment-modal .moment-final-media video{pointer-events:none;-webkit-user-drag:none;user-drag:none}#moment-file-input{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;display:block!important}
 #moment-modal .moment-stage-media,#moment-modal .moment-final-media{inset:0;transform-origin:center center;will-change:transform}
 #moment-modal .moment-stage-media img,#moment-modal .moment-stage-media video,#moment-modal .moment-final-media img,#moment-modal .moment-final-media video{object-fit:contain}
 #moment-modal .moment-tools{position:absolute;z-index:20;left:9px;top:50%;transform:translateY(-50%);width:58px;display:flex;flex-direction:column;gap:9px;margin:0;padding:9px 5px;border:1px solid rgba(220,200,255,.16);border-radius:20px;background:rgba(7,6,17,.42);backdrop-filter:blur(15px)}
@@ -6386,8 +6400,8 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-tool>span{font-size:19px}
 #moment-modal .moment-tool small{font-size:8px}
 #moment-modal .moment-tool-panel{position:absolute;z-index:25;left:76px;top:50%;transform:translateY(-50%);width:min(210px,calc(100vw - 100px));max-height:55vh;overflow:auto;justify-content:flex-start;background:rgba(15,11,27,.94);backdrop-filter:blur(18px)}
-#moment-modal .moment-a-tool{top:calc(env(safe-area-inset-top) + 15px);right:74px}
-#moment-modal .moment-next{position:absolute;z-index:22;top:calc(env(safe-area-inset-top) + 13px);right:14px;border:1px solid rgba(218,190,255,.28);border-radius:22px;padding:10px 16px;background:rgba(35,23,53,.82);color:#fff;font-weight:850;backdrop-filter:blur(12px)}
+#moment-modal .moment-a-tool{top:calc(env(safe-area-inset-top) + 15px);right:82px;width:42px;height:42px;font-size:17px;letter-spacing:-1px}
+#moment-modal .moment-top-actions{position:absolute;z-index:22;top:calc(env(safe-area-inset-top) + 13px);right:14px;display:flex;align-items:center;gap:7px}#moment-modal .moment-top-actions>button:not(.moment-next){width:39px;height:39px;border:1px solid rgba(218,190,255,.28);border-radius:13px;background:rgba(35,23,53,.82);color:#F7FBFD;font-size:23px;backdrop-filter:blur(12px)}#moment-modal .moment-top-actions>button:disabled{opacity:.32} #moment-modal .moment-next{position:static;z-index:22;border:1px solid rgba(218,190,255,.28);border-radius:22px;padding:10px 16px;background:rgba(35,23,53,.82);color:#fff;font-weight:850;backdrop-filter:blur(12px)}
 #moment-modal .moment-swipe-hint{display:none}
 #moment-modal .moment-text-entry{position:absolute;z-index:35;left:78px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 18px);max-width:none;background:rgba(15,11,27,.96);backdrop-filter:blur(18px)}
 #moment-modal .moment-publish-screen{position:absolute;z-index:40;inset:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 24px);background:#090713;overflow:auto}
