@@ -1795,12 +1795,37 @@ body .thought-preview .note-public-stats b{display:none!important}
         <button type="button" class="profile-settings-button" id="profile-settings" aria-label="Profile settings">⚙</button>
       </div>
     </div>
+    <section class="moments-section" aria-label="Your Moments">
+      <div class="moments-heading"><strong>Moments</strong><span id="moments-total">0 saved</span></div>
+      <div class="moments-grid" id="moments-grid">
+        <button type="button" class="moment-tile moment-add" id="moment-add" aria-label="Add a Moment"><span>＋</span><small>Add</small></button>
+      </div>
+    </section>
     <div class="profile-tabs" role="tablist" aria-label="Profile content">
       <button type="button" class="profile-tab active" data-profile-tab="posts" role="tab" aria-selected="true">▦ <span>Posts</span></button>
       <button type="button" class="profile-tab" data-profile-tab="saved" role="tab" aria-selected="false">▣ <span>Saved</span></button>
     </div>
     <div class="profile-content" id="profile-content"><div class="profile-empty"><span>✧</span><strong>Your story starts here</strong><small>Your posts will appear here when you share them.</small></div></div>
   </section>
+  <input id="moment-file-input" type="file" accept="image/*,video/*" hidden aria-label="Choose a Moment photo or video">
+  <div class="moment-modal" id="moment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="moment-modal-title">
+    <div class="moment-modal-card">
+      <button type="button" class="moment-modal-close" id="moment-modal-close" aria-label="Close">×</button>
+      <h2 id="moment-modal-title">Create a Moment</h2>
+      <p>Share a photo, video or thought with your universe.</p>
+      <textarea id="moment-text" maxlength="500" placeholder="Write a thought..."></textarea>
+      <div class="moment-modal-actions">
+        <button type="button" id="moment-choose-media">📷 Photo / Video</button>
+        <button type="button" id="moment-publish" class="moment-publish">Share Moment</button>
+      </div>
+      <div class="moment-file-name" id="moment-file-name">No media selected</div>
+    </div>
+  </div>
+  <div class="moment-viewer" id="moment-viewer" hidden role="dialog" aria-modal="true" aria-label="View Moment">
+    <button type="button" id="moment-viewer-close" aria-label="Close Moment">×</button>
+    <div id="moment-viewer-content"></div>
+    <div id="moment-viewer-caption"></div>
+  </div>
   <nav class="bottom-nav galaxy-navigation-dock" aria-label="Main navigation">
     <button class="nav-item active" data-screen="Home" aria-label="Home"><span class="nav-icon nav-glass-house" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4.5 14.2 16 4.8l11.5 9.4v12.2H19v-8h-6v8H4.5z"/><path d="M10 11.8 16 7l6 4.8"/></svg></span><span>Home</span></button>
     <button class="nav-item" data-screen="Reels" aria-label="Reels"><span class="nav-icon nav-reels-holo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="3.8" width="18" height="24.4" rx="4.2"/><path d="m13.5 11 7 5-7 5z"/><path d="M7.5 8.5h17M7.5 23.5h17"/></svg></span><span>Reels</span></button>
@@ -2152,6 +2177,58 @@ body .thought-preview .note-public-stats b{display:none!important}
       const copy=label==='posts'?'Your posts will appear here when you share them.':label==='reels'?'Your Reels will appear here when you share them.':'Posts you save will be collected here.';
       document.getElementById('profile-content').innerHTML='<div class="profile-empty"><span>'+(label==='posts'?'✧':label==='reels'?'▷':'▣')+'</span><strong>'+(label==='posts'?'Your story starts here':label==='reels'?'Your Reels are waiting':'Your saved universe')+'</strong><small>'+copy+'</small></div>';
     }));
+  })();
+
+  // Moments: photo, video and text tiles saved locally on this device.
+  (function(){
+    const grid=document.getElementById('moments-grid'),modal=document.getElementById('moment-modal');
+    const fileInput=document.getElementById('moment-file-input'),textInput=document.getElementById('moment-text');
+    const fileName=document.getElementById('moment-file-name'),total=document.getElementById('moments-total');
+    const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
+    const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try a smaller photo or video.');return false}};
+    let moments=read(),pendingFile=null;
+    function closeModal(){modal.hidden=true;pendingFile=null;fileInput.value='';textInput.value='';fileName.textContent='No media selected'}
+    function openModal(){modal.hidden=false;textInput.focus()}
+    function openViewer(item){
+      const viewer=document.getElementById('moment-viewer'),content=document.getElementById('moment-viewer-content'),caption=document.getElementById('moment-viewer-caption');
+      content.replaceChildren();
+      if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt='Moment photo';content.append(img)}
+      else if(item.type==='video'){const video=document.createElement('video');video.src=item.data;video.controls=true;video.autoplay=true;video.playsInline=true;content.append(video)}
+      else{const quote=document.createElement('div');quote.className='moment-viewer-text';quote.textContent=item.text;content.append(quote)}
+      caption.textContent=item.caption||item.text||'';
+      viewer.hidden=false;
+    }
+    function render(){
+      grid.querySelectorAll('.moment-tile:not(.moment-add)').forEach(el=>el.remove());
+      moments.forEach((item,index)=>{
+        const tile=document.createElement('button');tile.type='button';tile.className='moment-tile';tile.setAttribute('aria-label','Open Moment '+(index+1));
+        if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt='';tile.append(img)}
+        else if(item.type==='video'){const thumb=document.createElement('span');thumb.className='moment-video-thumb';thumb.textContent='▶';tile.append(thumb)}
+        else{const quote=document.createElement('span');quote.className='moment-text-thumb';quote.textContent=item.text;tile.append(quote)}
+        const kind=document.createElement('small');kind.textContent=item.type==='text'?'Text':'✦';tile.append(kind);
+        tile.addEventListener('click',()=>openViewer(item));grid.insertBefore(tile,grid.querySelector('.moment-add'));
+      });
+      total.textContent=moments.length+' saved';
+    }
+    document.getElementById('moment-add').addEventListener('click',openModal);
+    document.getElementById('moment-modal-close').addEventListener('click',closeModal);
+    modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});
+    document.getElementById('moment-choose-media').addEventListener('click',()=>fileInput.click());
+    fileInput.addEventListener('change',()=>{pendingFile=fileInput.files&&fileInput.files[0]||null;if(!pendingFile){fileName.textContent='No media selected';return}if(!pendingFile.type.startsWith('image/')&&!pendingFile.type.startsWith('video/')){pendingFile=null;toast('Choose a photo or video');return}if(pendingFile.size>3*1024*1024){pendingFile=null;fileInput.value='';fileName.textContent='No media selected';toast('For now, choose media under 3 MB');return}fileName.textContent=pendingFile.name});
+    document.getElementById('moment-publish').addEventListener('click',()=>{
+      const caption=textInput.value.trim();
+      if(!pendingFile&&!caption){toast('Add a photo, video or some text first');return}
+      const publish=data=>{
+        const item={id:'moment-'+Date.now(),type:pendingFile?(pendingFile.type.startsWith('video/')?'video':'image'):'text',data,text:caption,caption,createdAt:Date.now()};
+        const next=[item,...moments];if(!save(next))return;moments=next;render();closeModal();toast('Moment added to your profile ✦');
+      };
+      if(pendingFile){const reader=new FileReader();reader.onload=()=>publish(String(reader.result));reader.onerror=()=>toast('Could not read that file. Try again.');reader.readAsDataURL(pendingFile)}
+      else publish('');
+    });
+    document.getElementById('moment-viewer-close').addEventListener('click',()=>{const viewer=document.getElementById('moment-viewer');const video=viewer.querySelector('video');if(video)video.pause();viewer.hidden=true});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!modal.hidden)closeModal();document.getElementById('moment-viewer').hidden=true}});
+    render();
+    window.socialinkAddMoment=()=>openModal;
   })();
 
   // Give Reels an immersive full-screen mode while preserving the app shell elsewhere.
@@ -6119,6 +6196,37 @@ html body .post-actions .action.like:not(.liked) .home-like svg path{fill:curren
 html body .post-actions .action.save.saved .home-save svg path:first-child{fill:rgba(243,201,107,.28)!important;stroke:#f1c96e!important}
 html body .post-actions .action.save:not(.saved) .home-save svg path:first-child{fill:rgba(243,201,107,.10)!important;stroke:currentColor!important}
 html body .post-actions .action.save.saved .home-save svg path:last-child{stroke:#f1c96e!important}
+</style>
+
+<style id="socialink-moments">
+.moments-section{padding:15px 14px 17px;border-bottom:1px solid rgba(255,255,255,.07)}
+.moments-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.moments-heading strong{font-size:14px;color:#F7FBFD;font-weight:850}
+.moments-heading span{font-size:10px;color:#a99db7}
+.moments-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.moment-tile{position:relative;aspect-ratio:1/1;min-width:0;overflow:hidden;border:1px solid rgba(190,160,220,.18);border-radius:13px;background:linear-gradient(145deg,#241a38,#11101e);padding:0;color:#F7FBFD;text-align:left}
+.moment-tile>img{width:100%;height:100%;object-fit:cover;display:block}
+.moment-tile>small{position:absolute;right:5px;bottom:5px;padding:3px 5px;border-radius:6px;background:rgba(5,5,12,.7);font-size:9px;color:#f4e6c2}
+.moment-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px dashed rgba(193,155,244,.5);background:linear-gradient(145deg,rgba(112,72,158,.22),rgba(18,15,29,.95));color:#d8c2f6}
+.moment-add>span{font-size:29px;line-height:1}.moment-add>small{position:static;background:none;font-size:10px;color:#d8c2f6}
+.moment-video-thumb{display:grid;place-items:center;width:100%;height:100%;font-size:25px;color:#f3d27b;background:radial-gradient(circle,rgba(155,108,220,.45),transparent 60%)}
+.moment-text-thumb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:9px;text-align:center;font-size:10px;line-height:1.35;overflow:hidden;background:radial-gradient(circle at top,rgba(124,80,180,.5),transparent 75%)}
+.moment-modal,.moment-viewer{position:fixed;inset:0;z-index:10070;background:rgba(3,3,10,.86);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px}
+.moment-modal[hidden],.moment-viewer[hidden]{display:none!important}
+.moment-modal-card{position:relative;width:min(100%,440px);padding:23px 18px 18px;border:1px solid rgba(193,155,244,.28);border-radius:22px;background:linear-gradient(150deg,#211735,#0e0d19);color:#F7FBFD}
+.moment-modal-card h2{margin:0 30px 5px 0;font-size:20px}.moment-modal-card p{margin:0 0 15px;color:#bdb1cb;font-size:12px}
+.moment-modal-close,.moment-viewer>button{position:absolute;top:12px;right:14px;border:0;background:transparent;color:#F7FBFD;font-size:28px}
+#moment-text{width:100%;min-height:110px;resize:vertical;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:#100d1b;color:#F7FBFD;padding:12px;font:inherit;font-size:13px;outline:none}
+.moment-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.moment-modal-actions button{min-height:45px;border:1px solid rgba(190,150,255,.22);border-radius:12px;background:rgba(255,255,255,.06);color:#F7FBFD;font-size:12px;font-weight:750}
+.moment-modal-actions .moment-publish{background:linear-gradient(135deg,#f3d27b,#c18b42);color:#21162a;border:0}
+.moment-file-name{margin-top:9px;color:#bdb1cb;font-size:10px;overflow-wrap:anywhere}
+.moment-viewer{flex-direction:column;gap:15px}
+#moment-viewer-content{width:min(100%,480px);height:min(72vh,680px);display:grid;place-items:center}
+#moment-viewer-content img,#moment-viewer-content video{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
+#moment-viewer-caption{max-width:440px;color:#F7FBFD;text-align:center;font-size:13px;white-space:pre-wrap}
+.moment-viewer-text{width:100%;padding:35px 22px;border:1px solid rgba(243,201,107,.22);border-radius:20px;background:radial-gradient(circle at top,rgba(127,79,177,.45),transparent 75%),#151025;color:#F7FBFD;text-align:center;font-size:22px;font-weight:800;overflow-wrap:anywhere}
+@media(max-width:380px){.moments-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}}
 </style>
 
 </body>
