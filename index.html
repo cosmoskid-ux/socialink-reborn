@@ -6463,8 +6463,9 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
    fonts.forEach(([name,font])=>button(name,()=>{v.font=font;apply();show('font')},v.font===font));
    const hint=document.createElement('span');hint.className='type-hint';hint.textContent='Choose a font category; preview updates immediately.';panel.append(hint);
   }else if(tab==='colour'){
-   const colours=['#F7FBFD','#D6B45D','#A982E8','#73D5E8','#FF8BB8','#111827'];
-   colours.forEach(c=>button('● '+c,()=>{v.colour=c;apply();show('colour')},v.colour===c));
+   const colours=[['Arctic Pearl','#F7FBFD'],['Royal Gold','#D6B45D'],['Galaxy Purple','#A982E8'],['Cosmic Cyan','#73D5E8'],['Rose Pink','#FF8BB8'],['Midnight','#111827']];
+   const swatches=document.createElement('div');swatches.className='socialink-colour-swatches';
+   colours.forEach(([name,c])=>{const sw=document.createElement('button');sw.type='button';sw.className='socialink-colour-swatch';sw.title=name;sw.setAttribute('aria-label',name);sw.style.background=c;sw.classList.toggle('active',v.colour===c);sw.addEventListener('click',()=>{v.colour=c;apply();show('colour')});swatches.append(sw)});panel.append(swatches);
    const picker=document.createElement('input');picker.type='color';picker.value=v.colour||'#F7FBFD';picker.setAttribute('aria-label','Custom text colour');picker.addEventListener('input',()=>{v.colour=picker.value;apply()});panel.append(picker);
    button('Galaxy gradient',()=>{v.colour='#d6b45d';v.textBackground='linear-gradient(90deg,#8d62d4,#65cde0,#e4bd68)';apply()});
   }else if(tab==='design'){
@@ -6760,6 +6761,21 @@ document.addEventListener('socialink-moment-text-position-sync',()=>{input.style
 #moment-modal .moment-text-entry #moment-overlay-text:not([readonly]){pointer-events:auto!important}
 #moment-modal .moment-text-entry.moment-text-finished .socialink-type-toolbar,
 #moment-modal .moment-text-entry.moment-text-finished .moment-font-strip{opacity:.82}
+
+/* Finish: render clean text on the media with no selection box. */
+#moment-modal .moment-canvas-text-layer,
+#moment-modal .moment-canvas-text-layer.selected{
+ border:0!important;outline:0!important;box-shadow:none!important;
+ background:transparent!important;border-radius:0!important;
+}
+#moment-modal .moment-canvas-text-layer.selected{background:transparent!important}
+#moment-modal .socialink-colour-swatches{display:grid!important;grid-template-columns:repeat(6,minmax(30px,1fr))!important;gap:9px!important;align-items:center!important}
+#moment-modal .socialink-colour-swatch{
+ width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+ padding:0!important;border-radius:50%!important;border:2px solid rgba(247,251,253,.68)!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.28)!important;font-size:0!important;color:transparent!important;
+}
+#moment-modal .socialink-colour-swatch.active{outline:2px solid #F7FBFD!important;outline-offset:3px!important}
 </style>
 
 <script id="socialink-canvas-tap-dismiss-controls">
