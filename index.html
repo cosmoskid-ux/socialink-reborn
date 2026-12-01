@@ -2313,8 +2313,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
-    document.getElementById('moment-text-tool').addEventListener('click',()=>{const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;document.dispatchEvent(new Event('socialink-moment-text-position-sync'));requestAnimationFrame(()=>{textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n)})});
-    document.getElementById('moment-text-done').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=true;updateStage()});
+    document.getElementById('moment-text-tool').addEventListener('click',()=>{const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;document.dispatchEvent(new Event('socialink-moment-text-position-sync'));textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';requestAnimationFrame(()=>{textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n)})});
+    document.getElementById('moment-text-done').addEventListener('click',()=>{textInput.blur();textInput.readOnly=true;document.getElementById('moment-text-done').textContent='Edit';updateStage()});
+    textInput.addEventListener('click',()=>{if(textInput.readOnly){textInput.readOnly=false;textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n);document.getElementById('moment-text-done').textContent='Done'}});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
     fileInput.addEventListener('change',()=>{chooseMedia(fileInput.files&&fileInput.files[0]);fileInput.value=''});
