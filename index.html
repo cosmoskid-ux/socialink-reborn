@@ -5485,6 +5485,63 @@ body>#games-panel .socialink-subscreen-head,
 body>#rooms-panel .socialink-subscreen-head,
 body>#education-panel .socialink-subscreen-head{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 </style>
+<script id="socialink-pencil-capture-fix">
+(function(){
+  if(window.__socialinkPencilCaptureFix)return;
+  window.__socialinkPencilCaptureFix=true;
+  document.addEventListener('click',function(event){
+    const button=event.target&&event.target.closest?event.target.closest('#note-pencil-toggle'):null;
+    if(!button)return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    const drawer=document.getElementById('note-tools-drawer');
+    if(!drawer)return;
+    const opening=drawer.hidden;
+    drawer.hidden=!opening;
+    button.setAttribute('aria-expanded',String(opening));
+    button.setAttribute('aria-label',opening?'Close note editing tools':'Open note editing tools');
+    if(opening){
+      drawer.style.setProperty('display','grid','important');
+      drawer.style.setProperty('pointer-events','auto','important');
+    }else{
+      drawer.style.removeProperty('display');
+    }
+  },true);
+  document.addEventListener('pointerdown',function(event){
+    if(event.target&&event.target.closest&&event.target.closest('#note-pencil-toggle')){
+      event.stopPropagation();
+    }
+  },true);
+})();
+</script>
+<style id="socialink-pencil-tap-fix">
+#note-pencil-toggle{
+  -webkit-tap-highlight-color:transparent!important;
+  touch-action:manipulation!important;
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:2147483001!important;
+  background:rgba(111,76,157,.24)!important;
+  color:#F7FBFD!important;
+  border:1px solid rgba(243,201,107,.48)!important;
+  outline:none!important;
+}
+#note-pencil-toggle:focus,
+#note-pencil-toggle:active{
+  background:rgba(111,76,157,.38)!important;
+  color:#F7FBFD!important;
+  outline:none!important;
+  box-shadow:0 0 0 2px rgba(243,201,107,.16)!important;
+}
+#thought-compose,#thought-compose *{
+  -webkit-tap-highlight-color:transparent!important;
+}
+#thought-compose .note-editor-top,
+#thought-compose .note-pencil-toggle{pointer-events:auto!important}
+#note-tools-drawer[hidden]{display:none!important}
+#note-tools-drawer:not([hidden]){pointer-events:auto!important}
+</style>
 </body>
 </html>
 
