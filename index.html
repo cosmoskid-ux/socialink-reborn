@@ -2217,17 +2217,17 @@ body .thought-preview .note-public-stats b{display:none!important}
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
     const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try a smaller photo or video.');return false}};
     const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
-    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',previewMode=false,textX=50,textY=50;let publishMode=false;
+    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',previewMode=false,textX=50,textY=50,textLayers=[],activeTextLayerId=null;let publishMode=false;
     function showWorkspace(){startScreen.hidden=true;workspace.hidden=false;document.getElementById('moment-step-label').textContent=previewMode?'PREVIEW':'EDIT'}
     let momentHistory=[],momentRedo=[],momentLastState=null,momentClosingFromPop=false;
-    function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,text:textInput.value,textX,textY}}
+    function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,text:textInput.value,textX,textY,textLayers:JSON.parse(JSON.stringify(textLayers)),activeTextLayerId}}
     function momentStateKey(v){return JSON.stringify(v)}
     function recordMomentState(){const now=momentSnapshot();if(momentLastState&&momentStateKey(now)!==momentStateKey(momentLastState)){momentHistory.push(momentLastState);if(momentHistory.length>60)momentHistory.shift();momentRedo=[]}momentLastState=now;syncMomentHistoryButtons()}
     function syncMomentHistoryButtons(){const u=document.getElementById("moment-undo"),r=document.getElementById("moment-redo");if(u)u.disabled=!momentHistory.length;if(r)r.disabled=!momentRedo.length}
-    function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;textInput.value=v.text;textX=v.textX??50;textY=v.textY??50;momentLastState=v;updateStage();syncMomentHistoryButtons()}
+    function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;textInput.value=v.text;textX=v.textX??50;textY=v.textY??50;textLayers=Array.isArray(v.textLayers)?JSON.parse(JSON.stringify(v.textLayers)):[];activeTextLayerId=v.activeTextLayerId||textLayers[0]?.id||null;momentLastState=v;updateStage();syncMomentHistoryButtons()}
     function closeModal(fromPop=false){
       if(!fromPop&&history.state&&history.state.socialinkMoment){momentClosingFromPop=true;history.back()}
-      modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';previewMode=false;textX=50;textY=50;
+      modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';textLayers=[];activeTextLayerId=null;window.socialinkTypographyStyle={};fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';previewMode=false;textX=50;textY=50;
       fileInput.value='';coverInput.value='';titleInput.value='';textInput.value='';panel.hidden=true;panel.replaceChildren();
       document.getElementById('moment-text-entry').hidden=true;workspace.hidden=true;startScreen.hidden=false;publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-next').hidden=false;document.getElementById('moment-tools').hidden=false;
       document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Share Moment <span>→</span>';momentHistory=[];momentRedo=[];momentLastState=momentSnapshot();syncMomentHistoryButtons();
@@ -2239,33 +2239,35 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(mediaType==='video'){const v=document.createElement('video');v.src=mediaData;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;container.append(v)}
       else{const img=document.createElement('img');img.src=mediaData;img.alt='Moment photo';container.append(img)}
     }
+    function syncActiveMomentText(){const layer=textLayers.find(x=>x.id===activeTextLayerId);if(layer){layer.text=textInput.value;layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{})};}}
+    function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
     function updateStage(){
-      recordMomentState();
+      syncActiveMomentText();recordMomentState();
       stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
       document.getElementById('moment-stage-tint').style.background=themes[themeIndex].tint;
-      stageText.textContent=textInput.value;stageText.style.fontFamily=fonts[fontIndex];stageText.style.background='transparent';
+      renderMomentTextLayers();stageText.style.fontFamily=fonts[fontIndex];stageText.style.background='transparent';
       stageText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
       stageText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';
-      stageText.style.fontSize='25px';stageText.style.left=textX+'%';stageText.style.top=textY+'%';stageText.style.right='auto';stageText.style.transform='translate(-50%,-50%)';stageText.style.display=textInput.value||sticker?'block':'none';
+      stageText.style.fontSize='25px';stageText.style.left=textX+'%';stageText.style.top=textY+'%';stageText.style.right='auto';stageText.style.transform='translate(-50%,-50%)';stageText.style.display=textLayers.some(layer=>layer.text)||sticker?'block':'none';
       stageText.dataset.sticker=sticker;
       applyMedia(finalMedia);finalMedia.style.transform='scale('+zoom+')';finalMedia.style.filter=themes[themeIndex].filter;
       document.getElementById('moment-final-tint').style.background=themes[themeIndex].tint;
       finalStage.style.backgroundColor=background;finalText.textContent=textInput.value+(sticker?' '+sticker:'');finalText.style.fontFamily=fonts[fontIndex];finalText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
-      finalText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';finalText.style.left=textX+'%';finalText.style.top=textY+'%';finalText.style.right='auto';finalText.style.transform='translate(-50%,-50%)';finalText.style.display=textInput.value||sticker?'block':'none';
-      stageText.textContent=textInput.value+(sticker?' '+sticker:'');
+      finalText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';finalText.style.left=textX+'%';finalText.style.top=textY+'%';finalText.style.right='auto';finalText.style.transform='translate(-50%,-50%)';finalText.style.display=textLayers.some(layer=>layer.text)||sticker?'block':'none';
+      renderMomentTextLayers();
     }
     function setPreview(on){previewMode=on;stage.hidden=on;finalStage.hidden=!on;document.getElementById('moment-step-label').textContent=on?'PREVIEW':'EDIT';document.getElementById('moment-swipe-hint').textContent=on?'← Swipe right to edit':'Swipe left to preview →';updateStage()}
     function chooseMedia(file){
       if(!file)return;
       if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){toast('Choose a photo or video');return}
       if(file.size>15*1024*1024){toast('Choose a photo or video under 15 MB');return}
-      pendingFile=file;mediaType=file.type.startsWith('video/')?'video':'image';
+      pendingFile=file;mediaType=file.type.startsWith('video/')?'video':'image';textLayers=[];activeTextLayerId=null;textInput.value='';
       toast("Loading your photo…");
       readFile(file).then(data=>{if(!data)throw new Error("empty media");mediaData=data;applyMedia(stageMedia);applyMedia(finalMedia);showWorkspace();updateStage();momentLastState=momentSnapshot();syncMomentHistoryButtons();const image=stageMedia.querySelector('img');if(image){image.onload=()=>updateStage();image.onerror=()=>{toast("This photo format could not be opened. Try another photo.");mediaData='';startScreen.hidden=false;workspace.hidden=true}}}).catch(()=>{mediaData='';toast("Could not open that photo. Try another image.");startScreen.hidden=false;workspace.hidden=true});
     }
     function openEditor(item){
       editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';textX=item.textX??50;textY=item.textY??50;
-      titleInput.value=item.title||'';textInput.value=item.caption||item.text||'';window.socialinkTypographyStyle=item.typographyStyle||{};
+      titleInput.value=item.title||'';textLayers=Array.isArray(item.textLayers)?JSON.parse(JSON.stringify(item.textLayers)):[];if(!textLayers.length&&(item.caption||item.text))textLayers=[{id:'layer-'+Date.now(),text:item.caption||item.text,x:item.textX??50,y:item.textY??50,style:item.typographyStyle||{font:item.font||fonts[0]}}];activeTextLayerId=textLayers[0]?.id||null;textInput.value=textLayers.find(x=>x.id===activeTextLayerId)?.text||'';window.socialinkTypographyStyle={...(textLayers.find(x=>x.id===activeTextLayerId)?.style||item.typographyStyle||{})};
       document.getElementById('moment-modal-title').textContent='Edit your Moment';publish.innerHTML='Save Changes <span>✓</span>';
       modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");showWorkspace();setPreview(false);updateStage();viewer.hidden=true;
     }
@@ -2313,8 +2315,8 @@ body .thought-preview .note-public-stats b{display:none!important}
     window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
-    document.getElementById('moment-text-tool').addEventListener('click',()=>{const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;document.dispatchEvent(new Event('socialink-moment-text-position-sync'));textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';requestAnimationFrame(()=>{textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n)})});
-    document.getElementById('moment-text-done').addEventListener('click',()=>{textInput.blur();textInput.readOnly=true;document.getElementById('moment-text-done').textContent='Edit';updateStage()});
+    document.getElementById('moment-text-tool').addEventListener('click',()=>{syncActiveMomentText();const entry=document.getElementById('moment-text-entry');entry.hidden=false;panel.hidden=true;const layer={id:'text-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:'',x:50,y:50,style:{...(window.socialinkTypographyStyle||{})}};textLayers.push(layer);activeTextLayerId=layer.id;textInput.value='';textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>{textInput.focus();textInput.setSelectionRange(0,0)})});
+    document.getElementById('moment-text-done').addEventListener('click',()=>{syncActiveMomentText();textInput.blur();textInput.readOnly=true;document.getElementById('moment-text-done').textContent='Add another text';updateStage()});
     textInput.addEventListener('click',()=>{if(textInput.readOnly){textInput.readOnly=false;textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n);document.getElementById('moment-text-done').textContent='Done'}});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
@@ -2341,7 +2343,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     publish.addEventListener('click',async()=>{
       const caption=textInput.value.trim(),destination=document.querySelector('input[name="moment-destination"]:checked')?.value||'new';const title=destination==='existing'?document.getElementById('moment-existing-select').value:titleInput.value.trim();
       if(!mediaData&&!caption){toast('Choose a photo or video to get started');return}if(publishMode&&!title){toast(destination==='existing'?'Choose an existing Moment':'Give your new Moment a name');return}
-      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
+      syncActiveMomentText();const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
       const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
       if(!save(next))return;moments=next;render();closeModal();toast(editingId?'Moment updated ✦':'Moment added to your profile ✦');
     });
@@ -6599,8 +6601,24 @@ document.addEventListener('socialink-moment-text-position-sync',()=>{input.style
 #moment-modal .moment-tool-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#100d1c!important}
 </style>
 <script id="socialink-moments-tap-to-dismiss">
-(()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage'),panel=document.getElementById('moment-tool-panel'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text');if(!modal||!stage||!panel||!entry||!input)return;
-stage.addEventListener('click',e=>{if(e.target.closest('#moment-overlay-text'))return;if(!panel.hidden){panel.hidden=true;return}if(!entry.hidden){input.blur();entry.hidden=true;input.readOnly=false;const done=document.getElementById('moment-text-done');if(done)done.textContent='Done';}});
-modal.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('moment-tool-panel'))return;if(e.target.closest('.moment-tool'))return;if(!panel.hidden&&!e.target.closest('.moment-tool-panel'))panel.hidden=true;});
-})();
+(()=>{const entry=document.getElementById("moment-text-entry");if(!entry)return;/* The text editor stays open until the user deliberately closes the studio. */})();
+</script>
+<style id="socialink-live-preview-canvas">
+#moment-modal .moment-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#moment-modal .moment-stage,#moment-modal .moment-final-stage{filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important}
+#moment-modal .moment-stage-text,#moment-modal .moment-final-text{position:absolute!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;transform:none!important;margin:0!important;padding:0!important;pointer-events:none!important;display:block!important}
+#moment-modal .moment-canvas-text-layer{position:absolute;max-width:86%;min-width:12%;transform:translate(-50%,-50%);white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;font-size:28px;line-height:1.2;font-weight:800;padding:3px 6px;border:1px solid transparent;border-radius:8px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:move}
+#moment-modal .moment-canvas-text-layer.selected{border-color:rgba(220,190,255,.65);background-color:rgba(25,17,39,.12)}
+#moment-modal .moment-text-entry:not([hidden]){position:absolute!important;z-index:70!important;left:76px!important;right:12px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 10px)!important;inset-inline:auto 12px!important;width:auto!important;height:auto!important;max-height:48vh!important;display:flex!important;flex-direction:column!important;gap:7px!important;overflow:auto!important;padding:10px!important;border:1px solid rgba(211,184,247,.24)!important;border-radius:18px!important;background:rgba(12,9,23,.96)!important;box-shadow:0 12px 34px rgba(0,0,0,.4)!important;backdrop-filter:none!important;pointer-events:auto!important}
+#moment-modal .moment-text-entry label{display:none!important}
+#moment-modal .moment-font-strip{position:static!important;inset:auto!important;width:100%!important;min-height:0!important;max-height:42px!important;padding:3px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#moment-modal .socialink-type-toolbar{position:static!important;display:flex!important;flex:0 0 auto!important;margin:0!important;padding:2px!important}
+#moment-modal .socialink-type-panel{position:static!important;max-height:130px!important;overflow:auto!important;margin:0!important}
+#moment-modal #moment-overlay-text{position:static!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:68px!important;min-height:68px!important;max-height:110px!important;resize:vertical!important;padding:11px 12px!important;border:1px solid rgba(200,174,234,.22)!important;border-radius:12px!important;background:#191326!important;color:#F7FBFD!important;text-align:left!important;font-size:16px!important;line-height:1.35!important;text-shadow:none!important;pointer-events:auto!important}
+#moment-modal .moment-text-entry-foot{position:static!important;inset:auto!important;transform:none!important;width:100%!important;box-sizing:border-box!important;padding:0!important;border:0!important;background:transparent!important;backdrop-filter:none!important}
+#moment-modal .moment-text-entry-foot span{font-size:10px!important}
+@media(max-width:380px){#moment-modal .moment-text-entry:not([hidden]){left:64px!important;right:7px!important;padding:8px!important}}
+</style>
+<script id="socialink-live-preview-canvas-events">
+(()=>{const input=document.getElementById('moment-overlay-text');if(!input)return;document.addEventListener('socialink-typography-style-change',()=>{if(!input.value)return;input.dispatchEvent(new Event('input',{bubbles:true}))});})();
 </script>
