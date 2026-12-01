@@ -3470,8 +3470,9 @@ body.socialink-profile-open #profile-screen{
     if(profile)profile.hidden=false;
     window.scrollTo(0,0);
   }
+  // Use click only: touch pointerup is followed by a synthesized click on mobile.
+  // Registering both caused My Page to open twice and compete with main navigation.
   document.addEventListener('click',openMyPage,true);
-  document.addEventListener('pointerup',openMyPage,true);
 })();
 </script>
 
