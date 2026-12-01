@@ -6417,7 +6417,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 </script>
 
 <style id="socialink-typography-studio-v1">
-#moment-modal .socialink-type-toolbar{display:flex;gap:7px;overflow-x:auto;padding:7px 2px;margin:7px 0;scrollbar-width:none;pointer-events:auto}
+#moment-modal .socialink-type-toolbar{pointer-events:auto;display:flex;gap:7px;overflow-x:auto;padding:7px 2px;margin:7px 0;scrollbar-width:none;pointer-events:auto}
 #moment-modal .socialink-type-toolbar button{flex:0 0 auto;border:1px solid rgba(191,158,239,.25);border-radius:999px;padding:8px 13px;background:#171126;color:#F7FBFD;font-size:11px;font-weight:800}
 #moment-modal .socialink-type-toolbar button.active{background:linear-gradient(120deg,#563779,#302044);border-color:#c6a4ed;color:#fff}
 #moment-modal .socialink-type-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin:5px 0 9px;border:1px solid rgba(191,158,239,.2);border-radius:14px;background:#100d1c;pointer-events:auto}
@@ -6464,7 +6464,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
    const colours=['#F7FBFD','#D6B45D','#A982E8','#73D5E8','#FF8BB8','#111827'];
    colours.forEach(c=>button('● '+c,()=>{v.colour=c;apply();show('colour')},v.colour===c));
    const picker=document.createElement('input');picker.type='color';picker.value=v.colour||'#F7FBFD';picker.setAttribute('aria-label','Custom text colour');picker.addEventListener('input',()=>{v.colour=picker.value;apply()});panel.append(picker);
-   button('Galaxy gradient',()=>{v.colour=' #d6b45d';v.textBackground='linear-gradient(90deg,#8d62d4,#65cde0,#e4bd68)';apply()});
+   button('Galaxy gradient',()=>{v.colour='#d6b45d';v.textBackground='linear-gradient(90deg,#8d62d4,#65cde0,#e4bd68)';apply()});
   }else if(tab==='design'){
    button('Bold',()=>{v.bold=!v.bold;apply();show('design')},!!v.bold);
    button('Italic',()=>{v.italic=!v.italic;apply();show('design')},!!v.italic);
@@ -6481,7 +6481,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
  };
  toolbar.addEventListener('click',e=>{const b=e.target.closest('[data-type-tab]');if(!b)return;show(b.dataset.typeTab)});
  input.addEventListener('input',apply);
- document.addEventListener('socialink-moment-font-select',e=>{v=state();v.font=fonts[Math.min(7,e.detail.index)]?.[1]||fonts[0][1];apply()});
+ document.addEventListener('socialink-moment-font-select',e=>{const v=state();v.font=fonts[Math.min(7,e.detail.index)]?.[1]||fonts[0][1];apply()});
  const originalDone=document.getElementById('moment-text-done');
  if(originalDone)originalDone.addEventListener('click',()=>{apply();panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'))});
  const obs=new MutationObserver(()=>{if(!entry.hidden)apply()});obs.observe(entry,{attributes:true,attributeFilter:['hidden']});
