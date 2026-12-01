@@ -1993,16 +1993,47 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
   });
   // Home feed likes and saves persist on this device between visits.
+  const readHomeSet=name=>{try{return new Set(JSON.parse(localStorage.getItem(name)||'[]'))}catch(e){return new Set()}};
+  const writeHomeSet=(name,set)=>{try{localStorage.setItem(name,JSON.stringify([...set]))}catch(e){toast('Could not save this change in this browser')}};
+  const likedHomePosts=readHomeSet('socialink-home-liked');
+  const savedHomePosts=readHomeSet('socialink-home-saved');
   document.querySelectorAll('.feed .post').forEach((post,index)=>{
     const key='home-post-'+index;
+    post.id=key;
     const like=post.querySelector('.post-actions .like');
     const save=post.querySelector('.post-actions .save');
-    const readSet=name=>{try{return new Set(JSON.parse(localStorage.getItem(name)||'[]'))}catch(e){return new Set()}};
-    const writeSet=(name,set)=>{try{localStorage.setItem(name,JSON.stringify([...set]))}catch(e){toast('Could not save this change in this browser')}};
-    const liked=readSet('socialink-home-liked');
-    const saved=readSet('socialink-home-saved');
-    if(like){const on=liked.has(key);like.classList.toggle('liked',on);like.setAttribute('aria-pressed',String(on));like.querySelector('.count')?.setAttribute('data-base-count',like.querySelector('.count')?.textContent||'0');like.addEventListener('click',()=>{const active=!like.classList.contains('liked');like.classList.toggle('liked',active);like.setAttribute('aria-pressed',String(active));const count=like.querySelector('.count');if(count){const base=Number(count.dataset.baseCount||count.textContent||0);count.textContent=base+(active?1:0)}if(active)liked.add(key);else liked.delete(key);writeSet('socialink-home-liked',liked)})}
-    if(save){const on=saved.has(key);save.classList.toggle('saved',on);save.setAttribute('aria-pressed',String(on));const label=save.querySelector(':scope > span:not(.ico)');if(label)label.textContent=on?'Saved':'Save';save.addEventListener('click',()=>{const active=!save.classList.contains('saved');save.classList.toggle('saved',active);save.setAttribute('aria-pressed',String(active));if(label)label.textContent=active?'Saved':'Save';if(active)saved.add(key);else saved.delete(key);writeSet('socialink-home-saved',saved);toast(active?'Post saved':'Post removed from saved')})}
+    if(like){
+      const count=like.querySelector('.count');
+      const base=count?Number(count.textContent)||0:0;
+      const on=likedHomePosts.has(key);
+      like.classList.toggle('liked',on);
+      like.setAttribute('aria-pressed',String(on));
+      if(count){count.dataset.baseCount=String(base);count.textContent=String(base+(on?1:0))}
+      like.addEventListener('click',()=>{
+        const active=!likedHomePosts.has(key);
+        if(active)likedHomePosts.add(key);else likedHomePosts.delete(key);
+        like.classList.toggle('liked',active);
+        like.setAttribute('aria-pressed',String(active));
+        if(count)count.textContent=String(base+(active?1:0));
+        writeHomeSet('socialink-home-liked',likedHomePosts);
+      });
+    }
+    if(save){
+      const on=savedHomePosts.has(key);
+      const label=save.querySelector(':scope > span:not(.ico)');
+      save.classList.toggle('saved',on);
+      save.setAttribute('aria-pressed',String(on));
+      if(label)label.textContent=on?'Saved':'Save';
+      save.addEventListener('click',()=>{
+        const active=!savedHomePosts.has(key);
+        if(active)savedHomePosts.add(key);else savedHomePosts.delete(key);
+        save.classList.toggle('saved',active);
+        save.setAttribute('aria-pressed',String(active));
+        if(label)label.textContent=active?'Saved':'Save';
+        writeHomeSet('socialink-home-saved',savedHomePosts);
+        toast(active?'Post saved':'Post removed from saved');
+      });
+    }
   });
 
   const starterComments=[
