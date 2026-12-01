@@ -1810,30 +1810,36 @@ body .thought-preview .note-public-stats b{display:none!important}
   <input id="moment-file-input" type="file" accept="image/*,video/*" hidden aria-label="Choose a Moment photo or video">
   <input id="moment-cover-input" type="file" accept="image/*" hidden aria-label="Choose a Moment cover image">
   <div class="moment-modal" id="moment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="moment-modal-title">
-    <div class="moment-modal-card">
-      <button type="button" class="moment-modal-close" id="moment-modal-close" aria-label="Close">×</button>
-      <div class="moment-editor-head"><div><span class="moment-kicker">YOUR PROFILE • MOMENTS</span><h2 id="moment-modal-title">Create a Moment</h2><p>A little memory worth sharing.</p></div><button type="button" class="moment-modal-close" id="moment-modal-close" aria-label="Close">×</button></div>
-      <div class="moment-live-preview" id="moment-live-preview" aria-label="Moment preview"><span class="moment-preview-placeholder">Your Moment preview appears here</span><strong id="moment-preview-title"></strong><span id="moment-preview-text"></span></div>
-      <div class="moment-media-row"><button type="button" id="moment-choose-media" class="moment-secondary-action"><span>＋</span><b>Add photo or video</b><small id="moment-file-name">Nothing selected yet</small></button><button type="button" id="moment-choose-cover" class="moment-secondary-action"><span>✦</span><b>Choose cover</b><small id="moment-cover-name">Optional</small></button></div>
-      <label class="moment-field-label" for="moment-title">Title <small>OPTIONAL</small></label>
-      <input id="moment-title" maxlength="60" placeholder="Give this Moment a name" aria-label="Moment title">
-      <label class="moment-field-label" for="moment-text">Your moment</label>
-      <textarea id="moment-text" maxlength="500" placeholder="Write a thought..."></textarea>
-      <details class="moment-customise"><summary><span>✧</span> Personalise your Moment <small>Colours & fonts</small></summary>
-        <div class="moment-style-row">
-          <label>Background
-            <select id="moment-background" aria-label="Moment background colour">
-              <option value="#17142b">Galaxy</option><option value="#253b68">Ocean blue</option><option value="#633c75">Violet</option><option value="#8b405c">Rose</option><option value="#27645f">Emerald</option><option value="#8a6330">Golden</option><option value="#f0e6d2">Pearl</option><option value="#20252c">Slate</option>
-            </select>
-          </label>
-          <label>Font
-            <select id="moment-font" aria-label="Moment font">
-              <option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Trebuchet MS', sans-serif">Trebuchet MS</option><option value="'Courier New', monospace">Courier New</option>
-            </select>
-          </label>
+    <div class="moment-modal-card moment-studio-card">
+      <div class="moment-studio-head"><button type="button" class="moment-modal-close" id="moment-modal-close" aria-label="Close">×</button><div><span class="moment-kicker">SOCIALINK • MOMENTS STUDIO</span><h2 id="moment-modal-title">Create a Moment</h2></div><span class="moment-step-label" id="moment-step-label">EDIT</span></div>
+      <div class="moment-start-screen" id="moment-start-screen"><div class="moment-start-icon">✦</div><strong>Select a photo or video to get started</strong><span>Your Moment begins with a memory from your gallery.</span><button type="button" id="moment-start-pick">Choose from gallery</button></div>
+      <div class="moment-workspace" id="moment-workspace" hidden>
+        <div class="moment-stage-wrap">
+          <div class="moment-stage" id="moment-stage">
+            <div class="moment-stage-media" id="moment-stage-media"></div>
+            <div class="moment-stage-tint" id="moment-stage-tint"></div>
+            <div class="moment-stage-text" id="moment-stage-text"></div>
+            <button type="button" class="moment-a-tool" id="moment-a-tool" aria-label="Add text to Moment"><span>A</span></button>
+            <span class="moment-swipe-hint" id="moment-swipe-hint">Swipe left to preview →</span>
+          </div>
+          <div class="moment-final-stage" id="moment-final-stage" hidden>
+            <div class="moment-final-media" id="moment-final-media"></div><div class="moment-final-tint" id="moment-final-tint"></div>
+            <div class="moment-final-text" id="moment-final-text"></div><span class="moment-final-label">MOMENT PREVIEW</span>
+          </div>
         </div>
-      </details>
-      <button type="button" id="moment-publish" class="moment-publish moment-share-button">Share Moment <span>→</span></button>
+        <div class="moment-text-entry" id="moment-text-entry" hidden><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Drag is coming later • text appears on your Moment</span><button type="button" id="moment-text-done">Done</button></div></div>
+        <div class="moment-tools" id="moment-tools">
+          <button type="button" class="moment-tool" id="moment-font-tool"><span>Aa</span><small>Font</small></button>
+          <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
+          <button type="button" class="moment-tool" id="moment-sticker-tool"><span>☺</span><small>Stickers</small></button>
+          <button type="button" class="moment-tool" id="moment-ratio-tool"><span>⤢</span><small>Ratio</small></button>
+          <button type="button" class="moment-tool" id="moment-background-tool"><span>◐</span><small>Background</small></button>
+        </div>
+        <div class="moment-tool-panel" id="moment-tool-panel" hidden></div>
+        <label class="moment-title-label" for="moment-title">Moment title <small>OPTIONAL</small></label>
+        <input id="moment-title" maxlength="60" placeholder="Give this Moment a name" aria-label="Moment title">
+        <div class="moment-studio-footer"><button type="button" id="moment-publish" class="moment-publish moment-share-button">Share Moment <span>→</span></button></div>
+      </div>
     </div>
   </div>
   <div class="moment-viewer" id="moment-viewer" hidden role="dialog" aria-modal="true" aria-label="View Moment">
@@ -2196,59 +2202,76 @@ body .thought-preview .note-public-stats b{display:none!important}
     }));
   })();
 
-  // Moments: locally saved photo, video and styled text Moments with edit/delete controls.
+  // Moments Studio: gallery-first editor with text, themes, stickers, zoom and backgrounds.
   (function(){
     const grid=document.getElementById('moments-grid'),modal=document.getElementById('moment-modal');
-    const fileInput=document.getElementById('moment-file-input'),coverInput=document.getElementById('moment-cover-input'),textInput=document.getElementById('moment-text');
-    const titleInput=document.getElementById('moment-title'),backgroundInput=document.getElementById('moment-background'),fontInput=document.getElementById('moment-font');
-    const fileName=document.getElementById('moment-file-name'),coverName=document.getElementById('moment-cover-name'),total=document.getElementById('moments-total');
-    const preview=document.getElementById('moment-live-preview'),previewTitle=document.getElementById('moment-preview-title'),previewText=document.getElementById('moment-preview-text'),previewPlaceholder=preview.querySelector('.moment-preview-placeholder');
-    const publishButton=document.getElementById('moment-publish');
+    const fileInput=document.getElementById('moment-file-input'),coverInput=document.getElementById('moment-cover-input');
+    const titleInput=document.getElementById('moment-title'),textInput=document.getElementById('moment-overlay-text');
+    const startScreen=document.getElementById('moment-start-screen'),workspace=document.getElementById('moment-workspace');
+    const stage=document.getElementById('moment-stage'),stageMedia=document.getElementById('moment-stage-media'),stageText=document.getElementById('moment-stage-text');
+    const finalStage=document.getElementById('moment-final-stage'),finalMedia=document.getElementById('moment-final-media'),finalText=document.getElementById('moment-final-text');
+    const panel=document.getElementById('moment-tool-panel'),total=document.getElementById('moments-total'),publish=document.getElementById('moment-publish');
     const viewer=document.getElementById('moment-viewer');
+    const fonts=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
+    const fontNames=['Classic','Editorial','Times','Clean','Rounded','Typewriter'];
+    const themes=[{name:'Original',tint:'transparent',filter:'none'},{name:'Dream',tint:'rgba(111,73,160,.22)',filter:'saturate(1.15)'},{name:'Warm',tint:'rgba(190,105,55,.2)',filter:'sepia(.16) saturate(1.15)'},{name:'Cool',tint:'rgba(52,110,170,.2)',filter:'saturate(.9) hue-rotate(8deg)'},{name:'Midnight',tint:'rgba(8,8,30,.34)',filter:'brightness(.82)'}];
+    const backgrounds=['#17142b','#253b68','#633c75','#8b405c','#27645f','#8a6330','#f0e6d2','#20252c','#000000'];
+    const stickers=['✨','❤️','⭐','🦋','🌸','🔥','☁️','🌙','💫','🎉','🌈','🫶'];
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
-    const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try smaller media or a smaller cover.');return false}};
-    const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file)});
-    let moments=read(),pendingFile=null,pendingCover=null,editingId=null,editingItem=null,viewingId=null;
-    function syncPreview(){
-      preview.style.background=backgroundInput.value;preview.style.fontFamily=fontInput.value;
-      previewTitle.textContent=titleInput.value.trim();previewText.textContent=textInput.value.trim();
-      previewPlaceholder.hidden=!!(previewTitle.textContent||previewText.textContent||pendingFile||pendingCover||(editingItem&&(editingItem.data||editingItem.cover)));
-      const visual=preview.dataset.cover||(pendingFile&&pendingFile.type.startsWith('image/')?preview.dataset.media:(!pendingFile&&editingItem?(editingItem.cover||(editingItem.type==='image'?editingItem.data:'')):'')); 
-      preview.style.backgroundImage=visual?'linear-gradient(rgba(8,7,18,.22),rgba(8,7,18,.62)),url("'+visual+'")':'none';
-      if(pendingFile&&pendingFile.type.startsWith('video/')&&!previewTitle.textContent&&!previewText.textContent)previewPlaceholder.textContent='Video selected • ready to share';
-      else previewPlaceholder.textContent='Your Moment preview appears here';
-    }
+    const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try a smaller photo or video.');return false}};
+    const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
+    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',previewMode=false;
+    function showWorkspace(){startScreen.hidden=true;workspace.hidden=false;document.getElementById('moment-step-label').textContent=previewMode?'PREVIEW':'EDIT'}
     function closeModal(){
-      modal.hidden=true;pendingFile=null;pendingCover=null;editingId=null;editingItem=null;
-      fileInput.value='';coverInput.value='';textInput.value='';titleInput.value='';
-      backgroundInput.value='#17142b';fontInput.selectedIndex=0;fileName.textContent='Nothing selected yet';coverName.textContent='Optional';
-      preview.dataset.cover='';preview.dataset.media='';preview.style.backgroundImage='none';
-      publishButton.innerHTML='Share Moment <span>→</span>';
-      document.getElementById('moment-modal-title').textContent='Create a Moment';
+      modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';previewMode=false;
+      fileInput.value='';coverInput.value='';titleInput.value='';textInput.value='';panel.hidden=true;panel.replaceChildren();
+      document.getElementById('moment-text-entry').hidden=true;workspace.hidden=true;startScreen.hidden=false;
+      document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Share Moment <span>→</span>';
     }
-    function openModal(){editingId=null;editingItem=null;modal.hidden=false;syncPreview();titleInput.focus()}
+    function openModal(){closeModal();modal.hidden=false}
+    function applyMedia(container){
+      container.replaceChildren();
+      if(!mediaData)return;
+      if(mediaType==='video'){const v=document.createElement('video');v.src=mediaData;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;container.append(v)}
+      else{const img=document.createElement('img');img.src=mediaData;img.alt='Moment photo';container.append(img)}
+    }
+    function updateStage(){
+      stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
+      document.getElementById('moment-stage-tint').style.background=themes[themeIndex].tint;
+      stageText.textContent=textInput.value;stageText.style.fontFamily=fonts[fontIndex];stageText.style.background='transparent';
+      stageText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
+      stageText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';
+      stageText.style.fontSize='25px';stageText.style.display=textInput.value||sticker?'block':'none';
+      stageText.dataset.sticker=sticker;
+      applyMedia(finalMedia);finalMedia.style.transform='scale('+zoom+')';finalMedia.style.filter=themes[themeIndex].filter;
+      document.getElementById('moment-final-tint').style.background=themes[themeIndex].tint;
+      finalStage.style.backgroundColor=background;finalText.textContent=textInput.value+(sticker?' '+sticker:'');finalText.style.fontFamily=fonts[fontIndex];finalText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
+      finalText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';finalText.style.display=textInput.value||sticker?'block':'none';
+      stageText.textContent=textInput.value+(sticker?' '+sticker:'');
+    }
+    function setPreview(on){previewMode=on;stage.hidden=on;finalStage.hidden=!on;document.getElementById('moment-step-label').textContent=on?'PREVIEW':'EDIT';document.getElementById('moment-swipe-hint').textContent=on?'← Swipe right to edit':'Swipe left to preview →';updateStage()}
+    function chooseMedia(file){
+      if(!file)return;
+      if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){toast('Choose a photo or video');return}
+      if(file.size>3*1024*1024){toast('For now, choose media under 3 MB');return}
+      pendingFile=file;mediaType=file.type.startsWith('video/')?'video':'image';
+      readFile(file).then(data=>{mediaData=data;showWorkspace();updateStage();}).catch(()=>toast('Could not open that media'));
+    }
     function openEditor(item){
-      editingId=item.id;editingItem=item;pendingFile=null;pendingCover=null;
-      fileInput.value='';coverInput.value='';fileName.textContent='Keep existing media';coverName.textContent='Keep existing cover';
+      editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';
       titleInput.value=item.title||'';textInput.value=item.caption||item.text||'';
-      backgroundInput.value=item.background||'#17142b';
-      const fontOption=Array.from(fontInput.options).find(o=>o.value===(item.font||'Arial, sans-serif'));fontInput.value=fontOption?fontOption.value:'Arial, sans-serif';
-      preview.dataset.cover='';preview.dataset.media='';
-      document.getElementById('moment-modal-title').textContent='Edit your Moment';
-      publishButton.innerHTML='Save Changes <span>✓</span>';
-      viewer.hidden=true;modal.hidden=false;syncPreview();
-      titleInput.focus();
+      document.getElementById('moment-modal-title').textContent='Edit your Moment';publish.innerHTML='Save Changes <span>✓</span>';
+      modal.hidden=false;showWorkspace();setPreview(false);updateStage();viewer.hidden=true;
     }
-    function closeViewer(){
-      const video=viewer.querySelector('video');if(video)video.pause();viewer.hidden=true;viewingId=null;
-    }
+    function closeViewer(){const v=viewer.querySelector('video');if(v)v.pause();viewer.hidden=true;viewingId=null}
     function openViewer(item){
       const content=document.getElementById('moment-viewer-content'),caption=document.getElementById('moment-viewer-caption'),title=document.getElementById('moment-viewer-title');
       viewingId=item.id;content.replaceChildren();title.textContent=item.title||'';title.hidden=!item.title;
       if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt=item.title||'Moment photo';content.append(img)}
-      else if(item.type==='video'){const video=document.createElement('video');video.src=item.data;video.controls=true;video.autoplay=true;video.playsInline=true;content.append(video)}
-      else{const quote=document.createElement('div');quote.className='moment-viewer-text';quote.textContent=item.text;quote.style.background=item.background||'#17142b';quote.style.fontFamily=item.font||'Arial, sans-serif';content.append(quote)}
-      caption.textContent=item.caption||'';viewer.hidden=false;
+      else if(item.type==='video'){const v=document.createElement('video');v.src=item.data;v.controls=true;v.autoplay=true;v.playsInline=true;content.append(v)}
+      else{const q=document.createElement('div');q.className='moment-viewer-text';q.textContent=item.text;q.style.background=item.background||'#17142b';q.style.fontFamily=item.font||fonts[0];content.append(q)}
+      if(item.caption&&item.type!=='text'){const overlay=document.createElement('div');overlay.className='moment-viewer-overlay-text';overlay.textContent=item.caption+(item.sticker?' '+item.sticker:'');overlay.style.fontFamily=item.font||fonts[0];content.append(overlay)}
+      caption.textContent=item.type==='text'?'':(item.caption||'');viewer.hidden=false;
     }
     function render(){
       grid.querySelectorAll('.moment-tile:not(.moment-add)').forEach(el=>el.remove());
@@ -2257,51 +2280,54 @@ body .thought-preview .note-public-stats b{display:none!important}
         const cover=item.cover||(item.type==='image'?item.data:'');
         if(cover){const img=document.createElement('img');img.src=cover;img.alt='';tile.append(img)}
         else if(item.type==='video'){const thumb=document.createElement('span');thumb.className='moment-video-thumb';thumb.textContent='▶';tile.append(thumb)}
-        else{const quote=document.createElement('span');quote.className='moment-text-thumb';quote.textContent=item.text;quote.style.background=item.background||'#17142b';quote.style.fontFamily=item.font||'Arial, sans-serif';tile.append(quote)}
-        if(item.title){const heading=document.createElement('span');heading.className='moment-tile-title';heading.textContent=item.title;tile.append(heading)}
+        else{const q=document.createElement('span');q.className='moment-text-thumb';q.textContent=item.text;q.style.background=item.background||'#17142b';q.style.fontFamily=item.font||fonts[0];tile.append(q)}
+        if(item.title){const h=document.createElement('span');h.className='moment-tile-title';h.textContent=item.title;tile.append(h)}
         const kind=document.createElement('small');kind.textContent=item.type==='text'?'Text':'✦';tile.append(kind);
         tile.addEventListener('click',()=>openViewer(item));grid.insertBefore(tile,grid.querySelector('.moment-add'));
       });
       total.textContent=moments.length+' saved';
     }
+    function showPanel(kind){
+      panel.replaceChildren();panel.hidden=false;
+      const addChoice=(label,action,cls='')=>{const b=document.createElement('button');b.type='button';b.className='moment-panel-choice '+cls;b.textContent=label;b.addEventListener('click',action);panel.append(b)};
+      if(kind==='font'){fonts.forEach((font,i)=>addChoice(fontNames[i],()=>{fontIndex=i;updateStage();showPanel('font')},fontIndex===i?'selected':''))}
+      if(kind==='theme'){themes.forEach((theme,i)=>addChoice(theme.name,()=>{themeIndex=i;updateStage();showPanel('theme')},themeIndex===i?'selected':''))}
+      if(kind==='stickers'){stickers.forEach(emoji=>addChoice(emoji,()=>{sticker=sticker===emoji?'':emoji;updateStage();showPanel('stickers')},sticker===emoji?'selected':''))}
+      if(kind==='background'){backgrounds.forEach(color=>{const b=document.createElement('button');b.type='button';b.className='moment-color-choice'+(background===color?' selected':'');b.style.background=color;b.setAttribute('aria-label','Background '+color);b.addEventListener('click',()=>{background=color;updateStage();showPanel('background')});panel.append(b)})}
+      if(kind==='ratio'){
+        const label=document.createElement('label');label.className='moment-zoom-label';label.textContent='Zoom / crop';const slider=document.createElement('input');slider.type='range';slider.min='1';slider.max='2.5';slider.step='.05';slider.value=zoom;slider.addEventListener('input',()=>{zoom=Number(slider.value);updateStage()});label.append(slider);panel.append(label);
+        const reset=document.createElement('button');reset.type='button';reset.className='moment-panel-choice';reset.textContent='Reset size';reset.addEventListener('click',()=>{zoom=1;slider.value=1;updateStage()});panel.append(reset);
+      }
+    }
     document.getElementById('moment-add').addEventListener('click',openModal);
     document.getElementById('moment-modal-close').addEventListener('click',closeModal);
-    modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});
-    document.getElementById('moment-choose-media').addEventListener('click',()=>fileInput.click());
-    document.getElementById('moment-choose-cover').addEventListener('click',()=>coverInput.click());
-    [titleInput,textInput,backgroundInput,fontInput].forEach(el=>el.addEventListener('input',syncPreview));
-    [backgroundInput,fontInput].forEach(el=>el.addEventListener('change',syncPreview));
-    fileInput.addEventListener('change',()=>{pendingFile=fileInput.files&&fileInput.files[0]||null;if(!pendingFile){fileName.textContent=editingItem?'Keep existing media':'Nothing selected yet';return}if(!pendingFile.type.startsWith('image/')&&!pendingFile.type.startsWith('video/')){pendingFile=null;toast('Choose a photo or video');return}if(pendingFile.size>3*1024*1024){pendingFile=null;fileInput.value='';fileName.textContent='No media selected';toast('For now, choose media under 3 MB');return}fileName.textContent=pendingFile.name;if(pendingFile.type.startsWith('image/'))readFile(pendingFile).then(data=>{preview.dataset.media=data;syncPreview()});else{preview.dataset.media='';syncPreview()}});
-    coverInput.addEventListener('change',()=>{pendingCover=coverInput.files&&coverInput.files[0]||null;if(!pendingCover){coverName.textContent=editingItem?'Keep existing cover':'Optional';return}if(!pendingCover.type.startsWith('image/')){pendingCover=null;toast('Choose an image for the cover');return}if(pendingCover.size>3*1024*1024){pendingCover=null;coverInput.value='';coverName.textContent='No custom cover selected';toast('Choose a cover under 3 MB');return}coverName.textContent=pendingCover.name;readFile(pendingCover).then(data=>{preview.dataset.cover=data;syncPreview()})});
-    publishButton.addEventListener('click',async()=>{
+    modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+    document.getElementById('moment-start-pick').addEventListener('click',()=>fileInput.click());
+    document.getElementById('moment-a-tool').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=false;textInput.focus()});
+    document.getElementById('moment-text-done').addEventListener('click',()=>{document.getElementById('moment-text-entry').hidden=true;updateStage()});
+    textInput.addEventListener('input',updateStage);
+    fileInput.addEventListener('change',()=>{chooseMedia(fileInput.files&&fileInput.files[0]);fileInput.value=''});
+    document.getElementById('moment-font-tool').addEventListener('click',()=>showPanel('font'));
+    document.getElementById('moment-theme-tool').addEventListener('click',()=>showPanel('theme'));
+    document.getElementById('moment-sticker-tool').addEventListener('click',()=>showPanel('stickers'));
+    document.getElementById('moment-ratio-tool').addEventListener('click',()=>showPanel('ratio'));
+    document.getElementById('moment-background-tool').addEventListener('click',()=>showPanel('background'));
+    let touchX=0;stage.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});
+    stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(dx<-55){setPreview(true);document.getElementById('moment-text-entry').hidden=true}else if(dx>55)setPreview(false)},{passive:true});
+    finalStage.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});
+    finalStage.addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-touchX>55)setPreview(false)},{passive:true});
+    publish.addEventListener('click',async()=>{
       const caption=textInput.value.trim(),title=titleInput.value.trim();
-      if(!pendingFile&&!caption&&!(editingItem&&editingItem.data)){toast('Add a photo, video or some text first');return}
-      try{
-        const [data,cover]=await Promise.all([readFile(pendingFile),readFile(pendingCover)]);
-        if(editingId){
-          const index=moments.findIndex(m=>m.id===editingId);if(index<0){toast('This Moment could not be found');return}
-          const old=moments[index];
-          const updated={...old,type:pendingFile?(pendingFile.type.startsWith('video/')?'video':'image'):old.type,data:pendingFile?data:old.data,cover:pendingCover?cover:old.cover,text:caption,caption,title,background:backgroundInput.value,font:fontInput.value,updatedAt:Date.now()};
-          const next=moments.slice();next[index]=updated;if(!save(next))return;moments=next;render();closeModal();toast('Moment updated ✦');
-        }else{
-          if(!pendingFile&&!caption){toast('Add a photo, video or some text first');return}
-          const item={id:'moment-'+Date.now(),type:pendingFile?(pendingFile.type.startsWith('video/')?'video':'image'):'text',data,cover,text:caption,caption,title,background:backgroundInput.value,font:fontInput.value,createdAt:Date.now()};
-          const next=[item,...moments];if(!save(next))return;moments=next;render();closeModal();toast('Moment added to your profile ✦');
-        }
-      }catch(e){toast('Could not read your media. Please try again.')}
+      if(!mediaData&&!caption){toast('Choose a photo or video to get started');return}
+      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,background,font:fonts[fontIndex],themeIndex,zoom,sticker,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
+      const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
+      if(!save(next))return;moments=next;render();closeModal();toast(editingId?'Moment updated ✦':'Moment added to your profile ✦');
     });
-    document.getElementById('moment-edit-existing').addEventListener('click',()=>{
-      const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found');
-    });
-    document.getElementById('moment-delete-existing').addEventListener('click',()=>{
-      const item=moments.find(m=>m.id===viewingId);if(!item){closeViewer();return}
-      if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;
-      const next=moments.filter(m=>m.id!==viewingId);if(!save(next))return;moments=next;closeViewer();render();toast('Moment deleted');
-    });
+    document.getElementById('moment-edit-existing').addEventListener('click',()=>{const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found')});
+    document.getElementById('moment-delete-existing').addEventListener('click',()=>{if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
     document.getElementById('moment-viewer-close').addEventListener('click',closeViewer);
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!modal.hidden)closeModal();if(!viewer.hidden)closeViewer()}});
-    render();
-    window.socialinkAddMoment=openModal;
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!modal.hidden)closeModal();if(!viewer.hidden)closeViewer()}});
+    render();window.socialinkAddMoment=openModal;
   })();
 
   // Give Reels an immersive full-screen mode while preserving the app shell elsewhere.
@@ -6313,6 +6339,10 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-viewer-caption{max-width:440px;color:#F7FBFD;text-align:center;font-size:13px;white-space:pre-wrap}
 .moment-viewer-text{width:100%;padding:35px 22px;border:1px solid rgba(243,201,107,.22);border-radius:20px;background:radial-gradient(circle at top,rgba(127,79,177,.45),transparent 75%),#151025;color:#F7FBFD;text-align:center;font-size:22px;font-weight:800;overflow-wrap:anywhere}
 @media(max-width:380px){.moments-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}}
+</style>
+
+<style id="socialink-moments-studio">
+.moment-studio-card{width:min(100%,500px);padding:15px 14px 14px}.moment-studio-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.moment-studio-head .moment-modal-close{position:static;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);color:#F7FBFD;font-size:24px}.moment-studio-head h2{margin:3px 0 0;font-size:19px;color:#F7FBFD}.moment-step-label{margin-left:auto;font-size:9px;letter-spacing:1.5px;color:#c9a7f2;font-weight:900}.moment-start-screen{min-height:58vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px 20px;border:1px dashed rgba(200,170,245,.32);border-radius:20px;background:linear-gradient(145deg,rgba(116,76,160,.12),rgba(12,10,23,.8));gap:11px}.moment-start-screen[hidden],.moment-workspace[hidden]{display:none!important}.moment-start-icon{width:66px;height:66px;display:grid;place-items:center;border-radius:22px;background:rgba(177,135,230,.13);border:1px solid rgba(200,170,245,.25);font-size:30px;color:#dfc6ff}.moment-start-screen strong{font-size:16px;color:#F7FBFD}.moment-start-screen>span{font-size:11px;color:#b7a9c7;max-width:230px;line-height:1.5}.moment-start-screen button,.moment-text-entry-foot button{border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(110deg,#f3d27b,#d6a956);color:#21162a;font-size:12px;font-weight:900}.moment-stage-wrap{position:relative;width:100%;max-width:360px;margin:0 auto}.moment-stage,.moment-final-stage{position:relative;width:100%;aspect-ratio:9/14;max-height:53vh;overflow:hidden;border-radius:19px;background:#17142b;border:1px solid rgba(210,180,255,.2);touch-action:pan-y}.moment-stage-media,.moment-final-media{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}.moment-stage-media img,.moment-stage-media video,.moment-final-media img,.moment-final-media video{width:100%;height:100%;object-fit:cover;transition:transform .12s}.moment-stage-tint,.moment-final-tint{position:absolute;inset:0;pointer-events:none}.moment-stage-text,.moment-final-text{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);z-index:3;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-size:25px;font-weight:850;line-height:1.25;pointer-events:none}.moment-a-tool{position:absolute;z-index:5;right:12px;top:12px;width:42px;height:42px;border:1px solid rgba(255,255,255,.4);border-radius:14px;background:rgba(8,7,18,.48);backdrop-filter:blur(10px);color:#fff;font-size:23px;font-weight:900}.moment-a-tool span{display:block;font-family:Georgia,serif;font-style:italic}.moment-swipe-hint{position:absolute;z-index:5;bottom:11px;left:0;right:0;text-align:center;color:#fff;font-size:9px;text-shadow:0 1px 5px #000}.moment-final-label{position:absolute;top:12px;left:12px;padding:6px 9px;border-radius:8px;background:#08071299;color:#fff;font-size:8px;letter-spacing:1.2px}.moment-final-stage[hidden]{display:none!important}.moment-text-entry{margin:10px auto 0;max-width:360px;padding:11px;border:1px solid rgba(190,150,255,.2);border-radius:14px;background:#151020}.moment-text-entry[hidden]{display:none!important}.moment-text-entry label{display:block;margin-bottom:6px;color:#d9c7ee;font-size:11px;font-weight:800}.moment-text-entry textarea{box-sizing:border-box;width:100%;min-height:72px;resize:vertical;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0c0a15;color:#fff;font:inherit;font-size:14px}.moment-text-entry-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.moment-text-entry-foot span{font-size:9px;color:#a99db7}.moment-text-entry-foot button{padding:8px 14px}.moment-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 8px}.moment-tool{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border:1px solid rgba(190,150,255,.16);border-radius:12px;background:rgba(255,255,255,.045);color:#F7FBFD}.moment-tool>span{font-size:20px;color:#d8b8ff;font-weight:800}.moment-tool small{font-size:9px;color:#d2c6df}.moment-tool:active{background:rgba(151,105,210,.2)}.moment-tool-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;padding:10px;margin-bottom:9px;border:1px solid rgba(190,150,255,.18);border-radius:13px;background:#120e1e}.moment-tool-panel[hidden]{display:none!important}.moment-panel-choice{min-width:56px;padding:9px 10px;border:1px solid rgba(190,150,255,.22);border-radius:10px;background:#20182e;color:#F7FBFD;font-size:11px}.moment-panel-choice.selected{border-color:#d8b8ff;background:#493264}.moment-color-choice{width:29px;height:29px;border:2px solid rgba(255,255,255,.35);border-radius:50%}.moment-color-choice.selected{outline:2px solid #e5c4ff;outline-offset:2px}.moment-zoom-label{width:100%;display:flex;align-items:center;gap:12px;color:#F7FBFD;font-size:11px}.moment-zoom-label input{flex:1;min-width:0;accent-color:#b88be8}.moment-title-label{display:flex;align-items:center;gap:8px;margin:10px 0 5px;color:#d9c7ee;font-size:10px;font-weight:800}.moment-title-label small{color:#a99db7;font-size:8px}.moment-studio-card #moment-title{box-sizing:border-box;width:100%;padding:10px 11px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#100d1b;color:#F7FBFD;font:inherit;font-size:12px}.moment-studio-footer{padding-bottom:2px}.moment-viewer-overlay-text{position:absolute;left:10%;right:10%;top:50%;transform:translateY(-50%);z-index:2;color:#fff;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-size:22px;font-weight:850;text-shadow:0 2px 12px #000}.moment-viewer #moment-viewer-content{position:relative;overflow:hidden}.moment-viewer #moment-viewer-content img,.moment-viewer #moment-viewer-content video{width:100%;height:100%;object-fit:contain}.moment-viewer #moment-viewer-content .moment-viewer-overlay-text{position:absolute}.moment-viewer{overflow-y:auto}@media(max-width:380px){.moment-studio-card{padding:12px 10px}.moment-stage,.moment-final-stage{max-height:48vh}.moment-tool{padding:7px 1px}.moment-tool small{font-size:8px}}
 </style>
 
 </body>
