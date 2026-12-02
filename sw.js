@@ -1,5 +1,5 @@
-const CACHE_NAME='socialink-shell-v11';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./creative-studios.js'];
+const CACHE_NAME='socialink-shell-v12';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./creative-studios.js','./reel-studio.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
