@@ -7866,6 +7866,17 @@ body{padding-bottom:88px!important}
    toolbar?.querySelectorAll('button').forEach(button=>button.classList.remove('active'));
    input.readOnly=true;
    input.blur();
+   // Return to the main Moments editor, not the photo-only canvas.
+   const entry=document.getElementById('moment-text-entry');
+   const tools=document.getElementById('moment-tools');
+   const topActions=modal.querySelector('.moment-top-actions');
+   const next=document.getElementById('moment-next');
+   const workspace=document.getElementById('moment-workspace');
+   if(entry)entry.hidden=true;
+   if(tools)tools.hidden=false;
+   if(topActions)topActions.hidden=false;
+   if(next)next.hidden=false;
+   if(workspace)workspace.hidden=false;
    editor.hidden=true;
  },true);
 
