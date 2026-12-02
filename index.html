@@ -2383,7 +2383,12 @@ body .thought-preview .note-public-stats b{display:none!important}
     const type=option.dataset.createOption;
     closeCreateMenu();
     if(type==='Reel'){if(window.SocialinkReelStudio){window.SocialinkReelStudio.open();return}toast('Reel Studio is still loading. Please try again.');return}
-    if(['Post','Moments','Spotlight'].includes(type)){
+    if(type==='Moments'){
+      if(window.socialinkAddMoment){window.socialinkAddMoment();return}
+      toast('Moments Studio is still loading. Please try again.');
+      return;
+    }
+    if(['Post','Spotlight'].includes(type)){
       if(window.SocialinkCreativeStudio){window.SocialinkCreativeStudio.open(type);return}
       toast('Creative Studio is still loading. Please try again.');
       return;
@@ -7313,52 +7318,6 @@ stage.addEventListener('click',e=>{
    if(!editor||editor.hidden)return;
    if(e.key==='Escape'){e.preventDefault();exitTyping(true)}
  });
-})();
-</script>
-
-<!-- Socialink Moments feature removal v1 -->
-<style id="socialink-moments-removed">
-  /* Remove the complete Moments feature from the visible app. */
-  .moments-section,
-  #moment-file-input,
-  #moment-cover-input,
-  #moment-modal,
-  #moment-viewer {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-<script id="socialink-moments-removed-guard">
-(() => {
-  const blockMoments = event => {
-    const target = event.target;
-    if (!target || !target.closest) return;
-    const momentsEntry = target.closest(
-      '.moments-section, #moment-add, #moment-modal, #moment-viewer, ' +
-      '#moment-file-input, #moment-cover-input'
-    );
-    if (!momentsEntry) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-  };
-  ['click','pointerdown','keydown'].forEach(type => {
-    document.addEventListener(type, blockMoments, true);
-  });
-  const closeMoments = () => {
-    ['moment-modal','moment-viewer'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.hidden = true;
-        el.classList.remove('open','active');
-        el.setAttribute('aria-hidden','true');
-      }
-    });
-    document.body.classList.remove('moment-open','moment-viewer-open');
-  };
-  closeMoments();
-  window.addEventListener('pageshow', closeMoments);
 })();
 </script>
 
