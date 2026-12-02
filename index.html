@@ -2242,7 +2242,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     function syncActiveMomentText(){const layer=textLayers.find(x=>x.id===activeTextLayerId);if(layer){layer.text=textInput.value;layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{})};}}
     function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el._momentLayer=layer;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.setProperty('font-size',(28*(Number(st.scale)||1))+'px','important');el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
       const motionClass=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];
-      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});if(sticker){const stickerEl=document.createElement('div');stickerEl.className='moment-canvas-sticker';stickerEl.textContent=sticker;stickerEl.style.fontSize=(64*stickerScale)+'px';stickerEl.style.lineHeight='1';stageText.append(stickerEl)}finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
+      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});if(sticker){const stickerEl=document.createElement('div');stickerEl.className='moment-canvas-sticker';stickerEl.textContent=sticker;stickerEl.style.setProperty('--moment-sticker-scale',String(stickerScale));stickerEl.style.lineHeight='1';stageText.append(stickerEl)}finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
     function updateStage(){
       syncActiveMomentText();recordMomentState();
       stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
@@ -2338,10 +2338,33 @@ body .thought-preview .note-public-stats b{display:none!important}
     let pinchStartDistance=0,pinchStartZoom=1,pinchStartStickerScale=1,pinchStickerActive=false;
     const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
     [stage,finalStage].forEach(surface=>{
-      surface.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStickerActive=!!e.target.closest?.('.moment-canvas-sticker');if(pinchStickerActive)pinchStartStickerScale=stickerScale;else pinchStartZoom=zoom;pinchStartDistance=distance(e.touches[0],e.touches[1])}},{passive:true});
-      surface.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStartDistance){e.preventDefault();const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;if(pinchStickerActive){stickerScale=Math.max(.35,Math.min(4,pinchStartStickerScale*factor));updateStage()}else{zoom=Math.max(.5,Math.min(3,pinchStartZoom*Math.pow(factor,1.7)));updateStage()}}},{passive:false});
-      surface.addEventListener('touchend',e=>{if(e.touches.length<2){pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;recordMomentState()}}},{passive:true});
-      surface.addEventListener('touchcancel',()=>{pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;recordMomentState()}},{passive:true});
+      const touchesSticker=touches=>{
+        const stickerEl=surface.querySelector('.moment-canvas-sticker');
+        if(!stickerEl)return false;
+        const r=stickerEl.getBoundingClientRect(),pad=30;
+        return Array.from(touches).every(t=>t.clientX>=r.left-pad&&t.clientX<=r.right+pad&&t.clientY>=r.top-pad&&t.clientY<=r.bottom+pad);
+      };
+      surface.addEventListener('touchstart',e=>{
+        if(e.touches.length===2){
+          pinchStickerActive=touchesSticker(e.touches);
+          if(pinchStickerActive)pinchStartStickerScale=stickerScale;else pinchStartZoom=zoom;
+          pinchStartDistance=distance(e.touches[0],e.touches[1]);
+        }
+      },{passive:true});
+      surface.addEventListener('touchmove',e=>{
+        if(e.touches.length===2&&pinchStartDistance){
+          e.preventDefault();
+          const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;
+          if(pinchStickerActive){stickerScale=Math.max(.35,Math.min(4,pinchStartStickerScale*factor));updateStage()}
+          else{zoom=Math.max(.5,Math.min(3,pinchStartZoom*Math.pow(factor,1.7)));updateStage()}
+        }
+      },{passive:false});
+      surface.addEventListener('touchend',e=>{
+        if(e.touches.length<2){pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;recordMomentState()}}
+      },{passive:true});
+      surface.addEventListener('touchcancel',()=>{
+        pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;recordMomentState()}
+      },{passive:true});
     });
     document.getElementById('moment-next').addEventListener('click',()=>{if(!mediaData){toast('Choose a photo or video first');return}publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SAVE';const existing=[...new Set(moments.map(m=>m.title).filter(Boolean))];const select=document.getElementById('moment-existing-select');select.replaceChildren();existing.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.append(o)});const hasExisting=existing.length>0;document.querySelector('input[name="moment-destination"][value="existing"]').disabled=!hasExisting;if(!hasExisting)document.querySelector('input[name="moment-destination"][value="new"]').checked=true;document.getElementById('moment-new-name-wrap').hidden=document.querySelector('input[name="moment-destination"]:checked').value!=='new';document.getElementById('moment-existing-wrap').hidden=!hasExisting||document.querySelector('input[name="moment-destination"]:checked').value!=='existing';});
     document.getElementById('moment-back-edit').addEventListener('click',()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT'});
@@ -7730,7 +7753,7 @@ body{padding-bottom:88px!important}
 <!-- Moments text colour, stickers, text sizing, cursor and back navigation v2 -->
 <style id="socialink-moments-editor-v2">
 #moment-modal .moment-canvas-sticker{
- position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(var(--moment-sticker-scale,1))!important;transform-origin:center center!important;
  z-index:8!important;font-size:clamp(42px,13vw,76px)!important;line-height:1!important;
  pointer-events:none!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38))!important
 }
