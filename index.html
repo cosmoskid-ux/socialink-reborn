@@ -7655,6 +7655,39 @@ body{padding-bottom:88px!important}
    if(swatch)applySwatch(swatch);
  },true);
 
+ // Drag each sticker independently; keep its full bounds inside the canvas.
+ let stickerDrag=null;
+ stageText.addEventListener('pointerdown',event=>{
+   const el=event.target.closest('.moment-canvas-sticker');
+   if(!el||modal.hidden)return;
+   const layer=stickerLayers.find(item=>item.id===el.dataset.stickerId);
+   if(!layer)return;
+   const rect=stageText.getBoundingClientRect(),layerRect=el.getBoundingClientRect();
+   const halfX=(layerRect.width/2)/rect.width*100,halfY=(layerRect.height/2)/rect.height*100;
+   stickerDrag={el,layer,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,
+     x:Number(layer.x??50),y:Number(layer.y??50),rect,halfX,halfY,moved:false};
+   activeStickerId=layer.id;
+   try{el.setPointerCapture(event.pointerId)}catch(_){}
+   event.preventDefault();event.stopPropagation();
+ },true);
+ stageText.addEventListener('pointermove',event=>{
+   if(!stickerDrag||event.pointerId!==stickerDrag.pointerId)return;
+   const d=stickerDrag,dx=(event.clientX-d.startX)/d.rect.width*100,dy=(event.clientY-d.startY)/d.rect.height*100;
+   if(Math.abs(dx)+Math.abs(dy)>0.15)d.moved=true;
+   const x=Math.max(d.halfX+1,Math.min(99-d.halfX,d.x+dx));
+   const y=Math.max(d.halfY+1,Math.min(99-d.halfY,d.y+dy));
+   d.layer.x=x;d.layer.y=y;d.el.style.left=x+'%';d.el.style.top=y+'%';
+   event.preventDefault();event.stopPropagation();
+ },true);
+ const finishStickerDrag=event=>{
+   if(!stickerDrag||event.pointerId!==stickerDrag.pointerId)return;
+   const moved=stickerDrag.moved;stickerDrag=null;
+   if(moved){updateStage();recordMomentState()}
+   event.stopPropagation();
+ };
+ stageText.addEventListener('pointerup',finishStickerDrag,true);
+ stageText.addEventListener('pointercancel',finishStickerDrag,true);
+
  // Drag with edge-aware bounds: keep the whole text block on the canvas.
  let drag=null;
  stageText.addEventListener('pointerdown',event=>{
