@@ -2383,6 +2383,11 @@ body .thought-preview .note-public-stats b{display:none!important}
     const type=option.dataset.createOption;
     closeCreateMenu();
     if(type==='Reel'){reelUploadInput.click();return}
+    if(['Post','Moments','Spotlight'].includes(type)){
+      if(window.SocialinkCreativeStudio){window.SocialinkCreativeStudio.open(type);return}
+      toast('Creative Studio is still loading. Please try again.');
+      return;
+    }
     toast(type+' creation is coming next ✨');
   }));
   reelUploadInput.addEventListener('change',()=>{
