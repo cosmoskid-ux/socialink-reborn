@@ -7352,7 +7352,7 @@ stage.addEventListener('click',e=>{
   #moment-cover-input,
   #moment-modal,
   #moment-viewer,
-  .create-option[data-create-option="Moments"] {
+  {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -7365,7 +7365,7 @@ stage.addEventListener('click',e=>{
     if (!target || !target.closest) return;
     const momentsEntry = target.closest(
       '.moments-section, #moment-add, #moment-modal, #moment-viewer, ' +
-      '#moment-file-input, #moment-cover-input, .create-option[data-create-option="Moments"]'
+      '#moment-file-input, #moment-cover-input'
     );
     if (!momentsEntry) return;
     event.preventDefault();
@@ -7407,3 +7407,77 @@ body{padding-bottom:88px!important}
 .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;}
 @media(max-width:380px){.bottom-nav.galaxy-navigation-dock{width:calc(100% - 28px)!important;min-height:46px!important;height:46px!important;padding:2px 5px!important}.bottom-nav.galaxy-navigation-dock .nav-item{min-height:36px!important;height:36px!important}.bottom-nav.galaxy-navigation-dock .create.galaxy-create-core{width:34px!important;height:34px!important;min-width:34px!important}}
 </style>
+
+
+<!-- Socialink navigation polish: Stellar Core + Personal Galaxy -->
+<style id="socialink-navigation-gold-polish-v1">
+/* Refined gold finish for the existing compact Create control */
+.bottom-nav.galaxy-navigation-dock .create.galaxy-create-core{
+  border:1px solid rgba(229,190,105,.88)!important;
+  background:radial-gradient(circle at 32% 22%,rgba(255,231,166,.22),transparent 42%),linear-gradient(145deg,#392b4b,#171326 76%)!important;
+  box-shadow:inset 0 1px 5px rgba(255,239,194,.22),0 0 0 1px rgba(180,133,55,.22),0 3px 12px rgba(0,0,0,.32)!important;
+}
+.galaxy-create-core .aperture-ring{stroke:#E4BD69!important;filter:drop-shadow(0 0 2px rgba(228,189,105,.28))}
+.galaxy-create-core .aperture-inner{stroke:rgba(245,220,164,.72)!important;fill:rgba(202,157,79,.08)!important}
+.galaxy-create-core .stellar-cross{fill:#F4D98F!important;stroke:#C99B4D!important;filter:drop-shadow(0 0 3px rgba(235,194,103,.24))}
+.galaxy-create-core:focus-visible{outline:2px solid #F0D38C!important;outline-offset:3px!important}
+
+/* My Page avatar: circular glass with restrained brushed-gold edging */
+.bottom-nav.galaxy-navigation-dock .nav-profile-glass{
+  position:relative!important;border:1px solid rgba(210,174,99,.88)!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,rgba(255,232,177,.17),rgba(73,53,88,.22) 55%,rgba(13,12,24,.94))!important;
+  box-shadow:inset 0 1px 3px rgba(255,239,198,.25),0 0 0 1px rgba(158,120,57,.2),0 0 5px rgba(209,170,91,.16)!important;
+  overflow:visible!important;
+}
+.bottom-nav.galaxy-navigation-dock .nav-profile-content{
+  border-radius:50%!important;overflow:hidden!important;
+  outline:1px solid rgba(245,222,169,.26);outline-offset:-2px;
+}
+.bottom-nav.galaxy-navigation-dock .nav-profile-content img,
+.bottom-nav.galaxy-navigation-dock .nav-profile-content video{border-radius:50%!important}
+.bottom-nav.galaxy-navigation-dock .nav-item.active .nav-profile-glass{
+  border-color:#F0D38C!important;
+  box-shadow:inset 0 1px 4px rgba(255,239,198,.3),0 0 0 1px rgba(209,169,91,.36),0 0 8px rgba(209,169,91,.22)!important;
+}
+.nav-profile-spotlight-badge{
+  position:absolute;right:-5px;top:-6px;width:13px;height:13px;display:grid;place-items:center;
+  border-radius:50%;background:linear-gradient(145deg,#FFF0B7,#D5A64E 72%,#9A6B28);
+  color:#3A2914;border:1px solid #F7E2A5;font-size:9px;line-height:1;
+  box-shadow:0 1px 4px rgba(0,0,0,.65);z-index:4;pointer-events:none;
+}
+.nav-profile-spotlight-badge[hidden]{display:none!important}
+
+/* Profile-page avatar follows the same circular reference; star is status-only. */
+.profile-avatar{border-radius:50%!important;border:2px solid rgba(205,170,101,.78)!important;
+  box-shadow:inset 0 1px 5px rgba(255,238,190,.16),0 0 0 1px rgba(37,32,43,.95),0 0 0 2px rgba(191,151,78,.22)!important}
+.profile-spotlight-star{display:none!important}
+.profile-avatar-wrap.has-active-spotlight .profile-spotlight-star{display:grid!important}
+.profile-spotlight-star{left:auto!important;right:-5px!important;bottom:-3px!important;width:25px!important;height:25px!important;
+  border:2px solid #171321!important;background:linear-gradient(145deg,#FFF0B7,#D5A64E 72%,#9A6B28)!important;
+  color:#3A2914!important;font-size:14px!important;box-shadow:0 2px 6px rgba(0,0,0,.4)!important}
+</style>
+<script id="socialink-navigation-spotlight-status-v1">
+(()=> {
+  const navTarget=document.getElementById('nav-profile-content');
+  const profileWrap=document.querySelector('.profile-avatar-wrap');
+  const nameEl=document.getElementById('profile-name');
+  const navFrame=navTarget?.closest('.nav-profile-glass');
+  if(!navTarget||!profileWrap||!nameEl||!navFrame)return;
+  let badge=navFrame.querySelector('.nav-profile-spotlight-badge');
+  if(!badge){badge=document.createElement('span');badge.className='nav-profile-spotlight-badge';badge.textContent='★';badge.setAttribute('aria-label','Active Spotlight');badge.hidden=true;navFrame.append(badge);}
+  const sync=()=>{
+    const ownName=(nameEl.textContent||'').trim().toLocaleLowerCase();
+    const active=[...document.querySelectorAll('.spotlights .story')].some(story=>{
+      const storyName=(story.dataset.spotlightName||story.querySelector('.story-name')?.textContent||'').trim().toLocaleLowerCase();
+      return !!ownName && ownName!=='your name' && storyName===ownName;
+    });
+    badge.hidden=!active;
+    profileWrap.classList.toggle('has-active-spotlight',active);
+  };
+  sync();
+  if(window.MutationObserver){
+    new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-spotlight-name']});
+  }
+})();
+</script>
