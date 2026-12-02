@@ -2358,6 +2358,15 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-delete-existing').addEventListener('click',()=>{if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
     document.getElementById('moment-viewer-close').addEventListener('click',closeViewer);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!modal.hidden)closeModal();if(!viewer.hidden)closeViewer()}});
+    document.getElementById('moment-stage-text').addEventListener('click',event=>{
+      const control=event.target.closest('.moment-sticker-control');if(!control)return;
+      const el=control.closest('.moment-canvas-sticker'),id=el?.dataset.stickerId;if(!id)return;
+      const layer=stickerLayers.find(item=>item.id===id);if(!layer)return;
+      event.preventDefault();event.stopPropagation();
+      if(control.classList.contains('moment-sticker-delete')){stickerLayers=stickerLayers.filter(item=>item.id!==id);activeStickerId=null}
+      else if(control.classList.contains('moment-sticker-rotate'))layer.rotation=((Number(layer.rotation)||0)+15)%360;
+      updateStage();recordMomentState();
+    },true);
     render();window.socialinkAddMoment=openModal;
   })();
 
@@ -6506,23 +6515,6 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-canvas-sticker:not(.is-selected) .moment-sticker-control{display:none!important}
 #moment-modal #moment-final-stage .moment-canvas-sticker{border-color:transparent!important}\n#moment-modal #moment-final-stage .moment-sticker-control{display:none!important}
 </style>
-<script id="socialink-moments-sticker-controls-v1-js">
-(()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage-text');if(!modal||!stage)return;
-stage.addEventListener('click',event=>{
- const control=event.target.closest('.moment-sticker-control');if(!control)return;
- const el=control.closest('.moment-canvas-sticker'),id=el?.dataset.stickerId;if(!id)return;
- const layer=stickerLayers.find(item=>item.id===id);if(!layer)return;
- event.preventDefault();event.stopPropagation();
- if(control.classList.contains('moment-sticker-delete')){
-   stickerLayers=stickerLayers.filter(item=>item.id!==id);
-   activeStickerId=null;
- }else if(control.classList.contains('moment-sticker-rotate')){
-   layer.rotation=((Number(layer.rotation)||0)+15)%360;
- }
- updateStage();recordMomentState();
-},true);
-})();
-</script>
 </body>
 </html>
 
