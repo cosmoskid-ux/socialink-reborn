@@ -7343,3 +7343,50 @@ stage.addEventListener('click',e=>{
  });
 })();
 </script>
+
+<!-- Socialink Moments feature removal v1 -->
+<style id="socialink-moments-removed">
+  /* Remove the complete Moments feature from the visible app. */
+  .moments-section,
+  #moment-file-input,
+  #moment-cover-input,
+  #moment-modal,
+  #moment-viewer,
+  .create-option[data-create-option="Moments"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="socialink-moments-removed-guard">
+(() => {
+  const blockMoments = event => {
+    const target = event.target;
+    if (!target || !target.closest) return;
+    const momentsEntry = target.closest(
+      '.moments-section, #moment-add, #moment-modal, #moment-viewer, ' +
+      '#moment-file-input, #moment-cover-input, .create-option[data-create-option="Moments"]'
+    );
+    if (!momentsEntry) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+  };
+  ['click','pointerdown','keydown'].forEach(type => {
+    document.addEventListener(type, blockMoments, true);
+  });
+  const closeMoments = () => {
+    ['moment-modal','moment-viewer'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.hidden = true;
+        el.classList.remove('open','active');
+        el.setAttribute('aria-hidden','true');
+      }
+    });
+    document.body.classList.remove('moment-open','moment-viewer-open');
+  };
+  closeMoments();
+  window.addEventListener('pageshow', closeMoments);
+})();
+</script>
