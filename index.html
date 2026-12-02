@@ -7052,3 +7052,51 @@ stage.addEventListener('click',e=>{
  });
 })();
 </script>
+
+
+<!-- Final cursor visibility fix: keep live canvas text transparent, but force a visible native caret. -->
+<style id="socialink-final-native-caret-fix">
+#moment-modal .moment-text-entry #moment-overlay-text,
+#moment-modal .moment-text-entry #moment-overlay-text:focus {
+  caret-color: #FFD76A !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+#moment-modal .moment-text-entry #moment-overlay-text:focus {
+  outline: none !important;
+}
+</style>
+<script id="socialink-final-caret-focus-fix">
+(() => {
+  const open = document.getElementById('moment-text-tool');
+  const entry = document.getElementById('moment-text-entry');
+  const input = document.getElementById('moment-overlay-text');
+  if (!open || !entry || !input) return;
+  const focusEditor = () => {
+    entry.hidden = false;
+    entry.classList.remove('moment-text-finished');
+    input.disabled = false;
+    input.readOnly = false;
+    input.setAttribute('inputmode', 'text');
+    input.style.pointerEvents = 'auto';
+    input.style.caretColor = '#FFD76A';
+    requestAnimationFrame(() => {
+      input.focus({ preventScroll: true });
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
+    });
+  };
+  open.addEventListener('click', focusEditor, true);
+  input.addEventListener('click', () => {
+    if (input.readOnly) {
+      input.readOnly = false;
+      entry.classList.remove('moment-text-finished');
+    }
+    requestAnimationFrame(() => {
+      input.focus({ preventScroll: true });
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
+    });
+  }, true);
+})();
+</script>
