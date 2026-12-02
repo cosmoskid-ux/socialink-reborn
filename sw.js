@@ -1,4 +1,4 @@
-const CACHE_NAME='socialink-shell-v10';
+const CACHE_NAME='socialink-shell-v11';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./creative-studios.js'];
 
 self.addEventListener('install',event=>{
