@@ -2382,7 +2382,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.querySelectorAll('[data-create-option]').forEach(option=>option.addEventListener('click',()=>{
     const type=option.dataset.createOption;
     closeCreateMenu();
-    if(type==='Reel'){reelUploadInput.click();return}
+    if(type==='Reel'){if(window.SocialinkReelStudio){window.SocialinkReelStudio.open();return}toast('Reel Studio is still loading. Please try again.');return}
     if(['Post','Moments','Spotlight'].includes(type)){
       if(window.SocialinkCreativeStudio){window.SocialinkCreativeStudio.open(type);return}
       toast('Creative Studio is still loading. Please try again.');
@@ -2390,41 +2390,6 @@ body .thought-preview .note-public-stats b{display:none!important}
     }
     toast(type+' creation is coming next ✨');
   }));
-  reelUploadInput.addEventListener('change',()=>{
-    const file=reelUploadInput.files&&reelUploadInput.files[0];
-    if(!file)return;
-    if(!file.type.startsWith('video/')){toast('Please choose a video file');reelUploadInput.value='';return}
-    if(file.size>100*1024*1024){toast('Choose a video smaller than 100 MB');reelUploadInput.value='';return}
-    const videoUrl=URL.createObjectURL(file);
-    const id='local-'+Date.now();
-    const card=document.createElement('article');
-    card.className='reel-card has-video';
-    card.dataset.reelId=id;
-    const video=document.createElement('video');
-    video.className='reel-video-player';
-    video.src=videoUrl;
-    video.controls=true;
-    video.playsInline=true;
-    video.preload='metadata';
-    video.setAttribute('aria-label','Your uploaded Reel video');
-    const shade=document.createElement('div');shade.className='reel-shade';
-    const info=document.createElement('div');info.className='reel-info';
-    const author=document.createElement('div');author.className='reel-author';
-    const avatar=document.createElement('span');avatar.className='mini-avatar';avatar.textContent='✦';
-    const username=document.createElement('span');username.textContent='You';
-    const caption=document.createElement('p');caption.className='reel-caption';caption.textContent=file.name.replace(/\\.[^.]+$/,'');
-    const audio=document.createElement('div');audio.className='reel-audio';audio.textContent='♫ Original audio';
-    author.append(avatar,username);info.append(author,caption,audio);
-    card.append(video,shade,info);
-    const list=document.querySelector('.reel-list');
-    list.prepend(card);
-    document.querySelector('[data-reel-tab="For You"]').click();
-    card.scrollIntoView({behavior:'smooth',block:'start'});
-    video.play().catch(()=>{});
-    toast('Reel preview added on this device');
-    reelUploadInput.value='';
-  });
-
   document.querySelectorAll('[data-reel-tab]').forEach(tab=>tab.addEventListener('click',()=>{
     document.querySelectorAll('[data-reel-tab]').forEach(x=>x.classList.toggle('active',x===tab));
     syncFollowingView();
@@ -6507,6 +6472,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 </style>
 
 <script src="./creative-studios.js" defer></script>
+<script src="./reel-studio.js" defer></script>
 </body>
 </html>
 
