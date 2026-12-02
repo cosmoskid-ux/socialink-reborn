@@ -7503,7 +7503,7 @@ body{padding-bottom:88px!important}
 #profile-screen.socialink-visitor-profile #profile-settings{display:none!important}
 #profile-screen.socialink-visitor-profile .visitor-follow-button{display:block!important;flex:1;height:42px;border:1px solid rgba(220,184,105,.6);border-radius:13px;background:linear-gradient(135deg,rgba(205,165,82,.2),rgba(111,73,160,.18));color:#f4d98f;font-weight:850}
 #profile-screen.socialink-visitor-profile .visitor-follow-button.following{background:rgba(118,79,173,.25);border-color:#9672c5;color:#e1d0ff}
-.post-head .avatar,.post-head .post-user strong,.spotlights .story:not(.add),.person .portrait,.person>strong,.message-person-avatar,.chat-screen-avatar,#thread-title{cursor:pointer}
+.post-head .avatar,.post-head .post-user strong,.spotlights .story:not(.add),.person .portrait,.person>strong,.story-name,.message-person-avatar,.chat-screen-avatar,#thread-title{cursor:pointer}
 </style>
 <script id="socialink-universal-profile-navigation-v1">
 (()=> {
@@ -7586,7 +7586,7 @@ body{padding-bottom:88px!important}
   document.addEventListener('click',event=>{
     if(page.classList.contains('socialink-visitor-profile'))return;
     if(event.target.closest('.follow,.post-follow,.more,.action,.star,.nav-item,.create-menu,.message-bubble,.message-compose,.chat-screen-back,.chat-call-button,.chat-screen-more'))return;
-    const target=event.target.closest('.post-head .avatar,.post-head .post-user strong,.person .portrait,.person>strong,.story:not(.add),.message-person-avatar,.message-person>strong,.chat-screen-avatar,#thread-title');
+    const target=event.target.closest('.post-head .avatar,.post-head .post-user strong,.person .portrait,.person>strong,.story-name,.message-person-avatar,.message-person>strong,.chat-screen-avatar,#thread-title');
     if(!target)return;
     event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
     profileFrom(target);
