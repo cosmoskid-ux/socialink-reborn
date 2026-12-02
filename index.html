@@ -7527,3 +7527,45 @@ body{padding-bottom:88px!important}
   });
 })();
 </script>
+
+
+<!-- Socialink Moments controls: dock option panels at the bottom -->
+<style id="socialink-moments-bottom-panels-v1">
+/* Colour, Design and Background controls open upward from a shared bottom dock. */
+#moment-modal .socialink-type-panel:not([hidden]),
+#moment-modal .moment-text-entry .socialink-type-panel:not([hidden]),
+#moment-modal .moment-tool-panel:not([hidden]){
+  position:fixed!important;
+  left:10px!important;
+  right:10px!important;
+  top:auto!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 94px)!important;
+  transform:none!important;
+  width:auto!important;
+  max-width:none!important;
+  max-height:26vh!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:11px!important;
+  border:1px solid rgba(220,200,255,.24)!important;
+  border-radius:17px!important;
+  background:rgba(12,10,22,.97)!important;
+  box-shadow:0 10px 32px rgba(0,0,0,.38)!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  pointer-events:auto!important;
+  z-index:9999!important;
+}
+#moment-modal .socialink-type-panel[hidden],
+#moment-modal .moment-tool-panel[hidden]{display:none!important}
+@media(max-width:390px){
+ #moment-modal .socialink-type-panel:not([hidden]),
+ #moment-modal .moment-tool-panel:not([hidden]){
+   left:7px!important;right:7px!important;
+   bottom:calc(env(safe-area-inset-bottom,0px) + 90px)!important;
+   max-height:25vh!important;
+ }
+}
+</style>
