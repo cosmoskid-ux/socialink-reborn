@@ -7600,3 +7600,109 @@ body{padding-bottom:88px!important}
 #moment-modal .motion-wave-flow,.moment-viewer-overlay-text.motion-wave-flow{animation-name:momentWaveFlow;animation-timing-function:ease-in-out;animation-direction:alternate}
 @media(prefers-reduced-motion:reduce){#moment-modal [class*="motion-"],.moment-viewer-overlay-text[class*="motion-"]{animation:none!important;filter:none!important}}
 </style>
+
+
+<!-- Socialink Moments stability patch v1 -->
+<style id="socialink-moments-stability-v1">
+  /* Done stays a dark glass-purple action, never a white pill. */
+  #moment-modal #moment-text-done,
+  #moment-modal .socialink-ig-text-editor #moment-text-done{
+    color:#F7FBFD!important;
+    -webkit-text-fill-color:#F7FBFD!important;
+    background:linear-gradient(145deg,rgba(111,75,153,.94),rgba(55,37,82,.96))!important;
+    border:1px solid rgba(231,208,255,.42)!important;
+  }
+  /* The studio is closed only by its explicit Share/save flow, not an X. */
+  #moment-modal #moment-modal-close{display:none!important}
+  /* Keep text as a centred, wrapping block while it is moved near canvas edges. */
+  #moment-modal .moment-canvas-text-layer{
+    width:max-content!important;
+    max-width:min(86%,520px)!important;
+    min-width:0!important;
+    white-space:pre-wrap!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    text-align:center!important;
+    box-sizing:border-box!important;
+  }
+</style>
+<script id="socialink-moments-stability-v1-js">
+(()=>{
+ const modal=document.getElementById('moment-modal');
+ const stageText=document.getElementById('moment-stage-text');
+ const input=document.getElementById('moment-overlay-text');
+ const typePanel=document.getElementById('socialink-type-panel');
+ const toolPanel=document.getElementById('moment-tool-panel');
+ if(!modal||!stageText||!input)return;
+
+ // A canvas tap is not a dismiss action. Keep all active panels and tools open.
+ const isCanvasBlank=target=>!!target.closest('#moment-stage,.moment-stage-wrap')&&!target.closest('.moment-canvas-text-layer');
+ document.addEventListener('pointerdown',event=>{
+   if(modal.hidden)return;
+   if(isCanvasBlank(event.target)){event.stopPropagation();event.stopImmediatePropagation();}
+ },true);
+ document.addEventListener('click',event=>{
+   if(modal.hidden)return;
+   if(isCanvasBlank(event.target)){event.stopPropagation();event.stopImmediatePropagation();}
+ },true);
+
+ // Apply a selected swatch directly to the active rendered text and style state.
+ const applySwatch=swatch=>{
+   const colour=swatch.style.backgroundColor||swatch.dataset.colour;
+   if(!colour)return;
+   const style=window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
+   style.colour=colour;
+   const active=stageText.querySelector('.moment-canvas-text-layer.selected')||
+     stageText.querySelector('.moment-canvas-text-layer:last-child');
+   if(active)active.style.setProperty('color',colour,'important');
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...style}}));
+ };
+ typePanel?.addEventListener('click',event=>{
+   const swatch=event.target.closest('.socialink-colour-swatch');
+   if(swatch)applySwatch(swatch);
+ },true);
+
+ // Drag with edge-aware bounds: keep the whole text block on the canvas.
+ let drag=null;
+ stageText.addEventListener('pointerdown',event=>{
+   const el=event.target.closest('.moment-canvas-text-layer');
+   if(!el||modal.hidden)return;
+   const rect=stageText.getBoundingClientRect();
+   const layerRect=el.getBoundingClientRect();
+   const halfX=(layerRect.width/2)/rect.width*100;
+   const halfY=(layerRect.height/2)/rect.height*100;
+   const x=parseFloat(el.style.left)||50,y=parseFloat(el.style.top)||50;
+   drag={el,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x,y,rect,halfX,halfY};
+   try{el.setPointerCapture(event.pointerId)}catch(_){}
+   event.preventDefault();
+   event.stopPropagation();
+ },true);
+ stageText.addEventListener('pointermove',event=>{
+   if(!drag||event.pointerId!==drag.pointerId)return;
+   const dx=(event.clientX-drag.startX)/drag.rect.width*100;
+   const dy=(event.clientY-drag.startY)/drag.rect.height*100;
+   const x=Math.max(drag.halfX+1,Math.min(99-drag.halfX,drag.x+dx));
+   const y=Math.max(drag.halfY+1,Math.min(99-drag.halfY,drag.y+dy));
+   drag.el.style.left=x+'%';drag.el.style.top=y+'%';
+   const layerId=drag.el.dataset.layerId;
+   document.dispatchEvent(new CustomEvent('socialink-moment-text-position',{detail:{id:layerId,x,y}}));
+   event.preventDefault();event.stopPropagation();
+ },true);
+ const endDrag=event=>{
+   if(!drag||event.pointerId!==drag.pointerId)return;
+   const el=drag.el;drag=null;
+   document.dispatchEvent(new CustomEvent('socialink-moment-text-moved'));
+   event.stopPropagation();
+ };
+ stageText.addEventListener('pointerup',endDrag,true);
+ stageText.addEventListener('pointercancel',endDrag,true);
+
+ // Ignore Android/browser Back while the editor is open. The in-app Share flow remains available.
+ window.addEventListener('popstate',event=>{
+   if(modal.hidden)return;
+   event.stopImmediatePropagation();
+   history.pushState({socialinkMoment:true},'',location.href.split('#')[0]+'#moment-editor');
+ },true);
+})();
+</script>
