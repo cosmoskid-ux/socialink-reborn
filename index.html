@@ -2335,36 +2335,14 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.addEventListener('socialink-moment-text-move',e=>{textX=e.detail.x;textY=e.detail.y;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;updateStage()});
     document.addEventListener('socialink-moment-text-moved',()=>{recordMomentState()});
     document.addEventListener('socialink-moment-font-select',e=>{fontIndex=e.detail.index;textInput.style.fontFamily=fonts[fontIndex];updateStage()});
-    let pinchStartDistance=0,pinchStartZoom=1,pinchStartStickerScale=1,pinchStickerActive=false;
+    let pinchStartDistance=0,pinchStartZoom=1,pinchStartStickerScale=1,pinchStickerActive=false,pinchStickerId=null;
     const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
     [stage,finalStage].forEach(surface=>{
-      const touchesSticker=touches=>{
-        const stickerEl=surface.querySelector('.moment-canvas-sticker');
-        if(!stickerEl)return false;
-        const r=stickerEl.getBoundingClientRect(),pad=30;
-        return Array.from(touches).every(t=>t.clientX>=r.left-pad&&t.clientX<=r.right+pad&&t.clientY>=r.top-pad&&t.clientY<=r.bottom+pad);
-      };
-      surface.addEventListener('touchstart',e=>{
-        if(e.touches.length===2){
-          pinchStickerActive=touchesSticker(e.touches);
-          if(pinchStickerActive)pinchStartStickerScale=stickerScale;else pinchStartZoom=zoom;
-          pinchStartDistance=distance(e.touches[0],e.touches[1]);
-        }
-      },{passive:true});
-      surface.addEventListener('touchmove',e=>{
-        if(e.touches.length===2&&pinchStartDistance){
-          e.preventDefault();
-          const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;
-          if(pinchStickerActive){stickerScale=Math.max(.35,Math.min(4,pinchStartStickerScale*factor));updateStage()}
-          else{zoom=Math.max(.5,Math.min(3,pinchStartZoom*Math.pow(factor,1.7)));updateStage()}
-        }
-      },{passive:false});
-      surface.addEventListener('touchend',e=>{
-        if(e.touches.length<2){pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;recordMomentState()}}
-      },{passive:true});
-      surface.addEventListener('touchcancel',()=>{
-        pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;recordMomentState()}
-      },{passive:true});
+      const touchesSticker=touches=>[...surface.querySelectorAll('.moment-canvas-sticker')].find(el=>{const r=el.getBoundingClientRect(),pad=48;return Array.from(touches).every(t=>t.clientX>=r.left-pad&&t.clientX<=r.right+pad&&t.clientY>=r.top-pad&&t.clientY<=r.bottom+pad)});
+      surface.addEventListener('touchstart',e=>{if(e.touches.length===2){const el=touchesSticker(e.touches);pinchStickerActive=!!el;pinchStickerId=el?.dataset.stickerId||null;if(pinchStickerActive)pinchStartStickerScale=Number(stickerLayers.find(x=>x.id===pinchStickerId)?.scale)||1;else pinchStartZoom=zoom;pinchStartDistance=distance(e.touches[0],e.touches[1])}},{passive:true});
+      surface.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStartDistance){e.preventDefault();const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;if(pinchStickerActive){const layer=stickerLayers.find(x=>x.id===pinchStickerId);if(layer){layer.scale=Math.max(.35,Math.min(4,pinchStartStickerScale*factor));updateStage()}}else{zoom=Math.max(.5,Math.min(3,pinchStartZoom*Math.pow(factor,1.7)));updateStage()}}},{passive:false});
+      surface.addEventListener('touchend',e=>{if(e.touches.length<2){pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;pinchStickerId=null;recordMomentState()}}},{passive:true});
+      surface.addEventListener('touchcancel',()=>{pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;pinchStickerId=null;recordMomentState()}},{passive:true});
     });
     document.getElementById('moment-next').addEventListener('click',()=>{if(!mediaData){toast('Choose a photo or video first');return}publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SAVE';const existing=[...new Set(moments.map(m=>m.title).filter(Boolean))];const select=document.getElementById('moment-existing-select');select.replaceChildren();existing.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.append(o)});const hasExisting=existing.length>0;document.querySelector('input[name="moment-destination"][value="existing"]').disabled=!hasExisting;if(!hasExisting)document.querySelector('input[name="moment-destination"][value="new"]').checked=true;document.getElementById('moment-new-name-wrap').hidden=document.querySelector('input[name="moment-destination"]:checked').value!=='new';document.getElementById('moment-existing-wrap').hidden=!hasExisting||document.querySelector('input[name="moment-destination"]:checked').value!=='existing';});
     document.getElementById('moment-back-edit').addEventListener('click',()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT'});
@@ -7730,7 +7708,7 @@ body{padding-bottom:88px!important}
 <!-- Moments text colour, stickers, text sizing, cursor and back navigation v2 -->
 <style id="socialink-moments-editor-v2">
 #moment-modal .moment-canvas-sticker{
- position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(var(--moment-sticker-scale,1))!important;transform-origin:center center!important;
+ position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--moment-sticker-scale,1))!important;transform-origin:center center!important;
  z-index:8!important;font-size:clamp(42px,13vw,76px)!important;line-height:1!important;
  pointer-events:auto!important;touch-action:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38))!important
 }
