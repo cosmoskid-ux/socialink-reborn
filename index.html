@@ -7918,3 +7918,47 @@ body{padding-bottom:88px!important}
  if(picker)picker.addEventListener('input',()=>applyColour(picker.value));
 })();
 </script>
+
+
+<!-- socialink-moments-native-caret-consolidation-v4: remove conflicting transparent/fake caret rules and use the browser's native insertion caret -->
+<style id="socialink-moments-native-caret-consolidation-v4">
+#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text,
+#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text:focus{
+ color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;
+ caret-color:#FFD76A!important;
+ opacity:1!important;
+ visibility:visible!important;
+ text-shadow:0 1px 3px rgba(0,0,0,.85)!important;
+ animation:none!important;
+}
+#moment-modal .socialink-ig-text-editor .socialink-visible-empty-caret{display:none!important}
+</style>
+<script id="socialink-moments-native-caret-consolidation-v4-js">
+(()=>{
+ const modal=document.getElementById('moment-modal');
+ const input=document.getElementById('moment-overlay-text');
+ const open=document.getElementById('moment-text-tool');
+ if(!modal||!input||!open)return;
+ const prepare=()=>{
+   const editor=input.closest('.socialink-ig-text-editor');
+   if(modal.hidden||!editor||editor.hidden)return;
+   input.disabled=false;
+   input.readOnly=false;
+   input.style.setProperty('color','#FFFFFF','important');
+   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
+   input.style.setProperty('caret-color','#FFD76A','important');
+   input.style.setProperty('opacity','1','important');
+   input.focus({preventScroll:true});
+   try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
+ };
+ input.addEventListener('focus',()=>{
+   input.style.setProperty('caret-color','#FFD76A','important');
+   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
+ });
+ // Wait until the SS editor has been opened and the textarea moved into it.
+ open.addEventListener('click',()=>{
+   requestAnimationFrame(()=>requestAnimationFrame(prepare));
+ },true);
+})();
+</script>
