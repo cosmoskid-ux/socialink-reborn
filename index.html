@@ -2242,7 +2242,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     function syncActiveMomentText(){const layer=textLayers.find(x=>x.id===activeTextLayerId);if(layer){layer.text=textInput.value;layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{})};}}
     function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el._momentLayer=layer;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.setProperty('font-size',(28*(Number(st.scale)||1))+'px','important');el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
       const motionClass=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];
-      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});stickerLayers.forEach(layer=>{const el=document.createElement('div');el.className='moment-canvas-sticker';el.dataset.stickerId=layer.id;el.textContent=layer.emoji;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';el.style.setProperty('--moment-sticker-scale',String(layer.scale||1));el.style.lineHeight='1';stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
+      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});stickerLayers.forEach(layer=>{const el=document.createElement('div');el.className='moment-canvas-sticker'+(layer.id===activeStickerId?' is-selected':'');el.dataset.stickerId=layer.id;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';el.style.setProperty('--moment-sticker-scale',String(layer.scale||1));el.style.setProperty('--moment-sticker-rotation',(Number(layer.rotation)||0)+'deg');el.style.lineHeight='1';const visual=document.createElement('span');visual.className='moment-sticker-visual';visual.textContent=layer.emoji;el.append(visual);if(layer.id===activeStickerId){const remove=document.createElement('button');remove.type='button';remove.className='moment-sticker-control moment-sticker-delete';remove.setAttribute('aria-label','Remove sticker');remove.textContent='×';const rotate=document.createElement('button');rotate.type='button';rotate.className='moment-sticker-control moment-sticker-rotate';rotate.setAttribute('aria-label','Rotate sticker');rotate.textContent='↻';el.append(remove,rotate)}stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
     function updateStage(){
       syncActiveMomentText();recordMomentState();
       stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
@@ -6483,6 +6483,53 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 
 <script src="./creative-studios.js" defer></script>
 <script src="./reel-studio.js" defer></script>
+
+<!-- Socialink Moments InShot-style sticker selection controls -->
+<style id="socialink-moments-sticker-controls-v1">
+#moment-modal .moment-canvas-sticker{
+ position:absolute!important;z-index:8!important;display:block!important;
+ transform:translate(-50%,-50%) scale(var(--moment-sticker-scale,1)) rotate(var(--moment-sticker-rotation,0deg))!important;
+ transform-origin:center center!important;touch-action:none;user-select:none;-webkit-user-select:none;
+ padding:7px!important;border:2px dashed transparent!important;border-radius:9px!important;
+ pointer-events:auto!important;filter:none!important;
+}
+#moment-modal .moment-canvas-sticker.is-selected{border-color:#A66BFF!important}
+#moment-modal .moment-sticker-visual{display:block;font-size:clamp(42px,13vw,76px);line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38));pointer-events:none}
+#moment-modal .moment-sticker-control{
+ position:absolute!important;width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important;
+ display:grid!important;place-items:center!important;padding:0!important;border:2px solid #fff!important;border-radius:50%!important;
+ color:#fff!important;font-size:22px!important;font-weight:900!important;line-height:1!important;
+ box-shadow:0 2px 8px #0009!important;z-index:12!important;touch-action:manipulation!important
+}
+#moment-modal .moment-sticker-delete{left:-17px!important;top:-17px!important;background:#e52f48!important}
+#moment-modal .moment-sticker-rotate{right:-17px!important;top:-17px!important;background:#7136c7!important}
+#moment-modal .moment-canvas-sticker:not(.is-selected) .moment-sticker-control{display:none!important}
+#moment-modal #moment-final-stage .moment-canvas-sticker{border-color:transparent!important}
+</style>
+<script id="socialink-moments-sticker-controls-v1-js">
+(()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage-text');if(!modal||!stage)return;
+stage.addEventListener('click',event=>{
+ const control=event.target.closest('.moment-sticker-control');if(!control)return;
+ const sticker=control.closest('.moment-canvas-sticker'),id=sticker?.dataset.stickerId;if(!id)return;
+ const layers=window.socialinkMomentStickerLayers;
+ if(!Array.isArray(layers))return;
+ const layer=layers.find(item=>item.id===id);if(!layer)return;
+ event.preventDefault();event.stopPropagation();
+ if(control.classList.contains('moment-sticker-delete')){
+   const index=layers.findIndex(item=>item.id===id);if(index>=0)layers.splice(index,1);
+   window.socialinkMomentActiveStickerId=null;
+ }else if(control.classList.contains('moment-sticker-rotate')){
+   layer.rotation=((Number(layer.rotation)||0)+15)%360;
+ }
+ document.dispatchEvent(new CustomEvent('socialink-moment-sticker-control',{detail:{id,action:control.classList.contains('moment-sticker-delete')?'delete':'rotate'}}));
+},true);
+stage.addEventListener('pointerdown',event=>{
+ const el=event.target.closest('.moment-canvas-sticker');if(!el||event.target.closest('.moment-sticker-control'))return;
+ if(event.target.closest('.moment-sticker-visual')){event.preventDefault();event.stopPropagation()}
+},true);
+})();
+</script>
+
 </body>
 </html>
 
@@ -7658,8 +7705,10 @@ body{padding-bottom:88px!important}
  // Drag each sticker independently; keep its full bounds inside the canvas.
  let stickerDrag=null;
  stageText.addEventListener('pointerdown',event=>{
+   if(event.target.closest('.moment-sticker-control'))return;
    const el=event.target.closest('.moment-canvas-sticker');
    if(!el||modal.hidden)return;
+   if(activeStickerId!==el.dataset.stickerId){activeStickerId=el.dataset.stickerId;updateStage();return;}
    const layer=stickerLayers.find(item=>item.id===el.dataset.stickerId);
    if(!layer)return;
    const rect=stageText.getBoundingClientRect(),layerRect=el.getBoundingClientRect();
