@@ -1826,7 +1826,7 @@ body .thought-preview .note-public-stats b{display:none!important}
             <div class="moment-final-text" id="moment-final-text"></div><span class="moment-final-label">MOMENT PREVIEW</span>
           </div>
         </div>
-        <div class="moment-text-entry" id="moment-text-entry" hidden><div class="moment-font-strip" id="moment-font-strip" aria-label="Choose a font"></div><div class="socialink-type-toolbar" id="socialink-type-toolbar" aria-label="Typography Studio"><button type="button" data-type-tab="font">Font</button><button type="button" data-type-tab="colour">Colour</button><button type="button" data-type-tab="design">Design</button><button type="button" data-type-tab="motion">Motion</button></div><div class="socialink-type-panel" id="socialink-type-panel" hidden></div><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Your text appears live on the canvas</span><button type="button" id="moment-text-done">Done</button></div></div>
+        <div class="moment-text-entry" id="moment-text-entry" hidden><div class="moment-font-strip" id="moment-font-strip" aria-label="Choose a font"></div><div class="socialink-type-toolbar" id="socialink-type-toolbar" aria-label="Typography Studio"><button type="button" data-type-tab="colour">Colour</button><button type="button" data-type-tab="design">Design</button><button type="button" data-type-tab="motion">Motion</button></div><div class="socialink-type-panel" id="socialink-type-panel" hidden></div><label for="moment-overlay-text">Your message</label><textarea id="moment-overlay-text" maxlength="500" placeholder="Type something..."></textarea><div class="moment-text-entry-foot"><span>Your text appears live on the canvas</span><button type="button" id="moment-text-done">Done</button></div></div>
         <div class="moment-top-actions"><button type="button" id="moment-undo" aria-label="Undo" title="Undo">↶</button><button type="button" id="moment-redo" aria-label="Redo" title="Redo">↷</button><button type="button" class="moment-next" id="moment-next">Next <span>→</span></button></div><div class="moment-tools" id="moment-tools">
           <button type="button" class="moment-tool" id="moment-text-tool"><span>Ss</span><small>Text</small></button>
           <button type="button" class="moment-tool" id="moment-theme-tool"><span>✧</span><small>Theme</small></button>
@@ -2262,8 +2262,9 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){toast('Choose a photo or video');return}
       if(file.size>15*1024*1024){toast('Choose a photo or video under 15 MB');return}
       pendingFile=file;mediaType=file.type.startsWith('video/')?'video':'image';textLayers=[];activeTextLayerId=null;textInput.value='';
-      toast("Loading your photo…");
-      readFile(file).then(data=>{if(!data)throw new Error("empty media");mediaData=data;applyMedia(stageMedia);applyMedia(finalMedia);showWorkspace();updateStage();momentLastState=momentSnapshot();syncMomentHistoryButtons();const image=stageMedia.querySelector('img');if(image){image.onload=()=>updateStage();image.onerror=()=>{toast("This photo format could not be opened. Try another photo.");mediaData='';startScreen.hidden=false;workspace.hidden=true}}}).catch(()=>{mediaData='';toast("Could not open that photo. Try another image.");startScreen.hidden=false;workspace.hidden=true});
+      /* Show the selected media immediately with a temporary local URL; persist the data URL in the background. */
+      const previewUrl=URL.createObjectURL(file);mediaData=previewUrl;applyMedia(stageMedia);applyMedia(finalMedia);showWorkspace();updateStage();toast("Opening your media…");
+      readFile(file).then(data=>{if(!data)throw new Error("empty media");if(pendingFile!==file)return;mediaData=data;applyMedia(stageMedia);applyMedia(finalMedia);URL.revokeObjectURL(previewUrl);updateStage();momentLastState=momentSnapshot();syncMomentHistoryButtons();const image=stageMedia.querySelector('img');if(image){image.onload=()=>updateStage();image.onerror=()=>{toast("This photo format could not be opened. Try another photo.");mediaData='';startScreen.hidden=false;workspace.hidden=true}}}).catch(()=>{URL.revokeObjectURL(previewUrl);if(pendingFile!==file)return;mediaData='';toast("Could not open that photo. Try another image.");startScreen.hidden=false;workspace.hidden=true});
     }
     function openEditor(item){
       editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';textX=item.textX??50;textY=item.textY??50;
@@ -6824,7 +6825,7 @@ stage.addEventListener('click',e=>{
  };
  stage.addEventListener('pointerdown',e=>{
    if(entry.hidden||panel.hidden)return;
-   if(e.target.closest('#socialink-type-toolbar,#socialink-type-panel,.moment-font-strip,#moment-text-done'))return;
+   if(e.target.closest('#socialink-type-toolbar,#socialink-type-panel,.moment-font-strip,#moment-text-done,#moment-overlay-text'))return;
    closeStylePanel();
  },true);
  stage.addEventListener('click',e=>{
@@ -6919,4 +6920,21 @@ stage.addEventListener('click',e=>{
  observer.observe(entry,{attributes:true,attributeFilter:['hidden','class']});
  document.getElementById('moment-text-tool')?.addEventListener('click',()=>requestAnimationFrame(sync));
 })();
+</script>
+
+<style id="socialink-native-caret-and-gallery-polish">
+/* Use the actual textarea caret; never draw a fake blinking cursor. */
+#moment-modal .socialink-visible-empty-caret{display:none!important;animation:none!important}
+#moment-modal .moment-text-entry #moment-overlay-text,
+#moment-modal .moment-text-entry #moment-overlay-text:focus{
+  caret-color:#FFD76A!important;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  opacity:1!important;
+}
+/* Keep the bottom font strip; remove only the duplicate Font tab from the right rail. */
+#moment-modal .socialink-type-toolbar [data-type-tab="font"]{display:none!important}
+</style>
+<script id="socialink-native-caret-cleanup">
+(()=>{document.querySelectorAll('#moment-modal .socialink-visible-empty-caret').forEach(el=>el.remove());})();
 </script>
