@@ -2227,7 +2227,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;stickerScale=Number(v.stickerScale)||1;stickerLayers=Array.isArray(v.stickerLayers)?JSON.parse(JSON.stringify(v.stickerLayers)):(v.sticker?[{id:'legacy-'+Date.now(),emoji:v.sticker,x:50,y:50,scale:Number(v.stickerScale)||1}]:[]);activeStickerId=v.activeStickerId||stickerLayers[stickerLayers.length-1]?.id||null;textInput.value=v.text;textX=v.textX??50;textY=v.textY??50;textLayers=Array.isArray(v.textLayers)?JSON.parse(JSON.stringify(v.textLayers)):[];activeTextLayerId=v.activeTextLayerId||textLayers[0]?.id||null;momentLastState=v;updateStage();syncMomentHistoryButtons()}
     function closeModal(fromPop=false){
       if(!fromPop&&history.state&&history.state.socialinkMoment){momentClosingFromPop=true;history.back()}
-      modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';textLayers=[];activeTextLayerId=null;window.socialinkTypographyStyle={};fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';stickerScale=1;previewMode=false;textX=50;textY=50;
+      modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';stickerLayers=[];activeStickerId=null;textLayers=[];activeTextLayerId=null;window.socialinkTypographyStyle={};fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';stickerScale=1;previewMode=false;textX=50;textY=50;
       fileInput.value='';coverInput.value='';titleInput.value='';textInput.value='';panel.hidden=true;panel.replaceChildren();
       document.getElementById('moment-text-entry').hidden=true;workspace.hidden=true;startScreen.hidden=false;publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-next').hidden=false;document.getElementById('moment-tools').hidden=false;
       document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Share Moment <span>→</span>';momentHistory=[];momentRedo=[];momentLastState=momentSnapshot();syncMomentHistoryButtons();
@@ -6504,32 +6504,25 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-sticker-delete{left:-17px!important;top:-17px!important;background:#e52f48!important}
 #moment-modal .moment-sticker-rotate{right:-17px!important;top:-17px!important;background:#7136c7!important}
 #moment-modal .moment-canvas-sticker:not(.is-selected) .moment-sticker-control{display:none!important}
-#moment-modal #moment-final-stage .moment-canvas-sticker{border-color:transparent!important}
+#moment-modal #moment-final-stage .moment-canvas-sticker{border-color:transparent!important}\n#moment-modal #moment-final-stage .moment-sticker-control{display:none!important}
 </style>
 <script id="socialink-moments-sticker-controls-v1-js">
 (()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage-text');if(!modal||!stage)return;
 stage.addEventListener('click',event=>{
  const control=event.target.closest('.moment-sticker-control');if(!control)return;
- const sticker=control.closest('.moment-canvas-sticker'),id=sticker?.dataset.stickerId;if(!id)return;
- const layers=window.socialinkMomentStickerLayers;
- if(!Array.isArray(layers))return;
- const layer=layers.find(item=>item.id===id);if(!layer)return;
+ const el=control.closest('.moment-canvas-sticker'),id=el?.dataset.stickerId;if(!id)return;
+ const layer=stickerLayers.find(item=>item.id===id);if(!layer)return;
  event.preventDefault();event.stopPropagation();
  if(control.classList.contains('moment-sticker-delete')){
-   const index=layers.findIndex(item=>item.id===id);if(index>=0)layers.splice(index,1);
-   window.socialinkMomentActiveStickerId=null;
+   stickerLayers=stickerLayers.filter(item=>item.id!==id);
+   activeStickerId=null;
  }else if(control.classList.contains('moment-sticker-rotate')){
    layer.rotation=((Number(layer.rotation)||0)+15)%360;
  }
- document.dispatchEvent(new CustomEvent('socialink-moment-sticker-control',{detail:{id,action:control.classList.contains('moment-sticker-delete')?'delete':'rotate'}}));
-},true);
-stage.addEventListener('pointerdown',event=>{
- const el=event.target.closest('.moment-canvas-sticker');if(!el||event.target.closest('.moment-sticker-control'))return;
- if(event.target.closest('.moment-sticker-visual')){event.preventDefault();event.stopPropagation()}
+ updateStage();recordMomentState();
 },true);
 })();
 </script>
-
 </body>
 </html>
 
