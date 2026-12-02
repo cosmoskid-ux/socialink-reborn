@@ -6885,3 +6885,38 @@ stage.addEventListener('click',e=>{
  });
 })();
 </script>
+
+
+<style id="socialink-visible-empty-caret">
+#moment-modal #moment-text-entry{position:absolute!important;inset:0!important}
+#moment-modal .socialink-visible-empty-caret{
+ position:absolute;z-index:30;left:50%;top:calc(25% + 16px);
+ width:2px;height:30px;background:#FFD76A;border-radius:2px;
+ transform:translateX(-50%);pointer-events:none;
+ animation:socialinkCaretBlink 1s steps(2,start) infinite;
+ box-shadow:0 0 5px rgba(255,215,106,.45);
+}
+#moment-modal .socialink-visible-empty-caret[hidden]{display:none!important}
+@keyframes socialinkCaretBlink{to{visibility:hidden}}
+</style>
+<script id="socialink-visible-empty-caret-script">
+(()=>{
+ const entry=document.getElementById('moment-text-entry');
+ const input=document.getElementById('moment-overlay-text');
+ if(!entry||!input)return;
+ const caret=document.createElement('span');
+ caret.className='socialink-visible-empty-caret';
+ caret.setAttribute('aria-hidden','true');
+ caret.hidden=true;
+ entry.appendChild(caret);
+ const sync=()=>{
+   caret.hidden=entry.hidden||input.readOnly||document.activeElement!==input||input.value.length>0;
+ };
+ input.addEventListener('focus',sync);
+ input.addEventListener('blur',sync);
+ input.addEventListener('input',sync);
+ const observer=new MutationObserver(sync);
+ observer.observe(entry,{attributes:true,attributeFilter:['hidden','class']});
+ document.getElementById('moment-text-tool')?.addEventListener('click',()=>requestAnimationFrame(sync));
+})();
+</script>
