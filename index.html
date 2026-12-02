@@ -2240,7 +2240,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       else{const img=document.createElement('img');img.src=mediaData;img.alt='Moment photo';container.append(img)}
     }
     function syncActiveMomentText(){const layer=textLayers.find(x=>x.id===activeTextLayerId);if(layer){layer.text=textInput.value;layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{})};}}
-    function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
+    function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el._momentLayer=layer;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
       const motionClass=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];
       if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
     function updateStage(){
@@ -7686,7 +7686,7 @@ body{padding-bottom:88px!important}
    const y=Math.max(drag.halfY+1,Math.min(99-drag.halfY,drag.y+dy));
    drag.el.style.left=x+'%';drag.el.style.top=y+'%';
    const layerId=drag.el.dataset.layerId;
-   document.dispatchEvent(new CustomEvent('socialink-moment-text-position',{detail:{id:layerId,x,y}}));
+   if(drag.el._momentLayer){drag.el._momentLayer.x=x;drag.el._momentLayer.y=y;}
    event.preventDefault();event.stopPropagation();
  },true);
  const endDrag=event=>{
@@ -7703,6 +7703,24 @@ body{padding-bottom:88px!important}
    if(modal.hidden)return;
    event.stopImmediatePropagation();
    history.pushState({socialinkMoment:true},'',location.href.split('#')[0]+'#moment-editor');
+ },true);
+})();
+</script>
+
+
+<script id="socialink-moments-preserve-open-panels-v1">
+(()=>{
+ const modal=document.getElementById('moment-modal');
+ const typePanel=document.getElementById('socialink-type-panel');
+ const toolPanel=document.getElementById('moment-tool-panel');
+ if(!modal)return;
+ const controls='#moment-tool-panel,#socialink-type-panel,#socialink-type-toolbar,.moment-font-strip,#moment-text-done,#moment-overlay-text,#moment-theme-tool,#moment-sticker-tool,#moment-ratio-tool,#moment-background-tool,.moment-canvas-text-layer,.moment-top-actions,.moment-tools,.moment-font-strip';
+ document.addEventListener('pointerdown',event=>{
+   if(modal.hidden||!modal.contains(event.target))return;
+   const panelOpen=(typePanel&&!typePanel.hidden)||(toolPanel&&!toolPanel.hidden);
+   if(panelOpen&&!event.target.closest(controls)){
+     event.stopPropagation();event.stopImmediatePropagation();
+   }
  },true);
 })();
 </script>
