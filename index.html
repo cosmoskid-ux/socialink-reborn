@@ -7210,3 +7210,43 @@ stage.addEventListener('click',e=>{
   });
 })();
 </script>
+
+
+<!-- Restore readable live typing in the Moments Ss editor. -->
+<style id="socialink-moments-readable-typing">
+#moment-modal .moment-text-entry textarea#moment-overlay-text,
+#moment-modal .moment-text-entry textarea#moment-overlay-text:focus,
+#moment-modal .moment-text-entry textarea#moment-overlay-text:not(:focus) {
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+  caret-color:#FFD76A!important;
+  opacity:1!important;
+  visibility:visible!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.85)!important;
+  background:rgba(17,13,29,.92)!important;
+  z-index:115!important;
+}
+#moment-modal .moment-text-entry textarea#moment-overlay-text::placeholder {
+  color:rgba(255,255,255,.65)!important;
+  -webkit-text-fill-color:rgba(255,255,255,.65)!important;
+}
+#moment-modal:has(#moment-overlay-text:focus) .moment-canvas-text-layer {
+  visibility:visible!important;
+}
+</style>
+<script id="socialink-moments-readable-typing-guard">
+(()=>{
+ const input=document.getElementById('moment-overlay-text');
+ if(!input)return;
+ const makeReadable=()=>{
+   input.style.setProperty('color','#FFFFFF','important');
+   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
+   input.style.setProperty('caret-color','#FFD76A','important');
+   input.style.setProperty('opacity','1','important');
+   input.style.setProperty('visibility','visible','important');
+   input.style.setProperty('text-shadow','0 1px 3px rgba(0,0,0,.85)','important');
+ };
+ ['focus','input','click'].forEach(type=>input.addEventListener(type,makeReadable));
+ makeReadable();
+})();
+</script>
