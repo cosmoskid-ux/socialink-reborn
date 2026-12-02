@@ -2240,9 +2240,9 @@ body .thought-preview .note-public-stats b{display:none!important}
       else{const img=document.createElement('img');img.src=mediaData;img.alt='Moment photo';container.append(img)}
     }
     function syncActiveMomentText(){const layer=textLayers.find(x=>x.id===activeTextLayerId);if(layer){layer.text=textInput.value;layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{})};}}
-    function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el._momentLayer=layer;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
+    function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el._momentLayer=layer;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.setProperty('font-size',(28*(Number(st.scale)||1))+'px','important');el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
       const motionClass=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];
-      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
+      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});if(sticker){const stickerEl=document.createElement('div');stickerEl.className='moment-canvas-sticker';stickerEl.textContent=sticker;stageText.append(stickerEl)}finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
     function updateStage(){
       syncActiveMomentText();recordMomentState();
       stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
@@ -7721,6 +7721,104 @@ body{padding-bottom:88px!important}
    if(panelOpen&&!event.target.closest(controls)){
      event.stopPropagation();event.stopImmediatePropagation();
    }
+ },true);
+})();
+</script>
+
+
+<!-- Moments text colour, stickers, text sizing, cursor and back navigation v2 -->
+<style id="socialink-moments-editor-v2">
+#moment-modal .moment-canvas-sticker{
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ z-index:8!important;font-size:clamp(42px,13vw,76px)!important;line-height:1!important;
+ pointer-events:none!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38))!important
+}
+#moment-modal #moment-overlay-text,
+#moment-modal #moment-overlay-text:focus{
+ caret-color:#FFD76A!important;
+ -webkit-text-fill-color:#F7FBFD!important;
+ color:#F7FBFD!important;
+}
+#moment-modal .moment-text-entry #moment-overlay-text:not([readonly]){
+ animation:socialinkCaretReady 1s steps(2,end) infinite;
+}
+@keyframes socialinkCaretReady{0%,49%{caret-color:#FFD76A}50%,100%{caret-color:transparent}}
+#moment-modal .socialink-text-size-controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+#moment-modal .socialink-text-size-controls button{
+ min-width:48px;min-height:38px;border-radius:12px;border:1px solid rgba(230,222,255,.3);
+ background:rgba(125,88,169,.28);color:#F7FBFD;font-weight:700
+}
+</style>
+<script id="socialink-moments-editor-v2-js">
+(()=>{
+ const modal=document.getElementById('moment-modal');
+ const stageText=document.getElementById('moment-stage-text');
+ const typePanel=document.getElementById('socialink-type-panel');
+ const input=document.getElementById('moment-overlay-text');
+ const entry=document.getElementById('moment-text-entry');
+ if(!modal||!stageText||!typePanel||!input||!entry)return;
+
+ // Typography changes are copied onto the selected text layer before the editor rerenders it.
+ document.addEventListener('socialink-typography-style-change',event=>{
+   if(!modal.hidden){
+     const el=stageText.querySelector('.moment-canvas-text-layer.selected')||
+       stageText.querySelector('.moment-canvas-text-layer:last-of-type');
+     if(el&&el._momentLayer){
+       el._momentLayer.style={...(el._momentLayer.style||{}),...(event.detail||{}),...(window.socialinkTypographyStyle||{})};
+       if(event.detail?.colour){
+         el.style.setProperty('color',event.detail.colour,'important');
+         el._momentLayer.style.colour=event.detail.colour;
+       }
+     }
+   }
+ },true);
+
+ // Text-size controls operate on the selected text layer and preserve its scale.
+ const addSizeControls=()=>{
+   if(typePanel.querySelector('.socialink-text-size-controls'))return;
+   const row=document.createElement('div');row.className='socialink-text-size-controls';
+   const smaller=document.createElement('button');smaller.type='button';smaller.textContent='A−';smaller.setAttribute('aria-label','Shrink text');
+   const larger=document.createElement('button');larger.type='button';larger.textContent='A+';larger.setAttribute('aria-label','Enlarge text');
+   const change=delta=>{
+     const el=stageText.querySelector('.moment-canvas-text-layer.selected')||stageText.querySelector('.moment-canvas-text-layer:last-of-type');
+     if(!el||!el._momentLayer)return;
+     const layer=el._momentLayer;layer.style=layer.style||{};
+     layer.style.scale=Math.max(.5,Math.min(3,(Number(layer.style.scale)||1)+delta));
+     el.style.setProperty('font-size',(28*layer.style.scale)+'px','important');
+     document.dispatchEvent(new CustomEvent('socialink-moment-text-moved'));
+   };
+   smaller.addEventListener('click',()=>change(-.15));larger.addEventListener('click',()=>change(.15));
+   row.append(smaller,larger);typePanel.append(row);
+ };
+ const toolbar=document.getElementById('socialink-type-toolbar');
+ toolbar?.addEventListener('click',event=>{
+   const button=event.target.closest('[data-type-tab="design"]');
+   if(button)setTimeout(addSizeControls,0);
+ });
+ // If the Design panel is already open when this script starts.
+ if(!typePanel.hidden&&toolbar?.querySelector('[data-type-tab="design"].active'))addSizeControls();
+
+ // The existing Back stack used to close the whole modal. Back now returns to the main editor.
+ window.addEventListener('popstate',event=>{
+   if(modal.hidden)return;
+   event.stopImmediatePropagation();
+   const publish=document.getElementById('moment-publish-screen');
+   const workspace=document.getElementById('moment-workspace');
+   const tools=document.getElementById('moment-tools');
+   const next=document.getElementById('moment-next');
+   if(publish&&!publish.hidden){
+     publish.hidden=true;
+     if(tools)tools.hidden=false;
+     if(next)next.hidden=false;
+     if(workspace)workspace.hidden=false;
+     history.pushState({socialinkMoment:true},'',location.href.split('#')[0]+'#moment-editor');
+     return;
+   }
+   // Sub-panels collapse first; the editor itself stays open.
+   const toolPanel=document.getElementById('moment-tool-panel');
+   if(toolPanel&&!toolPanel.hidden){toolPanel.hidden=true;toolPanel.replaceChildren()}
+   if(!typePanel.hidden){typePanel.hidden=true}
+   history.pushState({socialinkMoment:true},'',location.href.split('#')[0]+'#moment-editor');
  },true);
 })();
 </script>
