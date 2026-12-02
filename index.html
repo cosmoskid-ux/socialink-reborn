@@ -7493,3 +7493,106 @@ body{padding-bottom:88px!important}
 .galaxy-create-core .aperture-ring{stroke:url(#stellar-gold-purple-ring)!important;stroke-width:2.4!important;filter:none!important}
 .galaxy-create-core .stellar-cross{fill:#F4D98F!important;stroke:#C99B4D!important;stroke-width:.7!important;filter:drop-shadow(0 0 2px rgba(235,194,103,.2))!important}
 </style>
+
+
+<!-- Socialink: open the correct person's profile from every screen -->
+<style id="socialink-universal-profile-navigation">
+#profile-screen.socialink-visitor-profile .cover-wordmark{display:none!important}
+#profile-screen.socialink-visitor-profile .visitor-profile-back{position:absolute;z-index:5;top:12px;left:14px;width:40px;height:40px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(12,9,20,.72);color:#fff;font-size:25px;line-height:1}
+#profile-screen.socialink-visitor-profile #profile-edit,
+#profile-screen.socialink-visitor-profile #profile-settings{display:none!important}
+#profile-screen.socialink-visitor-profile .visitor-follow-button{display:block!important;flex:1;height:42px;border:1px solid rgba(220,184,105,.6);border-radius:13px;background:linear-gradient(135deg,rgba(205,165,82,.2),rgba(111,73,160,.18));color:#f4d98f;font-weight:850}
+#profile-screen.socialink-visitor-profile .visitor-follow-button.following{background:rgba(118,79,173,.25);border-color:#9672c5;color:#e1d0ff}
+.post-head .avatar,.post-head .post-user strong,.spotlights .story:not(.add),.person .portrait,.person>strong,.message-person-avatar,.chat-screen-avatar,#thread-title{cursor:pointer}
+</style>
+<script id="socialink-universal-profile-navigation-v1">
+(()=> {
+  const page=document.getElementById('profile-screen');
+  if(!page||page.dataset.universalProfileReady)return;
+  page.dataset.universalProfileReady='1';
+  const $=id=>document.getElementById(id);
+  const own=()=>{
+    let saved={};try{saved=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
+    return {name:saved.name||$('profile-name').textContent||'Your Name',handle:saved.handle||$('profile-handle').textContent.replace(/^@/,''),bio:saved.bio||$('profile-bio').textContent,photo:saved.photo||'',isOwn:true};
+  };
+  let current=own(),returnScreen='Home';
+  const clean=v=>(v||'').replace(/\s+/g,' ').trim();
+  function putPhoto(el,photo,emoji){
+    if(!el)return;
+    el.replaceChildren();
+    if(photo){const img=document.createElement('img');img.src=photo;img.alt='Profile photo';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';el.append(img)}
+    else el.textContent=emoji||'✦';
+  }
+  function showProfile(data){
+    current=data;
+    returnScreen=document.getElementById('messages-screen')?.classList.contains('active')?'Messages':document.getElementById('reels-screen')?.classList.contains('active')?'Reels':'Home';
+    $('profile-name').textContent=data.name;
+    $('profile-handle').textContent='@'+(data.handle||data.name.toLowerCase().replace(/[^a-z0-9]+/g,'' )||'socialink');
+    $('profile-bio').textContent=data.bio||'Exploring the Socialink universe ✦';
+    putPhoto($('profile-avatar'),data.photo,data.emoji);
+    $('profile-post-count').textContent='0';
+    $('profile-content').innerHTML='<div class="profile-empty"><span>✧</span><strong>No posts to show yet</strong><small>Shared posts from this profile will appear here.</small></div>';
+    page.classList.add('socialink-visitor-profile');
+    let back=page.querySelector('.visitor-profile-back');
+    if(!back){back=document.createElement('button');back.type='button';back.className='visitor-profile-back';back.textContent='‹';back.setAttribute('aria-label','Back');page.querySelector('.profile-cover').append(back);back.addEventListener('click',restoreScreen)}
+    const actions=page.querySelector('.profile-actions');
+    let follow=page.querySelector('.visitor-follow-button');
+    if(!follow){follow=document.createElement('button');follow.type='button';follow.className='visitor-follow-button';follow.textContent='Follow';actions.prepend(follow);follow.addEventListener('click',()=>{
+      const key='socialink-following',name=data.name.toLowerCase();let list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}
+      const exists=list.includes(name);list=exists?list.filter(x=>x!==name):[...list,name];try{localStorage.setItem(key,JSON.stringify(list))}catch(_){}
+      follow.classList.toggle('following',!exists);follow.textContent=exists?'Follow':'Following';
+    })}
+    let list=[];try{list=JSON.parse(localStorage.getItem('socialink-following')||'[]')}catch(_){}
+    const following=list.includes(data.name.toLowerCase());follow.classList.toggle('following',following);follow.textContent=following?'Following':'Follow';
+    $('profile-share').hidden=false;
+    document.body.classList.add('socialink-profile-open');
+    page.hidden=false;page.removeAttribute('hidden');
+    page.style.setProperty('display','block','important');page.style.setProperty('visibility','visible','important');
+    [document.querySelector('.spotlights')?.parentElement,document.querySelector('.discover')?.parentElement,document.querySelector('.feed'),$('reels-screen'),$('messages-screen'),$('other-screen')].forEach(el=>{if(el){el.style.display='none';el.classList.remove('active','show');el.hidden=true}});
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(x=>x.classList.remove('active'));
+    window.scrollTo(0,0);
+  }
+  function restoreScreen(){
+    page.classList.remove('socialink-visitor-profile');
+    page.querySelector('.visitor-follow-button')?.remove();
+    const data=own();
+    $('profile-name').textContent=data.name;$('profile-handle').textContent='@'+data.handle;$('profile-bio').textContent=data.bio;
+    putPhoto($('profile-avatar'),data.photo);
+    $('profile-content').innerHTML='<div class="profile-empty"><span>✧</span><strong>Your story starts here</strong><small>Your posts will appear here when you share them.</small></div>';
+    document.body.classList.remove('socialink-profile-open');
+    page.hidden=true;page.style.removeProperty('display');page.style.removeProperty('visibility');
+    const name=returnScreen==='Messages'?'Messages':returnScreen==='Reels'?'Reels':'Home';
+    const nav=document.querySelector('.bottom-nav .nav-item[data-screen="'+(name==='Home'?'Home':name)+'"]');
+    nav?.click();
+  }
+  function profileFrom(target){
+    let name='',emoji='',photo='',handle='',bio='';
+    const post=target.closest('.post,.post-card');
+    const person=target.closest('.person');
+    const story=target.closest('.story');
+    const messagePerson=target.closest('.message-person');
+    const chatHeader=target.closest('.chat-screen-head');
+    if(post){name=clean(post.querySelector('.post-user strong')?.textContent);emoji=post.querySelector('.post-head .avatar')?.textContent.trim()||'✦'}
+    else if(person){name=clean(person.querySelector('strong')?.textContent);emoji=person.querySelector('.portrait-inner')?.textContent.trim()||'✦'}
+    else if(story){name=clean(story.querySelector('.story-name')?.textContent||story.textContent);emoji=story.querySelector('.portrait-inner')?.textContent.trim()||'✦'}
+    else if(messagePerson){name=clean(messagePerson.dataset.chat||messagePerson.querySelector('strong')?.textContent);emoji=messagePerson.querySelector('.message-person-avatar')?.textContent.trim()||'✦'}
+    else if(chatHeader){name=clean($('thread-title')?.textContent);emoji=$('thread-avatar')?.textContent.trim()||'✦'}
+    if(!name||/^(you|your name|add|your story)$/i.test(name))return;
+    const mine=own();
+    if(name.toLowerCase()===mine.name.toLowerCase()){document.querySelector('.bottom-nav .nav-item[data-screen="Your Page"]')?.click();return}
+    name=name.replace(/\s*[·•].*$/,'').trim();
+    showProfile({name,emoji,photo,handle:name.toLowerCase().replace(/[^a-z0-9]+/g,''),bio:'A member of the Socialink universe ✦'});
+  }
+  document.addEventListener('click',event=>{
+    if(page.classList.contains('socialink-visitor-profile'))return;
+    if(event.target.closest('.follow,.post-follow,.more,.action,.star,.nav-item,.create-menu,.message-bubble,.message-compose,.chat-screen-back,.chat-call-button,.chat-screen-more'))return;
+    const target=event.target.closest('.post-head .avatar,.post-head .post-user strong,.person .portrait,.person>strong,.story:not(.add),.message-person-avatar,.message-person>strong,.chat-screen-avatar,#thread-title');
+    if(!target)return;
+    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+    profileFrom(target);
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&page.classList.contains('socialink-visitor-profile'))restoreScreen();
+  });
+})();
+</script>
