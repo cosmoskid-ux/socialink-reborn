@@ -2364,7 +2364,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       const layer=stickerLayers.find(item=>item.id===id);if(!layer)return;
       event.preventDefault();event.stopPropagation();
       if(control.classList.contains('moment-sticker-delete')){stickerLayers=stickerLayers.filter(item=>item.id!==id);activeStickerId=null}
-      else if(control.classList.contains('moment-sticker-rotate'))layer.rotation=((Number(layer.rotation)||0)+15)%360;
+      else if(control.classList.contains('moment-sticker-rotate'))layer.rotation=((Number(layer.rotation)||0)+45)%360;
       updateStage();recordMomentState();
     },true);
     render();window.socialinkAddMoment=openModal;
