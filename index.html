@@ -2217,14 +2217,14 @@ body .thought-preview .note-public-stats b{display:none!important}
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
     const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try a smaller photo or video.');return false}};
     const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
-    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',stickerScale=1,previewMode=false,textX=50,textY=50,textLayers=[],activeTextLayerId=null;let publishMode=false;
+    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',stickerScale=1,stickerLayers=[],activeStickerId=null,previewMode=false,textX=50,textY=50,textLayers=[],activeTextLayerId=null;let publishMode=false;
     function showWorkspace(){startScreen.hidden=true;workspace.hidden=false;document.getElementById('moment-step-label').textContent=previewMode?'PREVIEW':'EDIT'}
     let momentHistory=[],momentRedo=[],momentLastState=null,momentClosingFromPop=false;
-    function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,stickerScale,text:textInput.value,textX,textY,textLayers:JSON.parse(JSON.stringify(textLayers)),activeTextLayerId}}
+    function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,stickerScale,stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),activeStickerId,text:textInput.value,textX,textY,textLayers:JSON.parse(JSON.stringify(textLayers)),activeTextLayerId}}
     function momentStateKey(v){return JSON.stringify(v)}
     function recordMomentState(){const now=momentSnapshot();if(momentLastState&&momentStateKey(now)!==momentStateKey(momentLastState)){momentHistory.push(momentLastState);if(momentHistory.length>60)momentHistory.shift();momentRedo=[]}momentLastState=now;syncMomentHistoryButtons()}
     function syncMomentHistoryButtons(){const u=document.getElementById("moment-undo"),r=document.getElementById("moment-redo");if(u)u.disabled=!momentHistory.length;if(r)r.disabled=!momentRedo.length}
-    function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;stickerScale=Number(v.stickerScale)||1;textInput.value=v.text;textX=v.textX??50;textY=v.textY??50;textLayers=Array.isArray(v.textLayers)?JSON.parse(JSON.stringify(v.textLayers)):[];activeTextLayerId=v.activeTextLayerId||textLayers[0]?.id||null;momentLastState=v;updateStage();syncMomentHistoryButtons()}
+    function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;stickerScale=Number(v.stickerScale)||1;stickerLayers=Array.isArray(v.stickerLayers)?JSON.parse(JSON.stringify(v.stickerLayers)):(v.sticker?[{id:'legacy-'+Date.now(),emoji:v.sticker,x:50,y:50,scale:Number(v.stickerScale)||1}]:[]);activeStickerId=v.activeStickerId||stickerLayers[stickerLayers.length-1]?.id||null;textInput.value=v.text;textX=v.textX??50;textY=v.textY??50;textLayers=Array.isArray(v.textLayers)?JSON.parse(JSON.stringify(v.textLayers)):[];activeTextLayerId=v.activeTextLayerId||textLayers[0]?.id||null;momentLastState=v;updateStage();syncMomentHistoryButtons()}
     function closeModal(fromPop=false){
       if(!fromPop&&history.state&&history.state.socialinkMoment){momentClosingFromPop=true;history.back()}
       modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';textLayers=[];activeTextLayerId=null;window.socialinkTypographyStyle={};fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';stickerScale=1;previewMode=false;textX=50;textY=50;
@@ -2242,7 +2242,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     function syncActiveMomentText(){const layer=textLayers.find(x=>x.id===activeTextLayerId);if(layer){layer.text=textInput.value;layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{})};}}
     function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el._momentLayer=layer;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.setProperty('font-size',(28*(Number(st.scale)||1))+'px','important');el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
       const motionClass=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];
-      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});if(sticker){const stickerEl=document.createElement('div');stickerEl.className='moment-canvas-sticker';stickerEl.textContent=sticker;stickerEl.style.setProperty('--moment-sticker-scale',String(stickerScale));stickerEl.style.lineHeight='1';stageText.append(stickerEl)}finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
+      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});stickerLayers.forEach(layer=>{const el=document.createElement('div');el.className='moment-canvas-sticker';el.dataset.stickerId=layer.id;el.textContent=layer.emoji;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';el.style.setProperty('--moment-sticker-scale',String(layer.scale||1));el.style.lineHeight='1';stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
     function updateStage(){
       syncActiveMomentText();recordMomentState();
       stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
@@ -2250,12 +2250,12 @@ body .thought-preview .note-public-stats b{display:none!important}
       renderMomentTextLayers();stageText.style.fontFamily=fonts[fontIndex];stageText.style.background='transparent';
       stageText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
       stageText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';
-      stageText.style.fontSize='25px';stageText.style.left=textX+'%';stageText.style.top=textY+'%';stageText.style.right='auto';stageText.style.transform='translate(-50%,-50%)';stageText.style.display=textLayers.some(layer=>layer.text)||sticker?'block':'none';
+      stageText.style.fontSize='25px';stageText.style.left=textX+'%';stageText.style.top=textY+'%';stageText.style.right='auto';stageText.style.transform='translate(-50%,-50%)';stageText.style.display=textLayers.some(layer=>layer.text)||stickerLayers.length?'block':'none';
       stageText.dataset.sticker=sticker;
       applyMedia(finalMedia);finalMedia.style.transform='scale('+zoom+')';finalMedia.style.filter=themes[themeIndex].filter;
       document.getElementById('moment-final-tint').style.background=themes[themeIndex].tint;
-      finalStage.style.backgroundColor=background;finalText.textContent=textInput.value+(sticker?' '+sticker:'');finalText.style.fontFamily=fonts[fontIndex];finalText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
-      finalText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';finalText.style.left=textX+'%';finalText.style.top=textY+'%';finalText.style.right='auto';finalText.style.transform='translate(-50%,-50%)';finalText.style.display=textLayers.some(layer=>layer.text)||sticker?'block':'none';
+      finalStage.style.backgroundColor=background;finalText.textContent=textInput.value;finalText.style.fontFamily=fonts[fontIndex];finalText.style.color=background==='#f0e6d2'?'#231d2c':'#fff';
+      finalText.style.textShadow='0 2px 12px rgba(0,0,0,.7)';finalText.style.left=textX+'%';finalText.style.top=textY+'%';finalText.style.right='auto';finalText.style.transform='translate(-50%,-50%)';finalText.style.display=textLayers.some(layer=>layer.text)||stickerLayers.length?'block':'none';
       renderMomentTextLayers();
     }
     function setPreview(on){previewMode=on;stage.hidden=on;finalStage.hidden=!on;document.getElementById('moment-step-label').textContent=on?'PREVIEW':'EDIT';document.getElementById('moment-swipe-hint').textContent=on?'← Swipe right to edit':'Swipe left to preview →';updateStage()}
@@ -2269,7 +2269,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       readFile(file).then(data=>{if(!data)throw new Error("empty media");if(pendingFile!==file)return;mediaData=data;applyMedia(stageMedia);applyMedia(finalMedia);URL.revokeObjectURL(previewUrl);updateStage();momentLastState=momentSnapshot();syncMomentHistoryButtons();const image=stageMedia.querySelector('img');if(image){image.onload=()=>updateStage();image.onerror=()=>{toast("This photo format could not be opened. Try another photo.");mediaData='';startScreen.hidden=false;workspace.hidden=true}}}).catch(()=>{URL.revokeObjectURL(previewUrl);if(pendingFile!==file)return;mediaData='';toast("Could not open that photo. Try another image.");startScreen.hidden=false;workspace.hidden=true});
     }
     function openEditor(item){
-      editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';stickerScale=Number(item.stickerScale)||1;textX=item.textX??50;textY=item.textY??50;
+      editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';stickerScale=Number(item.stickerScale)||1;stickerLayers=Array.isArray(item.stickerLayers)?JSON.parse(JSON.stringify(item.stickerLayers)):(sticker?[{id:'legacy-'+Date.now(),emoji:sticker,x:50,y:50,scale:stickerScale}]:[]);activeStickerId=stickerLayers[stickerLayers.length-1]?.id||null;textX=item.textX??50;textY=item.textY??50;
       titleInput.value=item.title||'';textLayers=Array.isArray(item.textLayers)?JSON.parse(JSON.stringify(item.textLayers)):[];if(!textLayers.length&&(item.caption||item.text))textLayers=[{id:'layer-'+Date.now(),text:item.caption||item.text,x:item.textX??50,y:item.textY??50,style:item.typographyStyle||{font:item.font||fonts[0]}}];activeTextLayerId=textLayers[0]?.id||null;textInput.value=textLayers.find(x=>x.id===activeTextLayerId)?.text||'';window.socialinkTypographyStyle={...(textLayers.find(x=>x.id===activeTextLayerId)?.style||item.typographyStyle||{})};
       document.getElementById('moment-modal-title').textContent='Edit your Moment';publish.innerHTML='Save Changes <span>✓</span>';
       modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");showWorkspace();setPreview(false);updateStage();viewer.hidden=true;
@@ -2303,7 +2303,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       const addChoice=(label,action,cls='')=>{const b=document.createElement('button');b.type='button';b.className='moment-panel-choice '+cls;b.textContent=label;b.addEventListener('click',action);panel.append(b)};
       if(kind==='font'){fonts.forEach((font,i)=>addChoice(fontNames[i],()=>{fontIndex=i;updateStage();showPanel('font')},fontIndex===i?'selected':''))}
       if(kind==='theme'){themes.forEach((theme,i)=>addChoice(theme.name,()=>{themeIndex=i;updateStage();showPanel('theme')},themeIndex===i?'selected':''))}
-      if(kind==='stickers'){stickers.forEach(emoji=>addChoice(emoji,()=>{sticker=sticker===emoji?'':emoji;if(!sticker)stickerScale=1;updateStage();showPanel('stickers')},sticker===emoji?'selected':''));if(sticker){const hint=document.createElement('small');hint.textContent='Pinch the sticker with two fingers to resize it';hint.style.cssText='display:block;width:100%;padding:8px 10px;color:#c9c2df;text-align:center';panel.append(hint)}}
+      if(kind==='stickers'){stickers.forEach(emoji=>addChoice(emoji,()=>{const i=stickerLayers.length;stickerLayers.push({id:'sticker-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),emoji,x:50+((i%5)-2)*5,y:50+(Math.floor(i/5)%5-2)*5,scale:1});activeStickerId=stickerLayers[stickerLayers.length-1].id;sticker='';updateStage();showPanel('stickers')}));const hint=document.createElement('small');hint.textContent='Every tap adds another sticker. Pinch or drag each sticker independently.';hint.style.cssText='display:block;width:100%;padding:8px 10px;color:#c9c2df;text-align:center';panel.append(hint)}
       if(kind==='background'){backgrounds.forEach(color=>{const b=document.createElement('button');b.type='button';b.className='moment-color-choice'+(background===color?' selected':'');b.style.background=color;b.setAttribute('aria-label','Background '+color);b.addEventListener('click',()=>{background=color;updateStage();showPanel('background')});panel.append(b)})}
       if(kind==='ratio'){
         const label=document.createElement('label');label.className='moment-zoom-label';label.textContent='Zoom / crop';const slider=document.createElement('input');slider.type='range';slider.min='.5';slider.max='3';slider.step='.05';slider.value=zoom;slider.addEventListener('input',()=>{zoom=Number(slider.value);updateStage()});label.append(slider);panel.append(label);
@@ -2372,7 +2372,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     publish.addEventListener('click',async()=>{
       const caption=textInput.value.trim(),destination=document.querySelector('input[name="moment-destination"]:checked')?.value||'new';const title=destination==='existing'?document.getElementById('moment-existing-select').value:titleInput.value.trim();
       if(!mediaData&&!caption){toast('Choose a photo or video to get started');return}if(publishMode&&!title){toast(destination==='existing'?'Choose an existing Moment':'Give your new Moment a name');return}
-      syncActiveMomentText();const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
+      syncActiveMomentText();const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
       const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
       if(!save(next))return;moments=next;render();closeModal();toast(editingId?'Moment updated ✦':'Moment added to your profile ✦');
     });
@@ -7659,17 +7659,7 @@ body{padding-bottom:88px!important}
  const toolPanel=document.getElementById('moment-tool-panel');
  if(!modal||!stageText||!input)return;
 
- // A canvas tap is not a dismiss action. Keep all active panels and tools open.
- const isCanvasBlank=target=>!!target.closest('#moment-stage,.moment-stage-wrap')&&!target.closest('.moment-canvas-text-layer');
- document.addEventListener('pointerdown',event=>{
-   if(modal.hidden)return;
-   if(isCanvasBlank(event.target)){event.stopPropagation();event.stopImmediatePropagation();}
- },true);
- document.addEventListener('click',event=>{
-   if(modal.hidden)return;
-   if(isCanvasBlank(event.target)){event.stopPropagation();event.stopImmediatePropagation();}
- },true);
-
+ // Canvas taps now reach the outside-panel dismissal handler.
  // Apply a selected swatch directly to the active rendered text and style state.
  const applySwatch=swatch=>{
    const colour=swatch.style.backgroundColor||swatch.dataset.colour;
@@ -7733,20 +7723,7 @@ body{padding-bottom:88px!important}
 
 
 <script id="socialink-moments-preserve-open-panels-v1">
-(()=>{
- const modal=document.getElementById('moment-modal');
- const typePanel=document.getElementById('socialink-type-panel');
- const toolPanel=document.getElementById('moment-tool-panel');
- if(!modal)return;
- const controls='#moment-tool-panel,#socialink-type-panel,#socialink-type-toolbar,.moment-font-strip,#moment-text-done,#moment-overlay-text,#moment-theme-tool,#moment-sticker-tool,#moment-ratio-tool,#moment-background-tool,.moment-canvas-text-layer,.moment-top-actions,.moment-tools,.moment-font-strip';
- document.addEventListener('pointerdown',event=>{
-   if(modal.hidden||!modal.contains(event.target))return;
-   const panelOpen=(typePanel&&!typePanel.hidden)||(toolPanel&&!toolPanel.hidden);
-   if(panelOpen&&!event.target.closest(controls)){
-     event.stopPropagation();event.stopImmediatePropagation();
-   }
- },true);
-})();
+(()=>{const modal=document.getElementById('moment-modal'),tp=document.getElementById('socialink-type-panel'),pp=document.getElementById('moment-tool-panel');if(!modal)return;const inside='#moment-tool-panel,#socialink-type-panel,#socialink-type-toolbar,.moment-font-strip,#moment-text-done,#moment-overlay-text,#moment-theme-tool,#moment-sticker-tool,#moment-ratio-tool,#moment-background-tool';document.addEventListener('pointerdown',e=>{if(modal.hidden||!modal.contains(e.target)||e.target.closest(inside))return;if(pp&&!pp.hidden){pp.hidden=true;pp.replaceChildren();delete pp.dataset.kind;['moment-theme-tool','moment-sticker-tool','moment-ratio-tool','moment-background-tool'].forEach(id=>document.getElementById(id)?.classList.remove('active'))}if(tp&&!tp.hidden){tp.hidden=true;document.getElementById('socialink-type-toolbar')?.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}},true)})();
 </script>
 
 
@@ -7755,7 +7732,7 @@ body{padding-bottom:88px!important}
 #moment-modal .moment-canvas-sticker{
  position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(var(--moment-sticker-scale,1))!important;transform-origin:center center!important;
  z-index:8!important;font-size:clamp(42px,13vw,76px)!important;line-height:1!important;
- pointer-events:none!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38))!important
+ pointer-events:auto!important;touch-action:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38))!important
 }
 #moment-modal #moment-overlay-text,
 #moment-modal #moment-overlay-text:focus{
