@@ -7253,3 +7253,93 @@ stage.addEventListener('click',e=>{
  makeReadable();
 })();
 </script>
+
+
+<!-- Socialink Instagram-inspired SS editor rebuild v1 -->
+<style id="socialink-ig-ss-editor-v1">
+#moment-modal .socialink-ig-text-editor{position:absolute;inset:0;z-index:500;display:block;background:transparent;pointer-events:none}
+#moment-modal .socialink-ig-text-editor[hidden]{display:none!important}
+#moment-modal .socialink-ig-text-editor .ig-editor-top{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;z-index:8;pointer-events:auto}
+#moment-modal .socialink-ig-text-editor .ig-editor-back,
+#moment-modal .socialink-ig-text-editor #moment-text-done{min-width:44px;height:42px;padding:0 15px;border:1px solid rgba(255,255,255,.22);border-radius:22px;background:rgba(15,14,23,.72);color:#fff;font-size:15px;font-weight:700;backdrop-filter:blur(12px)}
+#moment-modal .socialink-ig-text-editor #moment-text-done{background:#fff;color:#17131e;border:0}
+#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text{position:absolute!important;left:8%!important;top:19%!important;width:84%!important;height:52%!important;min-height:90px!important;max-height:none!important;margin:0!important;padding:12px 5px!important;box-sizing:border-box!important;resize:none!important;overflow:auto!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#FFD76A!important;opacity:1!important;visibility:visible!important;text-align:center!important;font:800 30px/1.22 Arial,sans-serif!important;text-shadow:0 2px 12px rgba(0,0,0,.75)!important;pointer-events:auto!important;z-index:5!important}
+#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text::placeholder{color:rgba(255,255,255,.65)!important;-webkit-text-fill-color:rgba(255,255,255,.65)!important}
+#moment-modal .socialink-ig-text-editor .moment-font-strip{position:absolute!important;left:10px!important;right:10px!important;bottom:calc(env(safe-area-inset-bottom) + 66px)!important;display:flex!important;flex-direction:row!important;gap:8px!important;max-height:48px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:5px!important;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;pointer-events:auto!important}
+#moment-modal .socialink-ig-text-editor .moment-font-strip button{flex:0 0 auto!important;min-width:64px!important;height:38px!important;border:1px solid rgba(255,255,255,.34)!important;border-radius:20px!important;background:rgba(18,16,25,.68)!important;color:#fff!important}
+#moment-modal .socialink-ig-text-editor .socialink-type-toolbar{position:absolute!important;left:10px!important;right:10px!important;bottom:calc(env(safe-area-inset-bottom) + 12px)!important;display:flex!important;justify-content:center!important;gap:8px!important;padding:0!important;border:0!important;background:transparent!important;backdrop-filter:none!important;pointer-events:auto!important}
+#moment-modal .socialink-ig-text-editor .socialink-type-toolbar button{min-height:38px!important;flex:1 1 0!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:20px!important;background:rgba(18,16,25,.72)!important;color:#fff!important}
+#moment-modal .socialink-ig-text-editor .socialink-type-panel:not([hidden]){position:absolute!important;left:12px!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom) + 112px)!important;top:auto!important;max-height:26vh!important;overflow:auto!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:18px!important;background:rgba(18,16,25,.94)!important;backdrop-filter:blur(16px)!important;pointer-events:auto!important;z-index:9!important}
+#moment-modal .moment-text-entry{display:none!important}
+#moment-modal .socialink-ig-text-editor~.moment-tools{display:none!important}
+@media(max-width:390px){#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text{top:17%!important;height:55%!important;font-size:27px!important}#moment-modal .socialink-ig-text-editor .moment-font-strip{left:6px!important;right:6px!important}}
+</style>
+<script id="socialink-ig-ss-editor-v1-js">
+(()=> {
+ const modal=document.getElementById('moment-modal');
+ const card=modal?.querySelector('.moment-modal-card');
+ const oldEntry=document.getElementById('moment-text-entry');
+ const input=document.getElementById('moment-overlay-text');
+ const done=document.getElementById('moment-text-done');
+ const strip=document.getElementById('moment-font-strip');
+ const toolbar=document.getElementById('socialink-type-toolbar');
+ const panel=document.getElementById('socialink-type-panel');
+ const open=document.getElementById('moment-text-tool');
+ if(!modal||!card||!oldEntry||!input||!done||!open||!toolbar||!panel)return;
+ let editor=null,back=null;
+ const build=()=>{
+   if(editor)return;
+   editor=document.createElement('section');
+   editor.className='socialink-ig-text-editor';
+   editor.hidden=true;
+   editor.setAttribute('aria-label','Text editor');
+   const top=document.createElement('div');top.className='ig-editor-top';
+   back=document.createElement('button');back.type='button';back.className='ig-editor-back';back.textContent='‹';back.setAttribute('aria-label','Back to Moment');
+   top.append(back,done);
+   editor.append(top,input);
+   if(strip)editor.append(strip);
+   editor.append(toolbar,panel);
+   card.append(editor);
+   back.addEventListener('click',()=>exitTyping(true));
+   done.addEventListener('click',()=>requestAnimationFrame(()=>{editor.hidden=true;panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));}));
+   editor.addEventListener('pointerdown',e=>{
+     if(panel.hidden)return;
+     if(e.target.closest('#socialink-type-panel,#socialink-type-toolbar,.moment-font-strip'))return;
+     panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+   },true);
+   input.addEventListener('focus',()=>{
+     input.style.setProperty('background','transparent','important');
+     input.style.setProperty('background-color','transparent','important');
+     input.style.setProperty('color','#fff','important');
+     input.style.setProperty('-webkit-text-fill-color','#fff','important');
+     input.style.setProperty('caret-color','#FFD76A','important');
+   });
+ };
+ const showTyping=()=>{
+   build();
+   if(!editor)return;
+   editor.hidden=false;
+   input.disabled=false;input.readOnly=false;
+   requestAnimationFrame(()=>{
+     if(editor.hidden)return;
+     input.focus({preventScroll:true});
+     try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
+   });
+ };
+ const exitTyping=keepText=>{
+   if(!editor)return;
+   panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+   input.blur();input.readOnly=true;
+   editor.hidden=true;
+   if(!keepText){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))}
+ };
+ open?.addEventListener('click',()=>requestAnimationFrame(showTyping));
+ modal.addEventListener('click',e=>{
+   if(e.target.closest('.moment-canvas-text-layer'))requestAnimationFrame(showTyping);
+ },true);
+ document.addEventListener('keydown',e=>{
+   if(!editor||editor.hidden)return;
+   if(e.key==='Escape'){e.preventDefault();exitTyping(true)}
+ });
+})();
+</script>
