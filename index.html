@@ -6819,9 +6819,6 @@ stage.addEventListener('click',e=>{
  const closeStylePanel=()=>{
    panel.hidden=true;
    toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-   input.blur();
-   input.readOnly=true;
-   entry.classList.add('moment-text-finished');
  };
  stage.addEventListener('pointerdown',e=>{
    if(entry.hidden||panel.hidden)return;
@@ -7040,8 +7037,6 @@ stage.addEventListener('click',e=>{
    if(entry.hidden)return;
    if(e.target.closest('#moment-overlay-text,#moment-text-done,#moment-font-strip,#socialink-type-toolbar,#socialink-type-panel,.moment-canvas-text-layer'))return;
    if(!panel.hidden){panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
-   if(!input.readOnly){input.readOnly=true;input.blur();entry.classList.add('moment-text-finished')}
-   else{entry.classList.remove('moment-text-finished');input.blur()}
  },true);
  toolbar.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
@@ -7147,5 +7142,71 @@ stage.addEventListener('click',e=>{
     if(e.target.closest('#moment-stage'))return;
     dismiss();
   },true);
+})();
+</script>
+
+
+<!-- Final Moments interaction fix: dismiss panels without closing Ss or blurring the editor. -->
+<style id="socialink-moments-final-visible-caret">
+#moment-modal .moment-text-entry #moment-overlay-text,
+#moment-modal .moment-text-entry #moment-overlay-text:focus {
+  color:#F7FBFD!important;
+  -webkit-text-fill-color:#F7FBFD!important;
+  caret-color:#FFD76A!important;
+  opacity:1!important;
+  background:transparent!important;
+  text-shadow:none!important;
+}
+#moment-modal:has(#moment-overlay-text:focus) .moment-canvas-text-layer {
+  visibility:hidden!important;
+}
+#moment-modal .moment-text-entry #moment-overlay-text::placeholder {
+  color:rgba(247,251,253,.55)!important;
+  -webkit-text-fill-color:rgba(247,251,253,.55)!important;
+}
+</style>
+<script id="socialink-moments-final-panel-dismiss-and-caret">
+(()=>{
+  const modal=document.getElementById('moment-modal');
+  const stage=document.getElementById('moment-stage');
+  const toolPanel=document.getElementById('moment-tool-panel');
+  const typePanel=document.getElementById('socialink-type-panel');
+  const toolbar=document.getElementById('socialink-type-toolbar');
+  const input=document.getElementById('moment-overlay-text');
+  const entry=document.getElementById('moment-text-entry');
+  const toolIds=['moment-theme-tool','moment-sticker-tool','moment-ratio-tool','moment-background-tool'];
+  if(!modal||!stage||!toolPanel||!typePanel||!toolbar||!input||!entry)return;
+  const dismissPanels=()=>{
+    if(!toolPanel.hidden){
+      toolPanel.hidden=true;
+      toolPanel.replaceChildren();
+      delete toolPanel.dataset.kind;
+      toolIds.forEach(id=>document.getElementById(id)?.classList.remove('active'));
+    }
+    if(!typePanel.hidden){
+      typePanel.hidden=true;
+      toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    }
+  };
+  modal.addEventListener('pointerdown',e=>{
+    if(modal.hidden)return;
+    if(e.target.closest('#moment-tool-panel,#socialink-type-panel,#socialink-type-toolbar,#moment-font-strip,.moment-font-strip,#moment-text-done,#moment-overlay-text,#moment-theme-tool,#moment-sticker-tool,#moment-ratio-tool,#moment-background-tool'))return;
+    if(!toolPanel.hidden||!typePanel.hidden) dismissPanels();
+    /* Keep the Ss editor and its native caret active; only floating panels close. */
+  },true);
+  input.addEventListener('focus',()=>{
+    input.style.setProperty('color','#F7FBFD','important');
+    input.style.setProperty('-webkit-text-fill-color','#F7FBFD','important');
+    input.style.setProperty('caret-color','#FFD76A','important');
+  });
+  document.getElementById('moment-text-tool')?.addEventListener('click',()=>{
+    requestAnimationFrame(()=>{
+      if(entry.hidden)return;
+      input.readOnly=false;
+      input.disabled=false;
+      input.focus({preventScroll:true});
+      try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
+    });
+  });
 })();
 </script>
