@@ -7100,3 +7100,52 @@ stage.addEventListener('click',e=>{
   }, true);
 })();
 </script>
+
+
+<!-- Moments: dismiss floating tool panels on canvas tap and unify typography controls into one bottom dock. -->
+<style id="socialink-moment-bottom-style-dock">
+#moment-modal .moment-text-entry .moment-font-strip{
+  bottom:calc(env(safe-area-inset-bottom) + 58px)!important;
+  border-radius:14px 14px 0 0!important;
+  border-bottom:0!important;
+  background:rgba(10,9,18,.92)!important;
+  backdrop-filter:none!important;
+}
+#moment-modal .moment-text-entry .socialink-type-toolbar{
+  bottom:calc(env(safe-area-inset-bottom) + 12px)!important;
+  border-radius:0 0 14px 14px!important;
+  border-top:1px solid rgba(230,222,255,.12)!important;
+  background:rgba(10,9,18,.92)!important;
+  backdrop-filter:none!important;
+}
+#moment-modal .moment-text-entry .socialink-type-panel:not([hidden]){
+  bottom:calc(env(safe-area-inset-bottom) + 112px)!important;
+}
+</style>
+<script id="socialink-moment-dismiss-floating-panels">
+(()=>{
+  const modal=document.getElementById('moment-modal');
+  const stage=document.getElementById('moment-stage');
+  const panel=document.getElementById('moment-tool-panel');
+  const toolButtons=['moment-theme-tool','moment-sticker-tool','moment-ratio-tool','moment-background-tool'];
+  if(!modal||!stage||!panel)return;
+  const dismiss=()=>{
+    if(panel.hidden)return;
+    panel.hidden=true;
+    panel.replaceChildren();
+    delete panel.dataset.kind;
+    toolButtons.forEach(id=>document.getElementById(id)?.classList.remove('active'));
+  };
+  stage.addEventListener('pointerdown',e=>{
+    if(panel.hidden)return;
+    if(e.target.closest('#moment-tool-panel,#moment-theme-tool,#moment-sticker-tool,#moment-ratio-tool,#moment-background-tool'))return;
+    dismiss();
+  },true);
+  modal.addEventListener('pointerdown',e=>{
+    if(panel.hidden)return;
+    if(e.target.closest('#moment-tool-panel,#moment-theme-tool,#moment-sticker-tool,#moment-ratio-tool,#moment-background-tool'))return;
+    if(e.target.closest('#moment-stage'))return;
+    dismiss();
+  },true);
+})();
+</script>
