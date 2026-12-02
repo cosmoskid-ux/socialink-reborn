@@ -7822,3 +7822,99 @@ body{padding-bottom:88px!important}
  },true);
 })();
 </script>
+
+
+<!-- socialink-moments-ss-recovery-v3: restore SS typing caret, persistent text colour, and safe return navigation -->
+<style id="socialink-moments-ss-recovery-v3">
+#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text,
+#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text:focus{
+  caret-color:#FFD76A!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+}
+@keyframes socialinkSsCaretBlinkV3{
+  0%,49%{caret-color:#FFD76A}
+  50%,100%{caret-color:transparent}
+}
+#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text:focus{
+  animation:socialinkSsCaretBlinkV3 1s steps(2,end) infinite!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #moment-modal .socialink-ig-text-editor textarea#moment-overlay-text:focus{animation:none!important;caret-color:#FFD76A!important}
+}
+</style>
+<script id="socialink-moments-ss-recovery-v3-js">
+(()=>{
+ 'use strict';
+ const modal=document.getElementById('moment-modal');
+ const input=document.getElementById('moment-overlay-text');
+ const stage=document.getElementById('moment-stage-text');
+ const panel=document.getElementById('socialink-type-panel');
+ const toolbar=document.getElementById('socialink-type-toolbar');
+ if(!modal||!input||!stage)return;
+
+ // The SS back arrow exits only the SS layer. Stop older bubbling handlers
+ // from interpreting it as a request to close the entire Moments editor.
+ document.addEventListener('click',event=>{
+   const back=event.target.closest('.socialink-ig-text-editor .ig-editor-back');
+   if(!back)return;
+   const editor=back.closest('.socialink-ig-text-editor');
+   if(!editor)return;
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+   if(panel)panel.hidden=true;
+   toolbar?.querySelectorAll('button').forEach(button=>button.classList.remove('active'));
+   input.readOnly=true;
+   input.blur();
+   editor.hidden=true;
+ },true);
+
+ // Ensure the actual editable textarea owns keyboard focus and shows a native
+ // blinking insertion caret whenever SS typing is opened.
+ const focusSsInput=()=>{
+   const editor=input.closest('.socialink-ig-text-editor');
+   if(!editor||editor.hidden||modal.hidden)return;
+   input.disabled=false;
+   input.readOnly=false;
+   input.style.setProperty('caret-color','#FFD76A','important');
+   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
+   input.focus({preventScroll:true});
+   try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
+ };
+ document.addEventListener('click',event=>{
+   if(event.target.closest('#moment-text-tool')){
+     requestAnimationFrame(()=>requestAnimationFrame(focusSsInput));
+   }
+ },true);
+
+ // Persist colour on the selected text-layer model as well as the rendered
+ // node; this prevents a rerender from reverting the chosen colour.
+ const applyColour=colour=>{
+   if(!colour)return;
+   const style=window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
+   style.colour=colour;
+   const active=stage.querySelector('.moment-canvas-text-layer.selected')||
+     stage.querySelector('.moment-canvas-text-layer:last-child');
+   if(active){
+     active.style.setProperty('color',colour,'important');
+     active.style.setProperty('-webkit-text-fill-color',colour,'important');
+     if(active._momentLayer){
+       active._momentLayer.style=active._momentLayer.style||{};
+       active._momentLayer.style.colour=colour;
+     }
+   }
+   input.style.setProperty('color',colour,'important');
+   input.style.setProperty('-webkit-text-fill-color',colour,'important');
+   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...style,colour}}));
+   document.dispatchEvent(new CustomEvent('socialink-moment-text-moved'));
+ };
+ document.addEventListener('click',event=>{
+   const swatch=event.target.closest('#socialink-type-panel .socialink-colour-swatch');
+   if(!swatch)return;
+   const colour=swatch.dataset.colour||getComputedStyle(swatch).backgroundColor||swatch.style.backgroundColor;
+   requestAnimationFrame(()=>applyColour(colour));
+ },true);
+ const picker=document.querySelector('#socialink-type-panel input[type="color"]');
+ if(picker)picker.addEventListener('input',()=>applyColour(picker.value));
+})();
+</script>
