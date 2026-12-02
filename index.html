@@ -6794,7 +6794,7 @@ document.addEventListener('socialink-moment-text-position-sync',()=>{input.style
 stage.addEventListener('click',e=>{
  if(entry.hidden||!input.readOnly)return;
  if(e.target.closest('.moment-canvas-text-layer'))return;
- entry.hidden=true;
+ /* Dismiss the active canvas component, but keep the Ss editor open. */
  entry.classList.remove('moment-text-finished');
  input.blur();
 });
@@ -7041,7 +7041,7 @@ stage.addEventListener('click',e=>{
    if(e.target.closest('#moment-overlay-text,#moment-text-done,#moment-font-strip,#socialink-type-toolbar,#socialink-type-panel,.moment-canvas-text-layer'))return;
    if(!panel.hidden){panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
    if(!input.readOnly){input.readOnly=true;input.blur();entry.classList.add('moment-text-finished')}
-   else{entry.hidden=true;entry.classList.remove('moment-text-finished')}
+   else{entry.classList.remove('moment-text-finished');input.blur()}
  },true);
  toolbar.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
