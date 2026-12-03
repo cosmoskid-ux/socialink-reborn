@@ -1312,7 +1312,12 @@ button,a,[role="button"]{
 .profile-identity{padding:0 18px 18px;text-align:center;background:linear-gradient(180deg,rgba(24,17,38,.98),rgba(10,9,17,.98))}
 .profile-avatar-wrap{width:100px;height:100px;margin:-50px auto 8px;position:relative;z-index:2}
 .profile-avatar{width:100%;height:100%;display:grid;place-items:center;border-radius:34px;border:3px solid #171025;background:linear-gradient(145deg,#5a3d78,#171321 72%);box-shadow:0 0 0 1px rgba(243,201,107,.6);font-size:42px;color:#f3c96b}
-.profile-spotlight-star{position:absolute;bottom:-3px;left:-9px;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ffe7a3,#bd8737);color:#26182b;border:3px solid #100d1c;font-size:17px}
+.profile-spotlight-star{display:none!important;position:absolute;bottom:-3px;left:-9px;width:31px;height:31px;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff0b5,#d6a13e 68%,#98601e);color:#26182b;border:3px solid #100d1c;font-size:19px;font-weight:1000;cursor:pointer;z-index:6;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))}
+.profile-avatar-wrap.has-active-spotlight .profile-spotlight-star{display:grid!important;animation:socialinkSpotlightStarPulse 1.8s ease-in-out infinite}
+@keyframes socialinkSpotlightStarPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(243,201,107,.4))}50%{transform:scale(1.13);filter:drop-shadow(0 0 10px rgba(243,201,107,.9))}}
+.spotlights .story:not([data-moment-id]) .star{display:none!important}
+.spotlights .story[data-moment-id]{display:none!important}
+@media(prefers-reduced-motion:reduce){.profile-avatar-wrap.has-active-spotlight .profile-spotlight-star{animation:none!important}}
 .profile-name-row{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px}
 .profile-name-row h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.4px}
 .profile-verified{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f8db8a,#bd8737);color:#21162a;font-size:11px}
@@ -1922,15 +1927,28 @@ body .thought-preview .note-public-stats b{display:none!important}
   const spotlightContent=document.getElementById('spotlight-viewer-content');
   const spotlightUser=document.getElementById('spotlight-viewer-user');
   const spotlightLike=document.getElementById('spotlight-like');
-  const spotlightItems=()=>[...document.querySelectorAll('.spotlights .story')];
+  const spotlightItems=()=>[...document.querySelectorAll('.spotlights .story[data-moment-id]')];
   window.socialinkAddPublishedSpotlightCard=function(item){
-    const strip=document.querySelector('.spotlights');if(!strip||!item||strip.querySelector('[data-moment-id="'+item.id+'"]'))return;
-    const story=document.createElement('div');story.className='story';story.dataset.spotlightName='You';story.dataset.spotlightAvatar='✦';story.dataset.momentId=item.id;
-    const portrait=document.createElement('div');portrait.className='portrait';const inner=document.createElement('div');inner.className='portrait-inner';
-    if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt='Your Spotlight';img.style.cssText='width:100%;height:100%;object-fit:cover';inner.append(img)}else if(item.type==='video'){inner.textContent='▶'}else{inner.textContent='✦'}
-    portrait.append(inner);const star=document.createElement('span');star.className='star';star.setAttribute('role','button');star.setAttribute('tabindex','0');star.setAttribute('aria-label','Open Spotlight');portrait.append(star);
-    const label=document.createElement('span');label.className='story-name';label.textContent='You';story.append(portrait,label);strip.prepend(story);
-    const open=()=>openSpotlight(spotlightItems().indexOf(story));star.addEventListener('click',event=>{event.stopPropagation();open()});star.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});story.addEventListener('click',open);
+    const strip=document.querySelector('.spotlights');if(!strip||!item||!item.id)return;
+    let story=strip.querySelector('[data-moment-id="'+item.id+'"]');
+    if(!story){
+      story=document.createElement('div');story.className='story';story.hidden=true;
+      story.dataset.spotlightName='You';story.dataset.spotlightAvatar='✦';story.dataset.momentId=item.id;
+      story.setAttribute('aria-hidden','true');strip.append(story);
+    }
+    const wrap=document.querySelector('#profile-screen .profile-avatar-wrap');
+    const badge=wrap?.querySelector('.profile-spotlight-star');
+    if(wrap&&badge){
+      wrap.classList.add('has-active-spotlight');
+      badge.textContent='★';badge.setAttribute('role','button');badge.setAttribute('tabindex','0');
+      badge.setAttribute('aria-label','Open your active Spotlight');badge.title='Open active Spotlight';
+      if(!badge.dataset.spotlightBound){
+        badge.dataset.spotlightBound='true';
+        const open=event=>{event?.preventDefault?.();event?.stopPropagation?.();openSpotlight(0)};
+        badge.addEventListener('click',open);
+        badge.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event)}});
+      }
+    }
   };
   try{const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');saved.slice().reverse().forEach(window.socialinkAddPublishedSpotlightCard)}catch(e){}
   let spotlightIndex=0, spotlightLiked=new Set();
@@ -8655,6 +8673,7 @@ body.socialink-profile-open .spotlights{
 <script id="socialink-my-page-avatar-tap-guard-v2">
 (()=>{ 
   document.addEventListener('click',event=>{
+    if(event.target?.closest?.('#profile-screen .profile-spotlight-star'))return;
     const avatar=event.target?.closest?.('#profile-screen .profile-avatar-wrap');
     if(!avatar)return;
     event.preventDefault();
