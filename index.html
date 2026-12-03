@@ -1963,10 +1963,12 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(index>=0)openSpotlight(index);
     };
     const ownStar=ownStory.querySelector('.star');
-    if(ownStar&&!ownStar.dataset.bound){
-      ownStar.dataset.bound='true';
-      ownStar.addEventListener('click',ownOpen);
-      ownStar.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){ownOpen(event)}});
+    if(ownStar){
+      ownStar.onclick=ownOpen;
+      if(!ownStar.dataset.bound){
+        ownStar.dataset.bound='true';
+        ownStar.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){ownStar.onclick?.(event)}});
+      }
     }
     const wrap=document.querySelector('#profile-screen .profile-avatar-wrap');
     const badge=wrap?.querySelector('.profile-spotlight-star');
