@@ -3224,7 +3224,16 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.addEventListener('click',event=>{if(messageActionMenu&&!messageActionMenu.contains(event.target))closeMessageActionMenu()});
   /* Smart reactions are opened explicitly from the reaction icon; no automatic double-tap reaction. */
   document.getElementById('cancel-reply').addEventListener('click',()=>{replyTarget=null;if(editingMessageIndex!==null){editingMessageIndex=null;messageInput.value='';resizeMessageInput()}meaningSelectionMode=false;syncReplyPreview()});
-  document.querySelectorAll('[data-chat]').forEach(btn=>btn.addEventListener('click',()=>openThread(btn.dataset.chat)));
+  // Open conversations at the document capture stage so parent/profile handlers
+  // cannot swallow contact taps before the existing thread view is activated.
+  document.addEventListener('click',event=>{
+    const contact=event.target.closest('#messages-screen .message-person[data-chat],#messages-screen [data-chat].conversation-row');
+    if(!contact)return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    openThread(contact.dataset.chat);
+  },true);
   document.getElementById('thread-back').addEventListener('click',()=>activateMessageTool('inbox'));
   // Voice recording studio: record, pause, discard, preview, then send.
   const audioButton=document.getElementById('chat-audio-button');
