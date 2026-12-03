@@ -8521,3 +8521,32 @@ body.socialink-profile-open #profile-screen .profile-avatar{
   pointer-events:none!important;
 }
 </style>
+
+<!-- Socialink My Page normalization: isolate avatar from Home Spotlight -->
+<style id="socialink-my-page-normalization-v2">
+/* My Page must behave like a normal profile, not like a Home Spotlight tile. */
+body.socialink-profile-open #profile-screen{
+  position:relative!important;z-index:10000!important;isolation:isolate!important;
+  pointer-events:auto!important;
+}
+body.socialink-profile-open #profile-screen .profile-avatar-wrap,
+body.socialink-profile-open #profile-screen .profile-avatar{
+  position:relative!important;z-index:10001!important;pointer-events:auto!important;
+}
+body.socialink-profile-open #profile-screen .moments-section{display:none!important}
+body.socialink-profile-open #home .spotlights,
+body.socialink-profile-open .spotlights{
+  visibility:hidden!important;pointer-events:none!important;
+}
+</style>
+<script id="socialink-my-page-avatar-tap-guard-v2">
+(()=>{ 
+  document.addEventListener('click',event=>{
+    const avatar=event.target?.closest?.('#profile-screen .profile-avatar-wrap');
+    if(!avatar)return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+  },true);
+})();
+</script>
