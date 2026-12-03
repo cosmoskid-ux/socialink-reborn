@@ -3295,39 +3295,16 @@ body .thought-preview .note-public-stats b{display:none!important}
   window.addEventListener('resize',syncKeyboardInset);
   syncKeyboardInset();
   messageInput.addEventListener('focus',()=>{setTimeout(()=>{syncKeyboardInset();messageInput.scrollIntoView({block:'nearest',behavior:'smooth'})},80)});
-  const messageCompose=document.getElementById('message-compose');
-  function sendCurrentMessage(){
-    const value=messageInput.value.trim();
-    if(!value)return false;
+  document.getElementById('message-compose').addEventListener('submit',event=>{
+    event.preventDefault();const value=messageInput.value.trim();if(!value)return;
     if(editingMessageIndex!==null){
       const existing=(chats[activeThread]||[])[editingMessageIndex];
-      if(existing?.mine){
-        if(existing.text!==value){existing.editCount=(existing.editCount||0)+1;existing.text=value;delete existing.translation;delete existing.meaningResult;toast('Message updated · '+existing.editCount+'/6 edits used')}
-        else toast('No changes to save');
-      }
+      if(existing?.mine){if(existing.text!==value){existing.editCount=(existing.editCount||0)+1;existing.text=value;delete existing.translation;delete existing.meaningResult;toast('Message updated · '+existing.editCount+'/6 edits used')}else{toast('No changes to save')}}
       editingMessageIndex=null;
     }else{
-      const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};
-      if(replyTarget)message.replyTo=replyTarget.text;
-      (chats[activeThread]||(chats[activeThread]=[])).push(message);
+      const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};if(replyTarget)message.replyTo=replyTarget.text;(chats[activeThread]||(chats[activeThread]=[])).push(message);
     }
-    messageInput.value='';
-    resizeMessageInput();
-    replyTarget=null;
-    syncReplyPreview();
-    drawThread();
-    return true;
-  }
-  // Handle the visible Send button directly on touch devices, as well as normal form submission.
-  messageCompose.addEventListener('click',event=>{
-    const sendButton=event.target.closest('button[type="submit"]');
-    if(!sendButton)return;
-    event.preventDefault();
-    sendCurrentMessage();
-  });
-  messageCompose.addEventListener('submit',event=>{
-    event.preventDefault();
-    sendCurrentMessage();
+    messageInput.value='';resizeMessageInput();replyTarget=null;syncReplyPreview();drawThread();
   });
   document.getElementById('message-search-input').addEventListener('input',event=>{const query=event.target.value.toLowerCase(),results=document.getElementById('search-results');results.innerHTML='';document.querySelectorAll('[data-chat]').forEach(btn=>{if(btn.textContent.toLowerCase().includes(query)){const clone=btn.cloneNode(true);clone.addEventListener('click',()=>openThread(clone.dataset.chat));results.append(clone)}});document.querySelectorAll('[data-group]').forEach(btn=>{if(btn.textContent.toLowerCase().includes(query)){const clone=btn.cloneNode(true);clone.addEventListener('click',()=>openGroup(clone.dataset.group));results.append(clone)}})});
   document.querySelectorAll('[data-room]').forEach(btn=>btn.addEventListener('click',()=>openThread(activeGroup+' · '+btn.dataset.room)));
