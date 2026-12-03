@@ -6511,12 +6511,9 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
    fonts.forEach(([name,font])=>button(name,()=>{v.font=font;apply();show('font')},v.font===font));
    const hint=document.createElement('span');hint.className='type-hint';hint.textContent='Choose a font category; preview updates immediately.';panel.append(hint);
   }else if(tab==='colour'){
-   const colours=[['Arctic Pearl','#F7FBFD'],['Royal Gold','#D6B45D'],['Galaxy Purple','#A982E8'],['Cosmic Cyan','#73D5E8'],['Rose Pink','#FF8BB8'],['Midnight','#111827']];
-   const swatches=document.createElement('div');swatches.className='socialink-colour-swatches';
-   colours.forEach(([name,c])=>{const sw=document.createElement('button');sw.type='button';sw.className='socialink-colour-swatch';sw.title=name;sw.setAttribute('aria-label',name);sw.dataset.colour=c;sw.style.backgroundColor=c;sw.classList.toggle('active',v.colour===c);sw.addEventListener('click',()=>{v.colour=c;if(typeof window.socialinkApplyMomentTextColour==='function')window.socialinkApplyMomentTextColour(c);apply();show('colour')});swatches.append(sw)});panel.append(swatches);
-   const picker=document.createElement('input');picker.type='color';picker.value=v.colour||'#F7FBFD';picker.setAttribute('aria-label','Custom text colour');picker.addEventListener('input',()=>{v.colour=picker.value;apply()});panel.append(picker);
-   button('Galaxy gradient',()=>{v.colour='#d6b45d';v.textBackground='linear-gradient(90deg,#8d62d4,#65cde0,#e4bd68)';apply()});
-  }else if(tab==='design'){
+    /* SS colour is handled by the dedicated controller. */
+    panel.hidden=true;
+   }else if(tab==='design'){
    button('Bold',()=>{v.bold=!v.bold;apply();show('design')},!!v.bold);
    button('Italic',()=>{v.italic=!v.italic;apply();show('design')},!!v.italic);
    button('Outline',()=>{v.outline=!v.outline;apply();show('design')},!!v.outline);
@@ -7670,24 +7667,9 @@ body{padding-bottom:88px!important}
  if(!modal||!stageText||!input)return;
 
  // Canvas taps now reach the outside-panel dismissal handler.
- // Apply a selected swatch directly to the active rendered text and style state.
- const applySwatch=swatch=>{
-   const colour=swatch.style.backgroundColor||swatch.dataset.colour;
-   if(!colour)return;
-   const style=window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
-   style.colour=colour;
-   const active=stageText.querySelector('.moment-canvas-text-layer.selected')||
-     stageText.querySelector('.moment-canvas-text-layer:last-child');
-   if(active)active.style.setProperty('color',colour,'important');
-   input.dispatchEvent(new Event('input',{bubbles:true}));
-   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...style}}));
- };
- typePanel?.addEventListener('click',event=>{
-   const swatch=event.target.closest('.socialink-colour-swatch');
-   if(swatch)applySwatch(swatch);
- },true);
+ // SS colour handling is consolidated in the dedicated controller.
 
- // Sticker dragging is handled by the primary Moments editor controller above.
+// Sticker dragging is handled by the primary Moments editor controller above.
  // Keeping a second capture-phase drag controller here caused competing pointer capture
  // and made sticker movement feel delayed.
 
@@ -7780,9 +7762,10 @@ body{padding-bottom:88px!important}
        stageText.querySelector('.moment-canvas-text-layer:last-of-type');
      if(el&&el._momentLayer){
        el._momentLayer.style={...(el._momentLayer.style||{}),...(event.detail||{}),...(window.socialinkTypographyStyle||{})};
-       if(event.detail?.colour){
-         el.style.setProperty('color',event.detail.colour,'important');
-         el._momentLayer.style.colour=event.detail.colour;
+
+     }
+   }
+ },true);
        }
      }
    }
@@ -7897,35 +7880,10 @@ body{padding-bottom:88px!important}
 
  // SS keyboard focus is now owned by socialink-ig-ss-editor-v1-js.
 
- // Persist colour on the selected text-layer model as well as the rendered
- // node; this prevents a rerender from reverting the chosen colour.
- const applyColour=colour=>{
-   if(!colour)return;
-   const style=window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
-   style.colour=colour;
-   const active=stage.querySelector('.moment-canvas-text-layer.selected')||
-     stage.querySelector('.moment-canvas-text-layer:last-child');
-   if(active){
-     active.style.setProperty('color',colour,'important');
-     active.style.setProperty('-webkit-text-fill-color',colour,'important');
-     if(active._momentLayer){
-       active._momentLayer.style=active._momentLayer.style||{};
-       active._momentLayer.style.colour=colour;
-     }
-   }
-   input.style.setProperty('color',colour,'important');
-   input.style.setProperty('-webkit-text-fill-color',colour,'important');
-   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...style,colour}}));
-   document.dispatchEvent(new CustomEvent('socialink-moment-text-moved'));
- };
- document.addEventListener('click',event=>{
-   const swatch=event.target.closest('#socialink-type-panel .socialink-colour-swatch');
-   if(!swatch)return;
-   const colour=swatch.dataset.colour||getComputedStyle(swatch).backgroundColor||swatch.style.backgroundColor;
-   requestAnimationFrame(()=>applyColour(colour));
- },true);
- const picker=document.querySelector('#socialink-type-panel input[type="color"]');
- if(picker)picker.addEventListener('input',()=>applyColour(picker.value));
+ 
+ // SS colour handling is consolidated in the dedicated controller.
+})();
+</script>
 })();
 </script>
 
@@ -8058,33 +8016,31 @@ body{padding-bottom:88px!important}
   const state=()=>window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
   const apply=()=>{
    const v=state();
-   const stage=document.getElementById('moment-stage-text');
-   const finalText=document.getElementById('moment-final-text');
-   const colour=typeof v.colour==='string'&&v.colour.trim()?v.colour:'#F7FBFD';
-   [input,stage,finalText].filter(Boolean).forEach(el=>{
-    el.style.setProperty('color',colour,'important');
-    el.style.setProperty('font-family',v.font||fonts[Math.max(0,selected)],'important');
-   });
-   // The visible preview is the individual canvas text layer, not its parent container.
-   const active=stage?.querySelector('.moment-canvas-text-layer.selected')||
-    stage?.querySelector('.moment-canvas-text-layer:last-child');
-   if(active){
-    active.style.setProperty('color',colour,'important');
-    active.style.setProperty('-webkit-text-fill-color',colour,'important');
-    if(active._momentLayer){
-     active._momentLayer.style=active._momentLayer.style||{};
-     active._momentLayer.style.colour=colour;
-    }
-   }
-   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...v,colour}}));
-   document.dispatchEvent(new CustomEvent('socialink-moment-text-moved'));
+   input.style.fontFamily=v.font||fonts[Math.max(0,selected)];
+   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...v}}));
+  };
+  const applyTextColour=colour=>{
+   if(!/^#[0-9a-f]{6}$/i.test(colour))return;
+   const ok=typeof window.socialinkApplyMomentTextColour==='function'&&window.socialinkApplyMomentTextColour(colour);
+   if(ok)panel.querySelectorAll('[data-ss-colour]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ssColour.toLowerCase()===colour.toLowerCase())));
   };
   if(tab==='colour'){
-   [['Arctic Pearl','#F7FBFD'],['Royal Gold','#D6B45D'],['Galaxy Purple','#A982E8'],['Cosmic Cyan','#73D5E8'],['Rose Pink','#FF8BB8'],['Midnight','#111827']].forEach(([name,c])=>{
-    const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='padding:9px;border-radius:10px;background:'+c+';color:#171326;border:1px solid #ffffff55';
-    b.addEventListener('click',()=>{state().colour=c;if(typeof window.socialinkApplyMomentTextColour==='function')window.socialinkApplyMomentTextColour(c);apply()});panel.append(b);
+   panel.className='socialink-type-panel ss-colour-panel';
+   panel.setAttribute('aria-label','Text colour choices');
+   const colours=[['Arctic Pearl','#F7FBFD'],['Royal Gold','#D6B45D'],['Galaxy Purple','#A982E8'],['Cosmic Cyan','#73D5E8'],['Rose Pink','#FF8BB8'],['Midnight','#111827']];
+   const grid=document.createElement('div');grid.className='ss-colour-grid';
+   colours.forEach(([name,value])=>{
+    const swatch=document.createElement('button');swatch.type='button';swatch.className='ss-colour-choice';
+    swatch.dataset.ssColour=value;swatch.setAttribute('aria-label',name);swatch.title=name;
+    swatch.setAttribute('aria-pressed',String((state().colour||'#F7FBFD').toLowerCase()===value.toLowerCase()));
+    swatch.style.setProperty('--ss-swatch-colour',value);
+    swatch.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();applyTextColour(value)});
+    grid.append(swatch);
    });
-   const picker=document.createElement('input');picker.type='color';picker.value=state().colour||'#F7FBFD';picker.addEventListener('input',()=>{state().colour=picker.value;if(typeof window.socialinkApplyMomentTextColour==='function')window.socialinkApplyMomentTextColour(picker.value);apply()});panel.append(picker);
+   panel.append(grid);
+   const picker=document.createElement('input');picker.type='color';picker.className='ss-colour-custom';
+   picker.value=state().colour||'#F7FBFD';picker.setAttribute('aria-label','Custom text colour');
+   picker.addEventListener('input',()=>applyTextColour(picker.value));panel.append(picker);
   }else{
    ['Cosmic Reveal','Royal Metal','Holo Glass','Light Trail','Petal Drift','Liquid Chrome','Typewriter','Pulse','Wave Flow'].forEach(name=>{
     const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='padding:9px;border-radius:10px;background:#211832;color:#F7FBFD;border:1px solid #bfa0e8';
@@ -8298,6 +8254,13 @@ body{padding-bottom:88px!important}
 
 
 
+<style id="socialink-ss-colour-controller-v1-css">
+#moment-modal #socialink-type-panel.ss-colour-panel{position:fixed!important;left:12px!important;right:78px!important;bottom:calc(env(safe-area-inset-bottom) + 72px)!important;top:auto!important;z-index:10050!important;display:flex!important;flex-direction:column!important;gap:12px!important;padding:14px!important;max-height:32dvh!important;overflow:auto!important;pointer-events:auto!important;touch-action:pan-y!important;background:rgba(12,10,22,.97)!important;border:1px solid rgba(214,180,93,.42)!important;border-radius:16px!important;box-shadow:0 12px 34px #0009!important}
+#moment-modal #socialink-type-panel.ss-colour-panel .ss-colour-grid{display:grid!important;grid-template-columns:repeat(6,minmax(32px,1fr))!important;gap:10px!important;width:100%!important;pointer-events:auto!important}
+#moment-modal #socialink-type-panel.ss-colour-panel .ss-colour-choice{display:block!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.8)!important;background:var(--ss-swatch-colour)!important;box-shadow:0 2px 8px #0008!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+#moment-modal #socialink-type-panel.ss-colour-panel .ss-colour-choice[aria-pressed="true"]{outline:3px solid #D6B45D!important;outline-offset:3px!important}
+#moment-modal #socialink-type-panel.ss-colour-panel .ss-colour-custom{display:block!important;width:100%!important;height:38px!important;min-height:38px!important;pointer-events:auto!important;touch-action:manipulation!important}
+</style>
 <!-- SS editor isolation: hide main Moments controls while the dedicated text workspace is open. -->
 <style id="socialink-ss-editor-isolation-v1">
 /* Keep the Moment canvas as the text preview, but remove the main editor chrome. */
