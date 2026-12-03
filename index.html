@@ -8264,3 +8264,58 @@ body{padding-bottom:88px!important}
   display:none!important;
 }
 </style>
+
+
+<!-- socialink-ss-colour-dismiss-keyboard-v1: tap once to dismiss SS colour controls; tap again to focus the text field. -->
+<style id="socialink-ss-colour-dismiss-keyboard-v1-css">
+#moment-modal #socialink-type-panel[hidden],
+#moment-modal #socialink-type-panel.ss-colour-panel[hidden]{
+ display:none!important;
+}
+</style>
+<script id="socialink-ss-colour-dismiss-keyboard-v1-js">
+(()=>{
+ const modal=document.getElementById('moment-modal');
+ const entry=document.getElementById('moment-text-entry');
+ const input=document.getElementById('moment-overlay-text');
+ const panel=document.getElementById('socialink-type-panel');
+ const toolbar=document.getElementById('socialink-type-toolbar');
+ const strip=document.getElementById('moment-font-strip');
+ if(!modal||!entry||!input||!panel||!toolbar||!strip)return;
+
+ const isOpen=()=>!entry.hidden&&modal.getAttribute('aria-hidden')!=='true';
+ const inside=(node,selector)=>!!(node&&node.closest&&node.closest(selector));
+ const controls='button,a,input,textarea,select,[contenteditable="true"],#socialink-type-panel,#socialink-type-toolbar,#moment-font-strip,#socialink-moment-text-back,.moment-text-entry-foot';
+
+ modal.addEventListener('pointerdown',event=>{
+  if(!isOpen())return;
+  const target=event.target;
+  if(inside(target,'#socialink-type-panel'))return;
+
+  // First outside tap only dismisses the colour components. It must not
+  // activate the canvas underneath or steal the selected text/style.
+  if(!panel.hidden){
+   panel.hidden=true;
+   panel.classList.remove('ss-colour-panel');
+   toolbar.querySelectorAll('button').forEach(button=>button.classList.remove('active'));
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+   return;
+  }
+
+  // Second tap on the editor surface returns directly to text entry.
+  if(inside(target,controls))return;
+  if(!inside(target,'#moment-modal'))return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  requestAnimationFrame(()=>{
+   if(!isOpen())return;
+   try{input.focus({preventScroll:true})}catch(_){input.focus()}
+   const end=input.value.length;
+   try{input.setSelectionRange(end,end)}catch(_){}
+  });
+ },true);
+})();
+</script>
