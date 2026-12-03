@@ -2277,7 +2277,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';stickerLayers=[];activeStickerId=null;textLayers=[];activeTextLayerId=null;window.socialinkTypographyStyle={};fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';stickerScale=1;previewMode=false;textX=50;textY=50;
       fileInput.value='';coverInput.value='';titleInput.value='';textInput.value='';panel.hidden=true;panel.replaceChildren();
       document.getElementById('moment-text-entry').hidden=true;workspace.hidden=true;startScreen.hidden=false;publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-next').hidden=false;document.getElementById('moment-tools').hidden=false;
-      document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Share Moment <span>→</span>';momentHistory=[];momentRedo=[];momentLastState=momentSnapshot();syncMomentHistoryButtons();
+      document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Launch Spotlight <span>→</span>';momentHistory=[];momentRedo=[];momentLastState=momentSnapshot();syncMomentHistoryButtons();
     }
     function openModal(){closeModal(true);modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");momentLastState=momentSnapshot();syncMomentHistoryButtons()}
     function applyMedia(container){
