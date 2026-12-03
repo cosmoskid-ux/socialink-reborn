@@ -7851,19 +7851,7 @@ body{padding-bottom:88px!important}
    editor.hidden=true;
  },true);
 
- // Ensure the actual editable textarea owns keyboard focus and shows a native
- // blinking insertion caret whenever SS typing is opened.
- const focusSsInput=()=>{
-   const editor=input.closest('.socialink-ig-text-editor');
-   if(!editor||editor.hidden||modal.hidden)return;
-   input.disabled=false;
-   input.readOnly=false;
-   input.style.setProperty('caret-color','#FFD76A','important');
-   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
-   input.focus({preventScroll:true});
-   try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
- };
- /* The main Moments action handles the single focus call. */
+ // SS keyboard focus is now owned by socialink-ig-ss-editor-v1-js.
 
  // Persist colour on the selected text-layer model as well as the rendered
  // node; this prevents a rerender from reverting the chosen colour.
