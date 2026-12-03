@@ -8580,3 +8580,24 @@ body.socialink-profile-open #profile-screen{
   top:env(safe-area-inset-top,0px)!important;
 }
 </style>
+
+
+<style id="socialink-moment-choice-screen-cleanup-v1">
+/* The Next/share choice screen shows only its two destination buttons.
+   Keep the destination forms available after either button is selected. */
+#moment-modal .moment-publish-screen [hidden]{
+  display:none!important;
+}
+#moment-modal #moment-publish-home{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+#moment-modal #moment-publish-home[hidden]{
+  display:none!important;
+}
+#moment-modal .moment-publish-subscreen[hidden],
+#moment-modal .moment-publish-top[hidden]{
+  display:none!important;
+}
+</style>
