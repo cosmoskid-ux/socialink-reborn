@@ -7408,7 +7408,9 @@ stage.addEventListener('click',e=>{
    editor.hidden=true;
    if(!keepText){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))}
  };
- // Focus synchronously inside the real tap gesture so Android can open its keyboard.
+ // Open and focus on pointerdown: Android may suppress the virtual keyboard
+ // when focus is deferred until the later click event.
+ open?.addEventListener('pointerdown',showTyping,{capture:true});
  open?.addEventListener('click',showTyping);
  modal.addEventListener('click',e=>{
    if(e.target.closest('.moment-canvas-text-layer'))requestAnimationFrame(showTyping);
