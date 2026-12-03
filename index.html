@@ -1835,7 +1835,31 @@ body .thought-preview .note-public-stats b{display:none!important}
           <button type="button" class="moment-tool" id="moment-background-tool"><span>◐</span><small>Background</small></button>
         </div>
         <div class="moment-tool-panel" id="moment-tool-panel" hidden></div>
-        <div class="moment-publish-screen" id="moment-publish-screen" hidden><div class="moment-publish-top"><button type="button" id="moment-back-edit">← Back</button><strong>Save your Moment</strong></div><div class="moment-publish-choice"><label><input type="radio" name="moment-destination" value="new" checked> <span><b>New Moment</b><small>Create a new Moment collection</small></span></label><label><input type="radio" name="moment-destination" value="existing"> <span><b>Add to Existing Moment</b><small>Continue a collection you already have</small></span></label></div><div id="moment-new-name-wrap"><label class="moment-title-label" for="moment-title">Name your Moment</label><input id="moment-title" maxlength="60" placeholder="e.g. Weekend memories" aria-label="Moment name"></div><div id="moment-existing-wrap" hidden><label class="moment-title-label" for="moment-existing-select">Choose an existing Moment</label><select id="moment-existing-select"></select></div><button type="button" id="moment-publish" class="moment-publish moment-share-button">Share Moment <span>→</span></button></div>
+        <div class="moment-publish-screen" id="moment-publish-screen" hidden>
+          <div class="moment-publish-top"><button type="button" id="moment-back-edit">← Back to editor</button><strong>Share your Moment</strong></div>
+          <div id="moment-publish-home" class="moment-publish-home">
+            <button type="button" class="moment-destination-card" id="moment-new-choice"><span class="moment-destination-symbol">＋</span><span><b>New Moment</b><small>Create a new Moment collection</small></span><span class="moment-destination-arrow">›</span></button>
+            <button type="button" class="moment-destination-card" id="moment-existing-choice"><span class="moment-destination-symbol">✧</span><span><b>Add to Existing Moment</b><small>Add this memory to collections you already have</small></span><span class="moment-destination-arrow">›</span></button>
+          </div>
+          <section id="moment-new-screen" class="moment-publish-subscreen" hidden>
+            <button type="button" class="moment-sub-back" id="moment-new-back">← Choices</button>
+            <div class="moment-owner-card"><div id="moment-owner-avatar" class="moment-owner-avatar">✦</div><strong id="moment-owner-name">Your Name</strong></div>
+            <input id="moment-cover-input" type="file" accept="image/*" hidden aria-label="Choose a Moment cover image">
+            <button type="button" id="moment-cover-pick" class="moment-cover-pick"><span id="moment-cover-preview">＋</span><b>Add cover</b><small>This cover appears on your Home screen</small></button>
+            <label class="moment-title-label" for="moment-title">Name your Moment</label>
+            <input id="moment-title" maxlength="60" placeholder="Give this Moment a name" aria-label="Moment name">
+            <p class="moment-engagement-note">Likes, comments and reactions are enabled by default. You can change these in settings.</p>
+            <button type="button" id="moment-publish" class="moment-publish moment-share-button" disabled>Launch Spotlight <span>→</span></button>
+          </section>
+          <section id="moment-existing-screen" class="moment-publish-subscreen" hidden>
+            <button type="button" class="moment-sub-back" id="moment-existing-back">← Choices</button>
+            <strong class="moment-existing-heading">Add to Existing Moment</strong>
+            <p class="moment-existing-help">Select one or more Moments for this memory.</p>
+            <div id="moment-existing-list" class="moment-existing-list"></div>
+            <p id="moment-selected-count" class="moment-selected-count">0 Moments selected</p>
+            <button type="button" id="moment-existing-launch" class="moment-publish moment-share-button" disabled>Launch <span>→</span></button>
+          </section>
+        </div>
       </div>
     </div>
   </div>
@@ -2380,15 +2404,53 @@ body .thought-preview .note-public-stats b{display:none!important}
     };
     stage.addEventListener('touchend',e=>{if(e.touches.length<2)resetPinch()},{passive:true});
     stage.addEventListener('touchcancel',resetPinch,{passive:true});
-    document.getElementById('moment-next').addEventListener('click',()=>{if(!mediaData){toast('Choose a photo or video first');return}publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SAVE';const existing=[...new Set(moments.map(m=>m.title).filter(Boolean))];const select=document.getElementById('moment-existing-select');select.replaceChildren();existing.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.append(o)});const hasExisting=existing.length>0;document.querySelector('input[name="moment-destination"][value="existing"]').disabled=!hasExisting;if(!hasExisting)document.querySelector('input[name="moment-destination"][value="new"]').checked=true;document.getElementById('moment-new-name-wrap').hidden=document.querySelector('input[name="moment-destination"]:checked').value!=='new';document.getElementById('moment-existing-wrap').hidden=!hasExisting||document.querySelector('input[name="moment-destination"]:checked').value!=='existing';});
-    document.getElementById('moment-back-edit').addEventListener('click',()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT'});
-    document.querySelectorAll('input[name="moment-destination"]').forEach(r=>r.addEventListener('change',()=>{const existing=r.value==='existing'&&r.checked;document.getElementById('moment-new-name-wrap').hidden=existing;document.getElementById('moment-existing-wrap').hidden=!existing}));
-    publish.addEventListener('click',async()=>{
-      const caption=textInput.value.trim(),destination=document.querySelector('input[name="moment-destination"]:checked')?.value||'new';const title=destination==='existing'?document.getElementById('moment-existing-select').value:titleInput.value.trim();
-      if(!mediaData&&!caption){toast('Choose a photo or video to get started');return}if(publishMode&&!title){toast(destination==='existing'?'Choose an existing Moment':'Give your new Moment a name');return}
-      syncActiveMomentText();const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:editingItem?.cover||'',text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now()};
+    const publishHome=document.getElementById('moment-publish-home'),newScreen=document.getElementById('moment-new-screen'),existingScreen=document.getElementById('moment-existing-screen');
+    const coverPreview=document.getElementById('moment-cover-preview'),existingList=document.getElementById('moment-existing-list');
+    let momentCoverData='',selectedMomentTitles=new Set();
+    const syncNewLaunch=()=>{publish.disabled=!(momentCoverData&&titleInput.value.trim())};
+    const syncExistingLaunch=()=>{const n=selectedMomentTitles.size;document.getElementById('moment-selected-count').textContent=n+' Moment'+(n===1?'':'s')+' selected';document.getElementById('moment-existing-launch').disabled=n===0};
+    const showPublishScreen=screen=>{publishHome.hidden=screen!=='home';newScreen.hidden=screen!=='new';existingScreen.hidden=screen!=='existing'};
+    const backToEditor=()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT';showPublishScreen('home')};
+    document.getElementById('moment-next').addEventListener('click',()=>{
+      if(!mediaData){toast('Choose a photo or video first');return}
+      publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SHARE';
+      const avatar=document.getElementById('profile-avatar'),ownerAvatar=document.getElementById('moment-owner-avatar');
+      ownerAvatar.replaceChildren(...[...avatar.childNodes].map(node=>node.cloneNode(true)));
+      ownerAvatar.style.background=avatar.style.background||'';ownerAvatar.style.backgroundImage=avatar.style.backgroundImage||'';
+      document.getElementById('moment-owner-name').textContent=document.getElementById('profile-name').textContent||'Your Name';
+      momentCoverData=editingItem?.cover||'';coverPreview.replaceChildren();
+      if(momentCoverData){const img=document.createElement('img');img.src=momentCoverData;img.alt='Selected Moment cover';coverPreview.append(img)}else coverPreview.textContent='＋';
+      titleInput.value=editingItem?.title||'';
+      syncNewLaunch();
+      selectedMomentTitles.clear();existingList.replaceChildren();
+      const groups=[...new Set(moments.map(m=>m.title||m.collection).filter(Boolean))];
+      groups.forEach(name=>{const label=document.createElement('label');label.className='moment-existing-option';const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.value=name;checkbox.addEventListener('change',()=>{if(checkbox.checked)selectedMomentTitles.add(name);else selectedMomentTitles.delete(name);syncExistingLaunch()});const title=document.createElement('span');title.textContent=name;label.append(checkbox,title);existingList.append(label)});
+      if(!groups.length){const empty=document.createElement('p');empty.className='moment-existing-empty';empty.textContent='You have no existing Moments yet. Create a New Moment first.';existingList.append(empty)}
+      syncExistingLaunch();showPublishScreen('home');
+    });
+    document.getElementById('moment-back-edit').addEventListener('click',backToEditor);
+    document.getElementById('moment-new-choice').addEventListener('click',()=>showPublishScreen('new'));
+    document.getElementById('moment-existing-choice').addEventListener('click',()=>{if(!existingList.children.length||existingList.querySelectorAll('input[type="checkbox"]').length===0){toast('Create a Moment first, then add to it');return}showPublishScreen('existing')});
+    document.getElementById('moment-new-back').addEventListener('click',()=>showPublishScreen('home'));
+    document.getElementById('moment-existing-back').addEventListener('click',()=>showPublishScreen('home'));
+    document.getElementById('moment-cover-pick').addEventListener('click',()=>coverInput.click());
+    coverInput.addEventListener('change',async()=>{const file=coverInput.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Choose an image for your cover');coverInput.value='';return}try{momentCoverData=await readFile(file);coverPreview.replaceChildren();const img=document.createElement('img');img.src=momentCoverData;img.alt='Selected Moment cover';coverPreview.append(img);syncNewLaunch()}catch(e){toast('Could not read that cover image')}});
+    titleInput.addEventListener('input',syncNewLaunch);
+    publish.addEventListener('click',()=>{
+      const caption=textInput.value.trim(),title=titleInput.value.trim();
+      if(!momentCoverData||!title){syncNewLaunch();toast(!momentCoverData?'Add a cover image first':'Give your Moment a name');return}
+      syncActiveMomentText();
+      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:momentCoverData,text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now(),engagement:{likes:true,comments:true,reactions:true}};
       const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
-      if(!save(next))return;moments=next;render();closeModal();toast(editingId?'Moment updated ✦':'Moment added to your profile ✦');
+      if(!save(next))return;
+      moments=next;render();closeModal();openViewer(item);toast(editingId?'Moment updated ✦':'Spotlight launched ✦');
+    });
+    document.getElementById('moment-existing-launch').addEventListener('click',()=>{
+      if(!selectedMomentTitles.size){syncExistingLaunch();return}
+      syncActiveMomentText();const now=Date.now(),base={type:mediaType||'text',data:mediaData,cover:'',text:textInput.value.trim(),caption:textInput.value.trim(),textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:now,updatedAt:now};
+      const added=[];selectedMomentTitles.forEach(name=>{const existing=moments.find(m=>(m.title||m.collection)===name);if(existing)added.push({...base,id:'moment-'+now+'-'+Math.random().toString(36).slice(2,8),title:name,collection:name,cover:existing.cover||''})});
+      if(!added.length){toast('Those Moments are no longer available');return}
+      const next=[...added,...moments];if(!save(next))return;moments=next;render();closeModal();toast('Added to '+added.length+' Moment'+(added.length===1?'':'s')+' ✦');
     });
     document.getElementById('moment-edit-existing').addEventListener('click',()=>{const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found')});
     document.getElementById('moment-delete-existing').addEventListener('click',()=>{if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
@@ -8338,6 +8400,33 @@ button:disabled{
   button:not(:disabled){transition:none!important}
   button:not(:disabled):active,button:not(:disabled).si-pressed{transform:none}
 }
+
+/* Socialink Moments publishing flow v2 */
+.moment-publish-screen{overflow-y:auto;max-height:100%;padding:16px 16px 24px}
+.moment-publish-home,.moment-publish-subscreen{display:flex;flex-direction:column;gap:14px}
+.moment-destination-card{width:100%;min-height:78px;display:flex;align-items:center;gap:13px;padding:14px;border:1px solid rgba(196,164,255,.24);border-radius:17px;background:linear-gradient(120deg,rgba(65,46,94,.55),rgba(20,17,31,.96));color:#F7FBFD;text-align:left}
+.moment-destination-card:active{border-color:#c5a0ff;background:linear-gradient(120deg,rgba(103,71,151,.58),rgba(27,21,42,.98))}
+.moment-destination-card>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
+.moment-destination-card b{font-size:15px}.moment-destination-card small,.moment-cover-pick small{font-size:11px;color:#b9adc9}
+.moment-destination-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:rgba(157,117,218,.2);color:#e3c9ff;font-size:23px}
+.moment-destination-arrow{font-size:26px;color:#d4b8f4}
+.moment-sub-back{align-self:flex-start;border:0;background:transparent;color:#d7c0f4;padding:7px 2px;font-weight:750}
+.moment-owner-card{display:flex;align-items:center;flex-direction:column;gap:8px;padding:10px 0;color:#F7FBFD}
+.moment-owner-avatar{width:66px;height:66px;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:2px solid #c69a56;background:#282039;color:#f3d48d;font-size:27px}
+.moment-owner-avatar img{width:100%;height:100%;object-fit:cover}
+.moment-owner-card strong{font-size:14px}
+.moment-cover-pick{width:100%;min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(206,177,246,.55);border-radius:17px;background:rgba(42,31,59,.62);color:#F7FBFD}
+#moment-cover-preview{width:76px;height:76px;display:grid;place-items:center;overflow:hidden;border-radius:13px;background:rgba(167,130,218,.18);font-size:30px;color:#e4c9ff}
+#moment-cover-preview img{width:100%;height:100%;object-fit:cover}
+.moment-engagement-note,.moment-existing-help{margin:0;color:#b9adc9;font-size:11px;line-height:1.5}
+.moment-existing-heading{font-size:17px;color:#F7FBFD}
+.moment-existing-list{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow:auto}
+.moment-existing-option{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid rgba(196,164,255,.2);border-radius:13px;background:rgba(37,29,51,.8);color:#F7FBFD}
+.moment-existing-option input{width:19px;height:19px;accent-color:#a879df}
+.moment-existing-option span{font-size:13px;font-weight:700}
+.moment-existing-empty{padding:16px;border:1px solid rgba(196,164,255,.18);border-radius:13px;color:#b9adc9;font-size:12px}
+.moment-selected-count{margin:0;color:#d8c3f2;font-size:12px;font-weight:750}
+.moment-publish-screen button:disabled{opacity:.42;filter:saturate(.45);cursor:not-allowed}
 </style>
 <script id="socialink-universal-button-feel-v1-js">
 (()=> {
