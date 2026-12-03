@@ -7377,6 +7377,10 @@ stage.addEventListener('click',e=>{
    input.readOnly=false;
    input.setAttribute('inputmode','text');
    input.style.setProperty('pointer-events','auto','important');
+   // Focus synchronously during the SS button's pointer gesture so Android
+   // treats it as a user-initiated keyboard request.
+   input.focus({preventScroll:true});
+   try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
  };
  const showTyping=()=>{
    prepareTyping();
