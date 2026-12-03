@@ -3246,7 +3246,19 @@ body .thought-preview .note-public-stats b{display:none!important}
   // Open conversations at the document capture stage so parent/profile handlers
   // cannot swallow contact taps before the existing thread view is activated.
   document.addEventListener('click',event=>{
-    const contact=event.target.closest('#messages-screen .message-person[data-chat],#messages-screen [data-chat].conversation-row');
+    let target=event.target;
+    // The transparent Thoughts backdrop sits above the whole app. If it has
+    // been left open, resolve the contact underneath the exact tap position.
+    if(target&&target.closest&&target.closest('#thoughts-backdrop')){
+      const preview=document.getElementById('thought-preview');
+      const compose=document.getElementById('thought-compose');
+      const backdrop=document.getElementById('thoughts-backdrop');
+      if(backdrop){backdrop.hidden=true;backdrop.style.pointerEvents='none';}
+      if(preview)preview.hidden=true;
+      if(compose)compose.hidden=true;
+      target=document.elementFromPoint(event.clientX,event.clientY)||target;
+    }
+    const contact=target&&target.closest&&target.closest('#messages-screen .message-person[data-chat],#messages-screen [data-chat].conversation-row');
     if(!contact)return;
     event.preventDefault();
     event.stopPropagation();
