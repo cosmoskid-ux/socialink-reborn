@@ -4069,11 +4069,18 @@ body.socialink-profile-open #profile-screen{
   const $=id=>document.getElementById(id);
   const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(e){return {}}};
   let chosenPhoto='';
+  function isMomentCoverPhoto(photo){
+    if(!photo)return false;
+    try{
+      const records=JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]');
+      return Array.isArray(records)&&records.some(moment=>moment&&(moment.cover===photo||(moment.type==='image'&&moment.data===photo)));
+    }catch(_){return false}
+  }
   function setPhoto(el,photo){
     if(!el)return;
     el.style.backgroundImage='none';
     el.replaceChildren();
-    if(photo){
+    if(photo&&!isMomentCoverPhoto(photo)){
       const image=document.createElement('img');
       image.src=photo;
       image.alt='Profile photo';
@@ -7572,16 +7579,24 @@ body{padding-bottom:88px!important}
   if(!page||page.dataset.universalProfileReady)return;
   page.dataset.universalProfileReady='1';
   const $=id=>document.getElementById(id);
+  const isMomentCoverPhoto=photo=>{
+    if(!photo)return false;
+    try{
+      const records=JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]');
+      return Array.isArray(records)&&records.some(moment=>moment&&(moment.cover===photo||(moment.type==='image'&&moment.data===photo)));
+    }catch(_){return false}
+  };
   const own=()=>{
     let saved={};try{saved=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
-    return {name:saved.name||$('profile-name').textContent||'Your Name',handle:saved.handle||$('profile-handle').textContent.replace(/^@/,''),bio:saved.bio||$('profile-bio').textContent,photo:saved.photo||'',isOwn:true};
+    const photo=isMomentCoverPhoto(saved.photo)?'':(saved.photo||'');
+    return {name:saved.name||$('profile-name').textContent||'Your Name',handle:saved.handle||$('profile-handle').textContent.replace(/^@/,''),bio:saved.bio||$('profile-bio').textContent,photo,isOwn:true};
   };
   let current=own(),returnScreen='Home';
   const clean=v=>(v||'').replace(/\s+/g,' ').trim();
   function putPhoto(el,photo,emoji){
     if(!el)return;
     el.replaceChildren();
-    if(photo){const img=document.createElement('img');img.src=photo;img.alt='Profile photo';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';el.append(img)}
+    if(photo&&!isMomentCoverPhoto(photo)){const img=document.createElement('img');img.src=photo;img.alt='Profile photo';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';el.append(img)}
     else el.textContent=emoji||'✦';
   }
   function showProfile(data){
@@ -8550,3 +8565,10 @@ body.socialink-profile-open .spotlights{
   },true);
 })();
 </script>
+
+<style id="socialink-profile-avatar-zuri-match-v1">
+/* Match the standard narrow oval portrait treatment used for Zuri and other profiles. */
+#profile-screen .profile-avatar-wrap{width:86px!important;height:86px!important;border-radius:48%/38%!important;overflow:visible!important}
+#profile-screen .profile-avatar{border-radius:48%/38%!important;overflow:hidden!important}
+#profile-screen .profile-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}
+</style>
