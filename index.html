@@ -6664,17 +6664,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal #moment-overlay-text{left:50%;top:50%;width:84%;height:35%;transform:translate(-50%,-50%)}
 #moment-modal .moment-stage-text,#moment-modal .moment-final-text{width:84%;left:50%;right:auto;transform:translate(-50%,-50%)}
 </style>
-<script id="socialink-moments-font-strip-drag-js">
-(()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text'),strip=document.getElementById('moment-font-strip');if(!modal||!stage||!entry||!input||!strip)return;
-const names=['Aa','Serif','Classic','Clean','Round','Mono'],family=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
-family.forEach((font,i)=>{const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.textContent=names[i];b.style.fontFamily=font;b.addEventListener('click',()=>{document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index:i}}))});strip.append(b)});
-/* Finished text is moved on the canvas by .moment-canvas-text-layer.
-   The hidden/readonly textarea remains an editor only; it must not start a
-   second competing drag system that reflows the live text on every pointer move. */
-input.style.touchAction='pan-y';
-input.style.pointerEvents='auto';
-})();
-</script>
+
 <style id="socialink-moments-font-strip-restore">
 /* Keep the font picker as a clear, visible horizontal row above the Moment text. */
 #moment-modal .moment-text-entry:not([hidden]){
@@ -7971,38 +7961,7 @@ body{padding-bottom:88px!important}
  const panel=document.getElementById('socialink-type-panel');
  if(!modal||!strip||!toolbar||!input||!panel)return;
  const fonts=['Arial, sans-serif','Georgia, serif','cursive','Impact, sans-serif','Palatino, serif','Verdana, sans-serif','fantasy','monospace'];
- strip.replaceChildren();
- fonts.forEach((family,index)=>{
-  const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.dataset.fontIndex=String(index);
-  const span=document.createElement('span');span.textContent='Aa';span.style.fontFamily=family;b.append(span);
-  b.addEventListener('click',()=>{select(index);centerChip(b,true)});
-  strip.append(b);
- });
- const chips=()=>Array.from(strip.querySelectorAll('.moment-font-chip'));
- let scrollTimer=0,snapTimer=0,selected=-1,snapping=false,initialized=false;
- function select(index){
-  if(index<0||index>=fonts.length)return;
-  selected=index;chips().forEach((b,i)=>b.classList.toggle('active',i===index));
-  const v=window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
-  v.font=fonts[index];
-  input.style.fontFamily=fonts[index];
-  document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index}}));
- }
- function centerChip(chip,smooth){
-  const delta=chip.getBoundingClientRect().top+chip.offsetHeight/2-(strip.getBoundingClientRect().top+strip.clientHeight/2);
-  snapping=true;strip.scrollTo({top:strip.scrollTop+delta,behavior:smooth?'smooth':'auto'});
-  clearTimeout(snapTimer);snapTimer=setTimeout(()=>{snapping=false},smooth?500:80);
- }
- function nearestChip(){
-  const center=strip.getBoundingClientRect().top+strip.clientHeight/2;
-  return chips().reduce((best,b)=>!best||Math.abs(b.getBoundingClientRect().top+b.offsetHeight/2-center)<Math.abs(best.getBoundingClientRect().top+best.offsetHeight/2-center)?b:best,null);
- }
- strip.addEventListener('scroll',()=>{
-  if(snapping)return;
-  clearTimeout(scrollTimer);
-  const near=nearestChip();if(near)select(Number(near.dataset.fontIndex));
-  scrollTimer=setTimeout(()=>{const target=nearestChip();if(target){select(Number(target.dataset.fontIndex));centerChip(target,true)}},180);
- },{passive:true});
+ let selected=0;
  // Preserve the typography studio's delegated click handler; only replace its two visual controls.
  const colour=toolbar.querySelector('[data-type-tab="colour"]')||document.createElement('button');
  const motion=toolbar.querySelector('[data-type-tab="motion"]')||document.createElement('button');
@@ -8082,7 +8041,7 @@ body{padding-bottom:88px!important}
    const speed=document.createElement('input');speed.type='range';speed.min='.5';speed.max='2';speed.step='.1';speed.value=String(state().speed||1);speed.setAttribute('aria-label','Animation speed');speed.addEventListener('input',()=>{state().speed=Number(speed.value);apply()});panel.append(speed);
   }
  },true));
- if(!initialized){initialized=true;requestAnimationFrame(()=>{const first=chips()[0];if(first){centerChip(first,false);select(0)}})}
+
 })();
 </script>
 
@@ -8210,8 +8169,9 @@ body{padding-bottom:88px!important}
  const input=document.getElementById('moment-overlay-text'),oldStrip=document.getElementById('moment-font-strip');
  const toolbar=document.getElementById('socialink-type-toolbar'),panel=document.getElementById('socialink-type-panel');
  if(!modal||!entry||!input||!oldStrip||!toolbar||!panel)return;
- // Replace the old wheel node so its earlier scroll-reset listener cannot fire.
- const strip=oldStrip.cloneNode(false);oldStrip.replaceWith(strip);
+ // This is the single font-strip builder; no earlier script creates font chips.
+ const strip=oldStrip;
+ strip.replaceChildren();
  const fonts=['Arial, sans-serif','Georgia, serif','cursive','Impact, sans-serif','Palatino, serif','Verdana, sans-serif','fantasy','monospace'];
  fonts.forEach((family,index)=>{
   const chip=document.createElement('button');chip.type='button';chip.className='moment-font-chip';chip.dataset.fontIndex=String(index);
