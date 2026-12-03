@@ -8756,3 +8756,15 @@ body.socialink-profile-open #profile-screen{
   display:none!important;
 }
 </style>
+
+
+<style id="socialink-home-own-spotlight-star-v1">
+/* Show the gold star on the creator's Home profile only while its Spotlight preview exists. */
+#home .spotlights .story[data-own-spotlight-preview] .star{
+  display:grid!important;
+  animation:socialinkSpotlightStarPulse 1.8s ease-in-out infinite!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #home .spotlights .story[data-own-spotlight-preview] .star{animation:none!important}
+}
+</style>
