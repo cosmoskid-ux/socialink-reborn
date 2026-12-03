@@ -1950,6 +1950,17 @@ body .thought-preview .note-public-stats b{display:none!important}
     }else{
       const placeholder=document.createElement('div');placeholder.className='spotlight-placeholder';const emoji=document.createElement('span');emoji.className='emoji';emoji.textContent=avatar;const title=document.createElement('strong');title.textContent=name;const message=document.createElement('p');message.textContent='This Spotlight has no media yet.';placeholder.append(emoji,title,message);spotlightContent.append(placeholder);
     }
+    if(momentRecord&&(Array.isArray(momentRecord.textLayers)||Array.isArray(momentRecord.stickerLayers))){
+      spotlightContent.style.position='relative';
+      spotlightContent.querySelectorAll('img,video').forEach(media=>{media.style.position='absolute';media.style.inset='0';media.style.width='100%';media.style.height='100%';media.style.objectFit='contain';media.style.zIndex='1'});
+      (momentRecord.textLayers||[]).filter(layer=>layer.text).forEach(layer=>{
+        const overlay=document.createElement('div');overlay.textContent=layer.text;const st=layer.style||{};
+        overlay.style.cssText='position:absolute;left:'+(layer.x??50)+'%;top:'+(layer.y??50)+'%;transform:translate(-50%,-50%);z-index:3;max-width:90%;white-space:pre-wrap;text-align:center;pointer-events:none;font-family:'+(st.font||momentRecord.font||'Arial, sans-serif')+';font-size:'+(28*(Number(st.scale)||1))+'px;font-weight:'+(st.bold?'800':'400')+';font-style:'+(st.italic?'italic':'normal')+';color:'+(st.colour||'#F7FBFD')+';text-shadow:0 2px 12px rgba(0,0,0,.8);opacity:'+(st.opacity??1);
+        if(st.motion){const cls=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];if(cls)overlay.classList.add(cls)}
+        spotlightContent.append(overlay);
+      });
+      (momentRecord.stickerLayers||[]).forEach(layer=>{const sticker=document.createElement('div');sticker.textContent=layer.emoji||'';sticker.style.cssText='position:absolute;left:'+(layer.x??50)+'%;top:'+(layer.y??50)+'%;transform:translate(-50%,-50%) scale('+(Number(layer.scale)||1)+') rotate('+(Number(layer.rotation)||0)+'deg);z-index:4;font-size:42px;pointer-events:none';spotlightContent.append(sticker)});
+    }
     spotlightUser.replaceChildren();const owner=document.createElement('strong');owner.className='spotlight-owner-name';owner.textContent=name;spotlightUser.append(owner);
     const engagement=momentRecord?.engagement||{likes:true,comments:true,reactions:true};
     document.getElementById('spotlight-comments-toggle').hidden=engagement.comments===false;
