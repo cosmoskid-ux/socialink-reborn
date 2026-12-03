@@ -8319,3 +8319,61 @@ body{padding-bottom:88px!important}
  },true);
 })();
 </script>
+
+
+<!-- socialink-universal-button-feel-v1: consistent tactile feedback for every Socialink button without replacing its action. -->
+<style id="socialink-universal-button-feel-v1-css">
+button:not(:disabled){
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease,background-color .14s ease,border-color .14s ease;
+}
+button:not(:disabled):active,
+button:not(:disabled).si-pressed{
+  transform:scale(.965);
+  filter:brightness(1.16);
+  box-shadow:inset 0 1px 5px rgba(0,0,0,.28),0 0 0 1px rgba(196,155,255,.18);
+}
+button:not(:disabled):focus-visible{
+  outline:2px solid #c49bef;
+  outline-offset:3px;
+}
+button[aria-pressed="true"],
+button.selected,
+button.active{
+  box-shadow:inset 0 0 0 1px rgba(214,180,93,.55),0 0 0 2px rgba(135,60,255,.16);
+}
+button:disabled{
+  cursor:not-allowed!important;
+  filter:saturate(.45);
+}
+@media(prefers-reduced-motion:reduce){
+  button:not(:disabled){transition:none!important}
+  button:not(:disabled):active,button:not(:disabled).si-pressed{transform:none}
+}
+</style>
+<script id="socialink-universal-button-feel-v1-js">
+(()=> {
+ if(window.__socialinkUniversalButtonFeelV1)return;
+ window.__socialinkUniversalButtonFeelV1=true;
+ const selector='button:not(:disabled)';
+ const clear=button=>{if(button&&button.classList)button.classList.remove('si-pressed')};
+ document.addEventListener('pointerdown',event=>{
+  const button=event.target&&event.target.closest?event.target.closest(selector):null;
+  if(!button)return;
+  button.classList.add('si-pressed');
+ },true);
+ ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(type=>{
+  document.addEventListener(type,event=>{
+   const button=event.target&&event.target.closest?event.target.closest('button'):null;
+   clear(button);
+  },true);
+ });
+ document.addEventListener('click',event=>{
+  const button=event.target&&event.target.closest?event.target.closest(selector):null;
+  if(!button)return;
+  button.classList.add('si-pressed');
+  window.setTimeout(()=>clear(button),160);
+ },true);
+})();
+</script>
