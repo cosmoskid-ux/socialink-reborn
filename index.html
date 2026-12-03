@@ -1864,11 +1864,19 @@ body .thought-preview .note-public-stats b{display:none!important}
     </div>
   </div>
   <div class="moment-viewer" id="moment-viewer" hidden role="dialog" aria-modal="true" aria-label="View Moment">
-    <button type="button" id="moment-viewer-close" aria-label="Close Moment">×</button>
-    <div id="moment-viewer-title"></div>
+    <div class="moment-viewer-topbar">
+      <button type="button" id="moment-viewer-close" aria-label="Close Moment">‹</button>
+      <div id="moment-viewer-title"></div>
+      <button type="button" id="moment-viewer-menu-button" aria-label="Moment options" aria-haspopup="menu" aria-expanded="false">⋮</button>
+      <div class="moment-viewer-menu" id="moment-viewer-menu" role="menu" hidden>
+        <button type="button" id="moment-edit-existing" role="menuitem">✎ <span>Edit</span></button>
+        <button type="button" id="moment-delete-existing" role="menuitem">⌫ <span>Delete</span></button>
+        <button type="button" id="moment-forward-existing" role="menuitem">➜ <span>Forward</span></button>
+        <button type="button" id="moment-share-existing" role="menuitem">↗ <span>Share</span></button>
+      </div>
+    </div>
     <div id="moment-viewer-content"></div>
     <div id="moment-viewer-caption"></div>
-    <div class="moment-viewer-actions"><button type="button" id="moment-edit-existing">Edit Moment</button><button type="button" id="moment-delete-existing">Delete Moment</button></div>
   </div>
   <nav class="bottom-nav galaxy-navigation-dock" aria-label="Main navigation">
     <button class="nav-item active" data-screen="Home" aria-label="Home"><span class="nav-icon nav-glass-house" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4.5 14.2 16 4.8l11.5 9.4v12.2H19v-8h-6v8H4.5z"/><path d="M10 11.8 16 7l6 4.8"/></svg></span><span>Home</span></button>
@@ -2465,8 +2473,37 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(!added.length){toast('Those Moments are no longer available');return}
       const next=[...added,...moments];if(!save(next))return;moments=next;render();closeModal();toast('Added to '+added.length+' Moment'+(added.length===1?'':'s')+' ✦');
     });
-    document.getElementById('moment-edit-existing').addEventListener('click',()=>{const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found')});
-    document.getElementById('moment-delete-existing').addEventListener('click',()=>{if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
+    const viewerMenu=document.getElementById('moment-viewer-menu');
+    const viewerMenuButton=document.getElementById('moment-viewer-menu-button');
+    function closeViewerMenu(){viewerMenu.hidden=true;viewerMenuButton.setAttribute('aria-expanded','false')}
+    viewerMenuButton.addEventListener('click',event=>{event.stopPropagation();viewerMenu.hidden=!viewerMenu.hidden;viewerMenuButton.setAttribute('aria-expanded',String(!viewerMenu.hidden))});
+    viewerMenu.addEventListener('click',event=>event.stopPropagation());
+    document.addEventListener('click',event=>{if(!viewerMenu.hidden&&!event.target.closest('#moment-viewer-menu')&&!event.target.closest('#moment-viewer-menu-button'))closeViewerMenu()});
+    document.getElementById('moment-edit-existing').addEventListener('click',()=>{closeViewerMenu();const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found')});
+    document.getElementById('moment-delete-existing').addEventListener('click',()=>{closeViewerMenu();if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
+    async function shareCurrentMoment(forward=false){
+      const item=moments.find(m=>m.id===viewingId);if(!item)return;
+      const label=item.title||'Moment';
+      const message=forward?'Forwarded Moment: '+label:'Check out this Moment: '+label;
+      const shareData={title:label,text:item.type==='text'?(item.text||message):message,url:location.origin+location.pathname+'#moment-'+encodeURIComponent(item.id)};
+      try{
+        if(navigator.share){
+          if(item.type!=='text'&&item.data&&navigator.canShare){
+            const response=await fetch(item.data),blob=await response.blob();
+            const extension=item.type==='video'?'mp4':(blob.type.split('/')[1]||'jpg');
+            const file=new File([blob],(forward?'moment-':'socialink-moment-')+item.id+'.'+extension,{type:blob.type|| (item.type==='video'?'video/mp4':'image/jpeg')});
+            const withFile={title:label,text:message,files:[file]};
+            if(navigator.canShare(withFile)){await navigator.share(withFile);return}
+          }
+          await navigator.share(shareData);return;
+        }
+        const copyText=item.type==='text'?(item.text||message):message+' — '+shareData.url;
+        if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(copyText);toast(forward?'Moment details copied':'Moment details copied');return}
+        toast('Sharing is not supported in this browser. Open Socialink in Chrome and try again.');
+      }catch(error){if(error.name!=='AbortError')toast('Could not '+(forward?'forward':'share')+' this Moment. Please try again.')}
+    }
+    document.getElementById('moment-forward-existing').addEventListener('click',()=>{closeViewerMenu();shareCurrentMoment(true)});
+    document.getElementById('moment-share-existing').addEventListener('click',()=>{closeViewerMenu();shareCurrentMoment(false)});
     document.getElementById('moment-viewer-close').addEventListener('click',closeViewer);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!modal.hidden)closeModal();if(!viewer.hidden)closeViewer()}});
     // One-finger sticker dragging; two-finger gestures remain reserved for pinch resizing.
@@ -8340,6 +8377,57 @@ body{padding-bottom:88px!important}
 }
 </style>
 
+
+
+<style id="socialink-moment-fullscreen-viewer-v1">
+#moment-viewer.moment-viewer{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;
+  max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0!important;
+  overflow:hidden!important;background:#05040b!important;backdrop-filter:none!important;z-index:10070!important;
+}
+#moment-viewer.moment-viewer[hidden]{display:none!important}
+#moment-viewer .moment-viewer-topbar{
+  position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5;min-height:54px;
+  display:flex;align-items:center;gap:10px;padding:7px 12px;background:linear-gradient(180deg,rgba(0,0,0,.62),transparent);
+}
+#moment-viewer-close,#moment-viewer-menu-button{
+  position:relative!important;flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;
+  display:grid;place-items:center;background:rgba(15,12,25,.55);color:#fff;font-size:30px;line-height:1;
+}
+#moment-viewer-menu-button{font-size:27px}
+#moment-viewer #moment-viewer-title{flex:1;min-width:0;max-width:none;text-align:left;font-size:15px;font-weight:850;color:#fff;text-shadow:0 2px 8px #000}
+#moment-viewer #moment-viewer-title:empty{display:block}
+#moment-viewer #moment-viewer-content{
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;flex:1 1 auto;
+  display:grid;place-items:center;overflow:hidden;background:#05040b;
+}
+#moment-viewer #moment-viewer-content img,#moment-viewer #moment-viewer-content video{
+  display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;border-radius:0!important;
+}
+#moment-viewer #moment-viewer-content .moment-viewer-text{
+  width:100%;height:100%;min-height:100%;display:grid;place-items:center;padding:60px 28px;
+  border:0;border-radius:0;font-size:clamp(24px,6vw,38px);
+}
+#moment-viewer #moment-viewer-caption{
+  position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:4;
+  max-width:none;padding:12px 20px;text-align:center;color:#fff;text-shadow:0 2px 9px #000;
+  pointer-events:none;
+}
+#moment-viewer .moment-viewer-menu{
+  position:absolute;top:48px;right:12px;width:190px;padding:7px;border:1px solid rgba(196,164,255,.28);
+  border-radius:16px;background:rgba(22,17,34,.98);box-shadow:0 16px 44px #000b;backdrop-filter:blur(18px);
+}
+#moment-viewer .moment-viewer-menu[hidden]{display:none!important}
+#moment-viewer .moment-viewer-menu button{
+  width:100%;min-height:44px;display:flex;align-items:center;gap:12px;padding:9px 12px;border:0;border-radius:10px;
+  background:transparent;color:#F7FBFD;text-align:left;font-size:17px;
+}
+#moment-viewer .moment-viewer-menu button span{font-size:13px;font-weight:750}
+#moment-viewer .moment-viewer-menu button:active{background:rgba(166,125,222,.2)}
+@media(prefers-reduced-motion:reduce){#moment-viewer .moment-viewer-menu{backdrop-filter:none}}
+</style>
 
 <!-- socialink-ss-colour-dismiss-keyboard-v1: tap once to dismiss SS colour controls; tap again to focus the text field. -->
 <style id="socialink-ss-colour-dismiss-keyboard-v1-css">
