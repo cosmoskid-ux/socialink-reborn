@@ -8013,8 +8013,27 @@ body{padding-bottom:88px!important}
   panel.replaceChildren();
   const state=()=>window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
   const apply=()=>{
-   const v=state();[input,document.getElementById('moment-stage-text'),document.getElementById('moment-final-text')].filter(Boolean).forEach(el=>{el.style.color=v.colour||'#F7FBFD';el.style.fontFamily=v.font||fonts[Math.max(0,selected)];});
-   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...v}}));
+   const v=state();
+   const stage=document.getElementById('moment-stage-text');
+   const finalText=document.getElementById('moment-final-text');
+   const colour=typeof v.colour==='string'&&v.colour.trim()?v.colour:'#F7FBFD';
+   [input,stage,finalText].filter(Boolean).forEach(el=>{
+    el.style.setProperty('color',colour,'important');
+    el.style.setProperty('font-family',v.font||fonts[Math.max(0,selected)],'important');
+   });
+   // The visible preview is the individual canvas text layer, not its parent container.
+   const active=stage?.querySelector('.moment-canvas-text-layer.selected')||
+    stage?.querySelector('.moment-canvas-text-layer:last-child');
+   if(active){
+    active.style.setProperty('color',colour,'important');
+    active.style.setProperty('-webkit-text-fill-color',colour,'important');
+    if(active._momentLayer){
+     active._momentLayer.style=active._momentLayer.style||{};
+     active._momentLayer.style.colour=colour;
+    }
+   }
+   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...v,colour}}));
+   document.dispatchEvent(new CustomEvent('socialink-moment-text-moved'));
   };
   if(tab==='colour'){
    [['Arctic Pearl','#F7FBFD'],['Royal Gold','#D6B45D'],['Galaxy Purple','#A982E8'],['Cosmic Cyan','#73D5E8'],['Rose Pink','#FF8BB8'],['Midnight','#111827']].forEach(([name,c])=>{
