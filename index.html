@@ -8049,3 +8049,101 @@ body{padding-bottom:88px!important}
  },true);
 })();
 </script>
+
+<style id="socialink-waynova-font-wheel-v1">
+#moment-modal .moment-text-entry:not([hidden]){position:absolute!important;inset:0!important;pointer-events:none!important;z-index:90!important}
+#moment-modal .moment-text-entry .moment-font-strip{
+ position:absolute!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;
+ width:68px!important;height:100%!important;max-height:none!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ gap:18px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:calc(50vh - 35px) 5px!important;
+ border:0!important;border-radius:0!important;background:linear-gradient(90deg,rgba(10,8,22,.12),rgba(10,8,22,.82))!important;
+ box-shadow:none!important;backdrop-filter:none!important;scrollbar-width:none!important;scroll-snap-type:y mandatory;
+ overscroll-behavior:contain;pointer-events:auto!important;z-index:100!important
+}
+#moment-modal .moment-text-entry .moment-font-strip::-webkit-scrollbar{display:none}
+#moment-modal .moment-font-strip:after{content:"";position:fixed;right:5px;top:50%;width:58px;height:66px;transform:translateY(-50%);
+ border:2px solid rgba(255,255,255,.92);border-radius:13px;box-shadow:0 0 0 1px rgba(166,107,255,.45),0 0 16px rgba(166,107,255,.28);pointer-events:none}
+#moment-modal .moment-font-chip{
+ flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+ padding:0!important;border:0!important;border-radius:12px!important;background:transparent!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;color:#F7FBFD!important;
+ font-size:23px!important;opacity:.58!important;scroll-snap-align:center;writing-mode:horizontal-tb!important
+}
+#moment-modal .moment-font-chip span{display:block;transform:rotate(-90deg);white-space:nowrap;font-size:24px;line-height:1}
+#moment-modal .moment-font-chip.active{opacity:1!important;background:rgba(166,107,255,.2)!important;border:1px solid rgba(255,255,255,.18)!important}
+#moment-modal .moment-text-entry .socialink-type-toolbar{
+ position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:8px!important;
+ transform:translateX(-50%)!important;width:auto!important;display:flex!important;flex-direction:row!important;
+ align-items:center!important;justify-content:center!important;gap:16px!important;margin:0!important;padding:0!important;
+ overflow:visible!important;pointer-events:auto!important;z-index:110!important
+}
+#moment-modal .socialink-type-toolbar button[data-type-tab="colour"]{
+ width:48px!important;height:48px!important;min-width:48px!important;padding:0!important;border:2px solid rgba(255,255,255,.8)!important;
+ border-radius:9px!important;background:#1877E8!important;color:transparent!important;font-size:0!important;box-shadow:0 4px 14px #0008
+}
+#moment-modal .socialink-type-toolbar button[data-type-tab="colour"]:after{content:"";width:21px;height:21px;display:block;margin:auto;
+ background:linear-gradient(135deg,#fff,#dbeaff);clip-path:polygon(50% 0,90% 40%,75% 100%,25% 100%,10% 40%);opacity:.9}
+#moment-modal .socialink-type-toolbar button[data-type-tab="motion"]{
+ width:52px!important;height:52px!important;min-width:52px!important;padding:0!important;border-radius:50%!important;
+ border:1.5px solid #D9B24F!important;background:radial-gradient(circle at 35% 25%,#51402a,#171326 70%)!important;
+ color:#E8C45F!important;font-size:0!important;box-shadow:0 0 13px rgba(220,177,74,.22)
+}
+#moment-modal .socialink-type-toolbar button[data-type-tab="motion"]:after{
+ content:"W";display:block;font-family:Georgia,serif;font-size:31px;font-weight:900;font-style:italic;line-height:1;
+ color:#F0CC69;text-shadow:0 1px 0 #fff0,0 2px 0 #91631f,0 0 9px rgba(240,204,105,.38);
+ text-decoration:underline wavy #D6AE4C 1.4px;text-underline-offset:-5px;transform:skewX(-10deg)
+}
+#moment-modal .socialink-type-toolbar button[data-type-tab="design"]{display:none!important}
+#moment-modal #socialink-type-panel{position:absolute!important;left:12px!important;right:78px!important;bottom:68px!important;
+ max-height:34vh!important;overflow:auto!important;pointer-events:auto!important;z-index:112!important}
+#moment-modal #moment-overlay-text{right:76px!important;width:calc(84% - 24px)!important}
+@media(max-width:420px){
+ #moment-modal .moment-text-entry .moment-font-strip{width:62px!important}
+ #moment-modal .moment-font-chip{width:52px!important;min-width:52px!important}
+ #moment-modal .moment-font-strip:after{right:4px;width:52px}
+ #moment-modal .socialink-type-toolbar button[data-type-tab="colour"]{width:44px!important;height:44px!important;min-width:44px!important}
+ #moment-modal .socialink-type-toolbar button[data-type-tab="motion"]{width:48px!important;height:48px!important;min-width:48px!important}
+}
+</style>
+<script id="socialink-waynova-font-wheel-v1">
+(()=>{
+ const modal=document.getElementById('moment-modal'),strip=document.getElementById('moment-font-strip');
+ const toolbar=document.getElementById('socialink-type-toolbar'),input=document.getElementById('moment-overlay-text');
+ if(!modal||!strip||!toolbar||!input)return;
+ const fonts=[
+  ['Aa','Arial, sans-serif'],['Aa','Georgia, serif'],['Aa','cursive'],['Aa','Impact, sans-serif'],
+  ['Aa','Palatino, serif'],['Aa','Verdana, sans-serif'],['Aa','fantasy'],['Aa','monospace']
+ ];
+ strip.replaceChildren();
+ fonts.forEach(([sample,family],index)=>{
+  const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.dataset.fontIndex=String(index);
+  const span=document.createElement('span');span.textContent=sample;span.style.fontFamily=family;b.append(span);
+  b.addEventListener('click',()=>{b.scrollIntoView({block:'center',behavior:'smooth'});select(index)});
+  strip.append(b);
+ });
+ const chips=()=>Array.from(strip.querySelectorAll('.moment-font-chip'));
+ let scrollTimer=0,selected=-1;
+ function select(index){
+  if(index<0||index>=fonts.length||selected===index)return;
+  selected=index;chips().forEach((b,i)=>b.classList.toggle('active',i===index));
+  document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index}}));
+ }
+ function settle(){
+  const center=strip.getBoundingClientRect().top+strip.clientHeight/2;
+  let nearest=null,distance=Infinity;
+  chips().forEach(b=>{const r=b.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-center);if(d<distance){distance=d;nearest=b}});
+  if(!nearest)return;
+  nearest.scrollIntoView({block:'center',behavior:'smooth'});
+  select(Number(nearest.dataset.fontIndex));
+ }
+ strip.addEventListener('scroll',()=>{
+  window.clearTimeout(scrollTimer);scrollTimer=window.setTimeout(settle,110);
+ },{passive:true});
+ toolbar.replaceChildren();
+ const colour=document.createElement('button');colour.type='button';colour.dataset.typeTab='colour';colour.setAttribute('aria-label','Choose text colour');colour.title='Colour';
+ const motion=document.createElement('button');motion.type='button';motion.dataset.typeTab='motion';motion.setAttribute('aria-label','Open Waynova motion components');motion.title='Waynova motion';
+ toolbar.append(colour,motion);
+ requestAnimationFrame(()=>{const first=chips()[0];if(first){first.scrollIntoView({block:'center'});select(0)}});
+})();
+</script>
