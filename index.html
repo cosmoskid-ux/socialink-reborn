@@ -6493,10 +6493,7 @@ html body .post-actions .action.save:not(.saved) .home-save svg path:first-child
 html body .post-actions .action.save.saved .home-save svg path:last-child{stroke:#f1c96e!important}
 </style>
 
-<style id="socialink-profile-moment-preview-removal">
-/* Keep the New Moment entry point on My Page, but do not show Moment preview tiles there. */
-#profile-screen .moments-section{display:none!important}
-</style>
+
 <style id="socialink-moments">
 .moments-section{padding:15px 14px 17px;border-bottom:1px solid rgba(255,255,255,.07)}
 .moments-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
@@ -8571,4 +8568,11 @@ body.socialink-profile-open .spotlights{
 #profile-screen .profile-avatar-wrap{width:86px!important;height:86px!important;border-radius:48%/38%!important;overflow:visible!important}
 #profile-screen .profile-avatar{border-radius:48%/38%!important;overflow:hidden!important}
 #profile-screen .profile-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}
+</style>
+
+<style id="socialink-profile-top-and-moments-restore-v1">
+/* Restore Moments on My Page and remove the blank decorative banner above it. */
+#profile-screen .profile-cover{display:none!important}
+#profile-screen .profile-identity{padding-top:0!important}
+#profile-screen .profile-avatar-wrap{margin:16px auto 8px!important}
 </style>
