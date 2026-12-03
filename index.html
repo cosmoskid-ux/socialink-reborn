@@ -2335,48 +2335,35 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.addEventListener('socialink-moment-text-move',e=>{textX=e.detail.x;textY=e.detail.y;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;updateStage()});
     document.addEventListener('socialink-moment-text-moved',()=>{recordMomentState()});
     document.addEventListener('socialink-moment-font-select',e=>{fontIndex=e.detail.index;textInput.style.fontFamily=fonts[fontIndex];updateStage()});
-    let pinchStartDistance=0,pinchStartZoom=1,pinchStartStickerScale=1,pinchStickerActive=false,pinchStickerId=null,pinchBlocked=false;
+    // Pinch gestures belong exclusively to the currently selected sticker.
+    // Background framing is controlled by the Ratio tool, never by pinch.
+    let pinchStartDistance=0,pinchStartStickerScale=1,pinchStickerId=null;
     const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-    [stage,finalStage].forEach(surface=>{
-      surface.addEventListener('touchstart',e=>{
-        if(e.touches.length!==2)return;
-        pinchStickerActive=false;pinchStickerId=null;pinchBlocked=false;
-        const selected=activeStickerId?surface.querySelector('.moment-canvas-sticker.is-selected[data-sticker-id="'+activeStickerId+'"]'):null;
-        if(selected){
-          const r=selected.getBoundingClientRect();
-          const bothInside=Array.from(e.touches).every(t=>t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom);
-          if(bothInside){
-            pinchStickerActive=true;pinchStickerId=selected.dataset.stickerId;
-            pinchStartStickerScale=Number(stickerLayers.find(x=>x.id===pinchStickerId)?.scale)||1;
-          }else{
-            // A selected sticker owns the gesture; pinching outside its dashed box
-            // must not unexpectedly zoom the background.
-            pinchBlocked=true;
-          }
-        }else{
-          pinchStartZoom=zoom;
-        }
-        pinchStartDistance=distance(e.touches[0],e.touches[1]);
-      },{passive:true});
-      surface.addEventListener('touchmove',e=>{
-        if(e.touches.length!==2||!pinchStartDistance)return;
-        if(pinchBlocked){e.preventDefault();return}
-        e.preventDefault();
-        const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;
-        if(pinchStickerActive){
-          const layer=stickerLayers.find(x=>x.id===pinchStickerId);
-          if(layer){layer.scale=Math.max(.35,Math.min(4,pinchStartStickerScale*factor));updateStage()}
-        }else{
-          zoom=Math.max(.5,Math.min(3,pinchStartZoom*Math.pow(factor,1.7)));updateStage();
-        }
-      },{passive:false});
-      const resetPinch=()=>{
-        if(pinchStickerActive)recordMomentState();
-        pinchStartDistance=0;pinchStickerActive=false;pinchStickerId=null;pinchBlocked=false;
-      };
-      surface.addEventListener('touchend',e=>{if(e.touches.length<2)resetPinch()},{passive:true});
-      surface.addEventListener('touchcancel',resetPinch,{passive:true});
-    });
+    stage.addEventListener('touchstart',e=>{
+      if(e.touches.length!==2)return;
+      pinchStickerId=activeStickerId;
+      const layer=pinchStickerId?stickerLayers.find(x=>x.id===pinchStickerId):null;
+      const selected=pinchStickerId?stageText.querySelector('.moment-canvas-sticker.is-selected[data-sticker-id="'+pinchStickerId+'"]'):null;
+      if(!layer||!selected){pinchStickerId=null;pinchStartDistance=0;return}
+      pinchStartStickerScale=Number(layer.scale)||1;
+      pinchStartDistance=distance(e.touches[0],e.touches[1]);
+    },{passive:true});
+    stage.addEventListener('touchmove',e=>{
+      if(e.touches.length!==2||!pinchStartDistance||!pinchStickerId)return;
+      e.preventDefault();
+      const layer=stickerLayers.find(x=>x.id===pinchStickerId);
+      const el=stageText.querySelector('.moment-canvas-sticker.is-selected[data-sticker-id="'+pinchStickerId+'"]');
+      if(!layer||!el)return;
+      const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;
+      layer.scale=Math.max(.25,Math.min(5,pinchStartStickerScale*factor));
+      el.style.setProperty('--moment-sticker-scale',String(layer.scale));
+    },{passive:false});
+    const resetPinch=()=>{
+      if(pinchStickerId)recordMomentState();
+      pinchStartDistance=0;pinchStickerId=null;
+    };
+    stage.addEventListener('touchend',e=>{if(e.touches.length<2)resetPinch()},{passive:true});
+    stage.addEventListener('touchcancel',resetPinch,{passive:true});
     document.getElementById('moment-next').addEventListener('click',()=>{if(!mediaData){toast('Choose a photo or video first');return}publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SAVE';const existing=[...new Set(moments.map(m=>m.title).filter(Boolean))];const select=document.getElementById('moment-existing-select');select.replaceChildren();existing.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.append(o)});const hasExisting=existing.length>0;document.querySelector('input[name="moment-destination"][value="existing"]').disabled=!hasExisting;if(!hasExisting)document.querySelector('input[name="moment-destination"][value="new"]').checked=true;document.getElementById('moment-new-name-wrap').hidden=document.querySelector('input[name="moment-destination"]:checked').value!=='new';document.getElementById('moment-existing-wrap').hidden=!hasExisting||document.querySelector('input[name="moment-destination"]:checked').value!=='existing';});
     document.getElementById('moment-back-edit').addEventListener('click',()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT'});
     document.querySelectorAll('input[name="moment-destination"]').forEach(r=>r.addEventListener('change',()=>{const existing=r.value==='existing'&&r.checked;document.getElementById('moment-new-name-wrap').hidden=existing;document.getElementById('moment-existing-wrap').hidden=!existing}));
@@ -2405,7 +2392,10 @@ body .thought-preview .note-public-stats b{display:none!important}
       stageText.setPointerCapture(event.pointerId);
       updateStage();
     });
-    stageText.addEventListener('pointerdown',event=>{
+    // A completed tap outside the sticker's dashed selection box deselects it.
+    // Use click rather than pointerdown so a two-finger pinch outside the box
+    // cannot accidentally clear selection before the pinch gesture is handled.
+    stage.addEventListener('click',event=>{
       if(event.target.closest('.moment-canvas-sticker'))return;
       if(activeStickerId!==null){
         activeStickerId=null;
