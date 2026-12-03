@@ -8153,9 +8153,6 @@ body{padding-bottom:88px!important}
  z-index:961!important;pointer-events:auto!important}
 #moment-modal .moment-text-entry-foot{position:fixed!important;left:12px!important;right:78px!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
  z-index:979!important;pointer-events:auto!important}
-#moment-modal #socialink-moment-text-back{position:fixed!important;top:calc(env(safe-area-inset-top) + 12px)!important;left:12px!important;
- z-index:1005!important;pointer-events:auto!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:12px!important;
- padding:9px 14px!important;background:rgba(18,14,34,.94)!important;color:#F7FBFD!important;font-weight:800!important}
 #moment-modal #moment-overlay-text:focus{outline:1px solid rgba(184,145,244,.5)!important}
 @media(max-width:420px){#moment-modal #moment-font-strip{width:60px!important}#moment-modal #moment-font-strip .moment-font-chip{width:52px!important;min-width:52px!important;max-width:52px!important}#moment-modal #moment-font-strip:after{width:52px!important}}
 @keyframes socialinkMotionPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
@@ -8200,16 +8197,6 @@ body{padding-bottom:88px!important}
   scrollTimer=setTimeout(()=>{const settled=nearest();if(settled)choose(Number(settled.chip.dataset.fontIndex));},160);
  },{passive:true});
  choose(0);
- // Explicit Back control: save the current text layer, then return to the Moment canvas.
- if(!document.getElementById('socialink-moment-text-back')){
-  const back=document.createElement('button');back.type='button';back.id='socialink-moment-text-back';back.textContent='← Back';
-  back.addEventListener('click',()=>{
-   const done=document.getElementById('moment-text-done');if(done)done.click();
-   input.blur();entry.hidden=true;entry.classList.remove('moment-text-finished');
-   const tools=document.getElementById('moment-tools');if(tools)tools.hidden=false;
-  });
-  entry.append(back);
- }
  // SS keyboard focus is owned exclusively by the SS editor controller.
  // Keep toolbar visible above the keyboard without changing the font wheel's horizontal position.
  function positionControls(){
@@ -8285,7 +8272,7 @@ body{padding-bottom:88px!important}
 
  const isOpen=()=>!entry.hidden&&modal.getAttribute('aria-hidden')!=='true';
  const inside=(node,selector)=>!!(node&&node.closest&&node.closest(selector));
- const controls='button,a,input,textarea,select,[contenteditable="true"],#socialink-type-panel,#socialink-type-toolbar,#moment-font-strip,#socialink-moment-text-back,.moment-text-entry-foot';
+ const controls='button,a,input,textarea,select,[contenteditable="true"],#socialink-type-panel,#socialink-type-toolbar,#moment-font-strip,.moment-text-entry-foot';
 
  modal.addEventListener('pointerdown',event=>{
   if(!isOpen())return;
