@@ -2246,7 +2246,11 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(typeof colour!=='string'||!/^#[0-9a-f]{6}$/i.test(colour))return false;
       const layer=textLayers.find(x=>x.id===activeTextLayerId)||textLayers[textLayers.length-1];
       window.socialinkTypographyStyle={...(window.socialinkTypographyStyle||{}),colour};
-      if(!layer){textInput.style.setProperty('color',colour,'important');return false;}
+      // The focused SS textarea is the live typing surface; colour it as well
+      // as the rendered canvas layer so the change is visible immediately.
+      textInput.style.setProperty('color',colour,'important');
+      textInput.style.setProperty('-webkit-text-fill-color',colour,'important');
+      if(!layer)return true;
       activeTextLayerId=layer.id;
       layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{}),colour};
       syncActiveMomentText();
@@ -8023,7 +8027,25 @@ body{padding-bottom:88px!important}
   const applyTextColour=colour=>{
    if(!/^#[0-9a-f]{6}$/i.test(colour))return;
    const ok=typeof window.socialinkApplyMomentTextColour==='function'&&window.socialinkApplyMomentTextColour(colour);
-   if(ok)panel.querySelectorAll('[data-ss-colour]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ssColour.toLowerCase()===colour.toLowerCase())));
+   if(ok){
+    // Older caret/readability guards force white text on each keystroke.
+    // Register this later-running sync once so the chosen colour remains visible.
+    if(!input.dataset.ssColourSync){
+     const syncInputColour=()=>{
+      const selected=window.socialinkTypographyStyle&&window.socialinkTypographyStyle.colour;
+      if(/^#[0-9a-f]{6}$/i.test(selected||'')){
+       input.style.setProperty('color',selected,'important');
+       input.style.setProperty('-webkit-text-fill-color',selected,'important');
+      }
+     };
+     input.addEventListener('input',syncInputColour);
+     input.addEventListener('focus',syncInputColour);
+     input.dataset.ssColourSync='true';
+    }
+    input.style.setProperty('color',colour,'important');
+    input.style.setProperty('-webkit-text-fill-color',colour,'important');
+    panel.querySelectorAll('[data-ss-colour]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ssColour.toLowerCase()===colour.toLowerCase())));
+   }
   };
   if(tab==='colour'){
    panel.className='socialink-type-panel ss-colour-panel';
