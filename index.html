@@ -2242,7 +2242,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     function syncActiveMomentText(){const layer=textLayers.find(x=>x.id===activeTextLayerId);if(layer){layer.text=textInput.value;layer.style={...(layer.style||{}),...(window.socialinkTypographyStyle||{})};}}
     function renderMomentTextLayers(){stageText.replaceChildren();textLayers.forEach(layer=>{if(!layer.text)return;const el=document.createElement('div');el.className='moment-canvas-text-layer';el.textContent=layer.text;el.dataset.layerId=layer.id;el._momentLayer=layer;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';const st=layer.style||{};el.style.fontFamily=st.font||fonts[fontIndex];el.style.color=st.colour||'#F7FBFD';el.style.setProperty('font-size',(28*(Number(st.scale)||1))+'px','important');el.style.fontWeight=st.bold?'800':'400';el.style.fontStyle=st.italic?'italic':'normal';el.style.webkitTextStroke=st.outline?'1px '+(st.outlineColour||'#24143d'):'0 transparent';el.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';el.style.letterSpacing=(st.spacing||0)+'px';el.style.opacity=String(st.opacity??1);el.style.background=st.textBackground||'transparent';
       const motionClass=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];
-      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();requestAnimationFrame(()=>textInput.focus())});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});stickerLayers.forEach(layer=>{const el=document.createElement('div');el.className='moment-canvas-sticker'+(layer.id===activeStickerId?' is-selected':'');el.style.touchAction='none';el.style.userSelect='none';el.dataset.stickerId=layer.id;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';el.style.setProperty('--moment-sticker-scale',String(layer.scale||1));el.style.setProperty('--moment-sticker-rotation',(Number(layer.rotation)||0)+'deg');el.style.lineHeight='1';const visual=document.createElement('span');visual.className='moment-sticker-visual';visual.textContent=layer.emoji;el.append(visual);if(layer.id===activeStickerId){const remove=document.createElement('button');remove.type='button';remove.className='moment-sticker-control moment-sticker-delete';remove.setAttribute('aria-label','Remove sticker');remove.textContent='×';const rotate=document.createElement('button');rotate.type='button';rotate.className='moment-sticker-control moment-sticker-rotate';rotate.setAttribute('aria-label','Rotate sticker');rotate.textContent='↻';el.append(remove,rotate)}stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
+      if(motionClass){el.classList.add(motionClass);el.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';el.style.animationIterationCount='infinite';}el.classList.toggle('selected',layer.id===activeTextLayerId);el.addEventListener('click',e=>{e.stopPropagation();syncActiveMomentText();activeTextLayerId=layer.id;textInput.value=layer.text;window.socialinkTypographyStyle={...(layer.style||{})};document.getElementById('moment-text-entry').hidden=false;textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers()});let sx=0,sy=0,ox=layer.x??50,oy=layer.y??50,drag=false;el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;sy=e.clientY;ox=layer.x??50;oy=layer.y??50;el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!drag)return;const r=stageText.getBoundingClientRect();layer.x=Math.max(5,Math.min(95,ox+(e.clientX-sx)/r.width*100));layer.y=Math.max(8,Math.min(92,oy+(e.clientY-sy)/r.height*100));el.style.left=layer.x+'%';el.style.top=layer.y+'%'});const stop=()=>{if(drag){drag=false;recordMomentState()}};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);stageText.append(el)});stickerLayers.forEach(layer=>{const el=document.createElement('div');el.className='moment-canvas-sticker'+(layer.id===activeStickerId?' is-selected':'');el.style.touchAction='none';el.style.userSelect='none';el.dataset.stickerId=layer.id;el.style.left=(layer.x??50)+'%';el.style.top=(layer.y??50)+'%';el.style.setProperty('--moment-sticker-scale',String(layer.scale||1));el.style.setProperty('--moment-sticker-rotation',(Number(layer.rotation)||0)+'deg');el.style.lineHeight='1';const visual=document.createElement('span');visual.className='moment-sticker-visual';visual.textContent=layer.emoji;el.append(visual);if(layer.id===activeStickerId){const remove=document.createElement('button');remove.type='button';remove.className='moment-sticker-control moment-sticker-delete';remove.setAttribute('aria-label','Remove sticker');remove.textContent='×';const rotate=document.createElement('button');rotate.type='button';rotate.className='moment-sticker-control moment-sticker-rotate';rotate.setAttribute('aria-label','Rotate sticker');rotate.textContent='↻';el.append(remove,rotate)}stageText.append(el)});finalText.replaceChildren(...Array.from(stageText.children).map(el=>el.cloneNode(true)));}
     function updateStage(){
       syncActiveMomentText();recordMomentState();
       stage.style.backgroundColor=background;stageMedia.style.transform='scale('+zoom+')';stageMedia.style.filter=themes[themeIndex].filter;
@@ -2318,9 +2318,8 @@ body .thought-preview .note-public-stats b{display:none!important}
     window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
-    document.getElementById('moment-text-tool').addEventListener('click',()=>{syncActiveMomentText();panel.hidden=true;const layer={id:'text-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:'',x:50,y:50,style:{...(window.socialinkTypographyStyle||{})}};textLayers.push(layer);activeTextLayerId=layer.id;textInput.value='';textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();const placeCursor=()=>{if(textInput.readOnly)return;textInput.focus({preventScroll:true});const end=textInput.value.length;textInput.setSelectionRange(end,end)};placeCursor()});
+    document.getElementById('moment-text-tool').addEventListener('click',()=>{syncActiveMomentText();panel.hidden=true;const layer={id:'text-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:'',x:50,y:50,style:{...(window.socialinkTypographyStyle||{})}};textLayers.push(layer);activeTextLayerId=layer.id;textInput.value='';textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();});
     document.getElementById('moment-text-done').addEventListener('click',()=>{syncActiveMomentText();textInput.blur();textInput.readOnly=true;document.getElementById('moment-text-done').textContent='Done';document.getElementById('moment-text-entry').classList.add('moment-text-finished');updateStage()});
-    textInput.addEventListener('click',()=>{if(textInput.readOnly){textInput.readOnly=false;document.getElementById('moment-text-entry').hidden=false;document.getElementById('moment-text-entry').classList.remove('moment-text-finished');textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n);document.getElementById('moment-text-done').textContent='Done'}});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
     textInput.addEventListener('input',updateStage);
     document.addEventListener('socialink-typography-style-change',()=>updateStage());
@@ -6452,22 +6451,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-tool-panel{z-index:40!important;pointer-events:auto}
 #moment-modal .moment-tools{z-index:41!important}
 </style>
-<script id="socialink-moments-font-swipe">
-(()=>{
- const stage=document.getElementById('moment-stage'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text');
- if(!stage||!entry||!input)return;
- const fontList=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
- let startX=0,startY=0;
- stage.addEventListener('touchstart',e=>{if(entry.hidden||e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});
- stage.addEventListener('touchend',e=>{
-   if(entry.hidden||e.changedTouches.length!==1)return;
-   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
-   if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.25)return;
-   document.dispatchEvent(new CustomEvent('socialink-moment-font-swipe',{detail:{direction:dx<0?'next':'previous'}}));
-   input.focus();
- },{passive:true});
-})();
-</script>
+<!-- socialink-moments-font-swipe removed: consolidated SS keyboard handling -->
 
 <style id="socialink-typography-studio-v1">
 #moment-modal .socialink-type-toolbar{pointer-events:auto;display:flex;gap:7px;overflow-x:auto;padding:7px 2px;margin:7px 0;scrollbar-width:none;pointer-events:auto}
@@ -6646,7 +6630,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 <script id="socialink-moments-font-strip-drag-js">
 (()=>{const modal=document.getElementById('moment-modal'),stage=document.getElementById('moment-stage'),entry=document.getElementById('moment-text-entry'),input=document.getElementById('moment-overlay-text'),strip=document.getElementById('moment-font-strip');if(!modal||!stage||!entry||!input||!strip)return;
 const names=['Aa','Serif','Classic','Clean','Round','Mono'],family=['Arial, sans-serif','Georgia, serif',"'Times New Roman', serif",'Verdana, sans-serif',"'Trebuchet MS', sans-serif","'Courier New', monospace"];
-family.forEach((font,i)=>{const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.textContent=names[i];b.style.fontFamily=font;b.addEventListener('click',()=>{document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index:i}}));input.focus()});strip.append(b)});
+family.forEach((font,i)=>{const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.textContent=names[i];b.style.fontFamily=font;b.addEventListener('click',()=>{document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index:i}}))});strip.append(b)});
 /* Finished text is moved on the canvas by .moment-canvas-text-layer.
    The hidden/readonly textarea remains an editor only; it must not start a
    second competing drag system that reflows the live text on every pointer move. */
@@ -6909,16 +6893,6 @@ stage.addEventListener('click',e=>{
      input.blur();
    }
  },true);
- input.addEventListener('focus',()=>{
-   if(input.readOnly)return;
-   requestAnimationFrame(()=>{try{input.setSelectionRange(savedStart,savedEnd)}catch(_){}});
- });
- document.addEventListener('socialink-moment-font-select',()=>{
-   remember();
-   input.blur();
-   input.readOnly=true;
-   entry.classList.add('moment-text-finished');
- });
 })();
 </script>
 
@@ -6936,19 +6910,7 @@ stage.addEventListener('click',e=>{
   caret-color:#FFD76A!important;
 }
 </style>
-<script id="socialink-mobile-caret-guard-script">
-(()=>{
- const button=document.getElementById('moment-text-tool');
- const entry=document.getElementById('moment-text-entry');
- const input=document.getElementById('moment-overlay-text');
- if(!button||!entry||!input)return;
- /* Avoid a second competing focus handler; the main Moments action opens typing. */
- input.addEventListener('click',()=>{
-   if(input.readOnly){input.readOnly=false;entry.hidden=false;entry.classList.remove('moment-text-finished')}
-   try{input.focus();input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
- });
-})();
-</script>
+<!-- socialink-mobile-caret-guard-script removed: consolidated SS keyboard handling -->
 
 
 <style id="socialink-visible-empty-caret">
@@ -6963,27 +6925,7 @@ stage.addEventListener('click',e=>{
 #moment-modal .socialink-visible-empty-caret[hidden]{display:none!important}
 @keyframes socialinkCaretBlink{to{visibility:hidden}}
 </style>
-<script id="socialink-visible-empty-caret-script">
-(()=>{
- const entry=document.getElementById('moment-text-entry');
- const input=document.getElementById('moment-overlay-text');
- if(!entry||!input)return;
- const caret=document.createElement('span');
- caret.className='socialink-visible-empty-caret';
- caret.setAttribute('aria-hidden','true');
- caret.hidden=true;
- entry.appendChild(caret);
- const sync=()=>{
-   caret.hidden=entry.hidden||input.readOnly||document.activeElement!==input||input.value.length>0;
- };
- input.addEventListener('focus',sync);
- input.addEventListener('blur',sync);
- input.addEventListener('input',sync);
- const observer=new MutationObserver(sync);
- observer.observe(entry,{attributes:true,attributeFilter:['hidden','class']});
- document.getElementById('moment-text-tool')?.addEventListener('click',()=>requestAnimationFrame(sync));
-})();
-</script>
+<!-- socialink-visible-empty-caret-script removed: consolidated SS keyboard handling -->
 
 <style id="socialink-native-caret-and-gallery-polish">
 /* Use the actual textarea caret; never draw a fake blinking cursor. */
@@ -7082,15 +7024,7 @@ stage.addEventListener('click',e=>{
  const panel=document.getElementById('socialink-type-panel');
  const toolbar=document.getElementById('socialink-type-toolbar');
  if(!modal||!stage||!entry||!input||!open||!done||!panel||!toolbar)return;
- const focusEditor=()=>{
-   entry.hidden=false;entry.classList.remove('moment-text-finished');
-   input.disabled=false;input.readOnly=false;input.setAttribute('inputmode','text');
-   input.style.pointerEvents='auto';input.style.caretColor='#FFD76A';
-   requestAnimationFrame(()=>{input.focus({preventScroll:true});const end=input.value.length;try{input.setSelectionRange(end,end)}catch(_){}});
- };
- /* The main Moments action owns the single keyboard focus call. */
  input.addEventListener('focus',()=>{input.style.caretColor='#FFD76A'});
- input.addEventListener('click',()=>{if(input.readOnly)focusEditor()});
  done.addEventListener('click',()=>{
    input.readOnly=true;input.blur();entry.classList.add('moment-text-finished');
    panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
@@ -7103,9 +7037,6 @@ stage.addEventListener('click',e=>{
  toolbar.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    requestAnimationFrame(()=>{if(!panel.hidden){input.readOnly=true;input.blur()}});
- });
- document.addEventListener('socialink-moment-font-select',()=>{
-   input.readOnly=true;input.blur();entry.classList.add('moment-text-finished');
  });
 })();
 </script>
@@ -7125,38 +7056,7 @@ stage.addEventListener('click',e=>{
   outline: none !important;
 }
 </style>
-<script id="socialink-final-caret-focus-fix">
-(() => {
-  const open = document.getElementById('moment-text-tool');
-  const entry = document.getElementById('moment-text-entry');
-  const input = document.getElementById('moment-overlay-text');
-  if (!open || !entry || !input) return;
-  const focusEditor = () => {
-    entry.hidden = false;
-    entry.classList.remove('moment-text-finished');
-    input.disabled = false;
-    input.readOnly = false;
-    input.setAttribute('inputmode', 'text');
-    input.style.pointerEvents = 'auto';
-    input.style.caretColor = '#FFD76A';
-    requestAnimationFrame(() => {
-      input.focus({ preventScroll: true });
-      try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
-    });
-  };
-  /* Focus is handled once by the main Moments text action. */
-  input.addEventListener('click', () => {
-    if (input.readOnly) {
-      input.readOnly = false;
-      entry.classList.remove('moment-text-finished');
-    }
-    requestAnimationFrame(() => {
-      input.focus({ preventScroll: true });
-      try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
-    });
-  }, true);
-})();
-</script>
+<!-- socialink-final-caret-focus-fix removed: consolidated SS keyboard handling -->
 
 
 <!-- Moments: dismiss floating tool panels on canvas tap and unify typography controls into one bottom dock. -->
@@ -7329,81 +7229,87 @@ stage.addEventListener('click',e=>{
 @media(max-width:390px){#moment-modal .socialink-ig-text-editor textarea#moment-overlay-text{top:17%!important;height:55%!important;font-size:27px!important}#moment-modal .socialink-ig-text-editor .moment-font-strip{left:6px!important;right:6px!important}}
 </style>
 <script id="socialink-ig-ss-editor-v1-js">
-(()=> {
+(()=>{
+ 'use strict';
  const modal=document.getElementById('moment-modal');
  const card=modal?.querySelector('.moment-modal-card');
- const oldEntry=document.getElementById('moment-text-entry');
  const input=document.getElementById('moment-overlay-text');
  const done=document.getElementById('moment-text-done');
  const strip=document.getElementById('moment-font-strip');
  const toolbar=document.getElementById('socialink-type-toolbar');
  const panel=document.getElementById('socialink-type-panel');
  const open=document.getElementById('moment-text-tool');
- if(!modal||!card||!oldEntry||!input||!done||!open||!toolbar||!panel)return;
- let editor=null,back=null;
+ if(!modal||!card||!input||!done||!open||!toolbar||!panel)return;
+ let editor=null;
+ const placeCaret=()=>{
+   input.disabled=false;
+   input.readOnly=false;
+   input.setAttribute('inputmode','text');
+   input.setAttribute('enterkeyhint','done');
+   input.style.setProperty('pointer-events','auto','important');
+   input.style.setProperty('caret-color','#FFD76A','important');
+   input.style.setProperty('color','#FFFFFF','important');
+   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
+   try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
+ };
  const build=()=>{
    if(editor)return;
    editor=document.createElement('section');
    editor.className='socialink-ig-text-editor';
    editor.hidden=true;
    editor.setAttribute('aria-label','Text editor');
-   const top=document.createElement('div');top.className='ig-editor-top';
-   back=document.createElement('button');back.type='button';back.className='ig-editor-back';back.textContent='‹';back.setAttribute('aria-label','Back to Moment');
+   const top=document.createElement('div');
+   top.className='ig-editor-top';
+   const back=document.createElement('button');
+   back.type='button';back.className='ig-editor-back';
+   back.textContent='‹';back.setAttribute('aria-label','Back to Moment');
    top.append(back,done);
    editor.append(top,input);
    if(strip)editor.append(strip);
    editor.append(toolbar,panel);
    card.append(editor);
-   back.addEventListener('click',()=>exitTyping(true));
-   done.addEventListener('click',()=>requestAnimationFrame(()=>{editor.hidden=true;panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));}));
+   back.addEventListener('click',()=>{
+     panel.hidden=true;
+     input.blur();input.readOnly=true;
+     editor.hidden=true;
+   });
+   done.addEventListener('click',()=>{
+     input.blur();input.readOnly=true;panel.hidden=true;
+     toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+     requestAnimationFrame(()=>{editor.hidden=true});
+   });
    editor.addEventListener('pointerdown',e=>{
      if(panel.hidden)return;
      if(e.target.closest('#socialink-type-panel,#socialink-type-toolbar,.moment-font-strip'))return;
-     panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+     panel.hidden=true;
+     toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
    },true);
    input.addEventListener('focus',()=>{
-     input.style.setProperty('background','transparent','important');
-     input.style.setProperty('background-color','transparent','important');
-     input.style.setProperty('color','#fff','important');
-     input.style.setProperty('-webkit-text-fill-color','#fff','important');
      input.style.setProperty('caret-color','#FFD76A','important');
+     input.style.setProperty('color','#FFFFFF','important');
+     input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
    });
  };
- const prepareTyping=()=>{
+ const openAndFocus=()=>{
    build();
-   if(!editor)return;
+   if(!editor||modal.hidden)return;
    editor.hidden=false;
-   input.disabled=false;
-   input.readOnly=false;
-   input.setAttribute('inputmode','text');
-   input.style.setProperty('pointer-events','auto','important');
-   // Focus synchronously during the SS button's pointer gesture so Android
-   // treats it as a user-initiated keyboard request.
-   input.focus({preventScroll:true});
+   const entry=document.getElementById('moment-text-entry');
+   if(entry){entry.hidden=false;entry.classList.remove('moment-text-finished')}
+   placeCaret();
+   // Must remain synchronous inside the trusted tap/click event for Android IME.
+   input.focus();
    try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
  };
- const showTyping=()=>{
-   prepareTyping();
-   if(!editor)return;
-   input.focus({preventScroll:true});
-   try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
- };
- const exitTyping=keepText=>{
-   if(!editor)return;
-   panel.hidden=true;toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-   input.blur();input.readOnly=true;
-   editor.hidden=true;
-   if(!keepText){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}))}
- };
- // Open and focus on pointerdown: Android may suppress the virtual keyboard
- // when focus is deferred until the later click event.
- open?.addEventListener('pointerdown',prepareTyping,{capture:true});
+ // One owner only: focus immediately in the real SS button click, not in timers/RAF.
+ open.addEventListener('click',openAndFocus,true);
+ // Reopen an existing canvas text layer with the same single focus path.
  modal.addEventListener('click',e=>{
-   if(e.target.closest('.moment-canvas-text-layer'))requestAnimationFrame(showTyping);
+   if(e.target.closest('.moment-canvas-text-layer'))openAndFocus();
  },true);
  document.addEventListener('keydown',e=>{
-   if(!editor||editor.hidden)return;
-   if(e.key==='Escape'){e.preventDefault();exitTyping(true)}
+   if(!editor||editor.hidden||modal.hidden)return;
+   if(e.key==='Escape'){e.preventDefault();input.blur();input.readOnly=true;editor.hidden=true}
  });
 })();
 </script>
@@ -8006,34 +7912,7 @@ body{padding-bottom:88px!important}
 }
 #moment-modal .socialink-ig-text-editor .socialink-visible-empty-caret{display:none!important}
 </style>
-<script id="socialink-moments-native-caret-consolidation-v4-js">
-(()=>{
- const modal=document.getElementById('moment-modal');
- const input=document.getElementById('moment-overlay-text');
- const open=document.getElementById('moment-text-tool');
- if(!modal||!input||!open)return;
- const prepare=()=>{
-   const editor=input.closest('.socialink-ig-text-editor');
-   if(modal.hidden||!editor||editor.hidden)return;
-   input.disabled=false;
-   input.readOnly=false;
-   input.style.setProperty('color','#FFFFFF','important');
-   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
-   input.style.setProperty('caret-color','#FFD76A','important');
-   input.style.setProperty('opacity','1','important');
-   input.focus({preventScroll:true});
-   try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
- };
- input.addEventListener('focus',()=>{
-   input.style.setProperty('caret-color','#FFD76A','important');
-   input.style.setProperty('-webkit-text-fill-color','#FFFFFF','important');
- });
- // Wait until the SS editor has been opened and the textarea moved into it.
- open.addEventListener('click',()=>{
-   requestAnimationFrame(()=>requestAnimationFrame(prepare));
- },true);
-})();
-</script>
+<!-- socialink-moments-native-caret-consolidation-v4-js removed: consolidated SS keyboard handling -->
 
 <style id="socialink-waynova-font-wheel-v1">
 #moment-modal .moment-text-entry:not([hidden]){position:absolute!important;inset:0!important;pointer-events:none!important;z-index:90!important}
@@ -8331,10 +8210,7 @@ body{padding-bottom:88px!important}
   });
   entry.append(back);
  }
- // Make the real textarea tappable and allow the mobile keyboard to open on a user gesture.
- input.readOnly=false;input.disabled=false;
- input.addEventListener('pointerdown',()=>{if(input.readOnly)input.readOnly=false;},{passive:true});
- input.addEventListener('click',()=>{if(input.readOnly)input.readOnly=false;input.focus();},{passive:true});
+ // SS keyboard focus is owned exclusively by the SS editor controller.
  // Keep toolbar visible above the keyboard without changing the font wheel's horizontal position.
  function positionControls(){
   const vv=window.visualViewport;
