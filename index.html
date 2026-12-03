@@ -6573,6 +6573,57 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #moment-modal .moment-canvas-sticker:not(.is-selected) .moment-sticker-control{display:none!important}
 #moment-modal #moment-final-stage .moment-canvas-sticker{border-color:transparent!important}\n#moment-modal #moment-final-stage .moment-sticker-control{display:none!important}
 </style>
+
+<style id="socialink-ss-colour-touch-layer-fix-v1">
+/* Keep the SS editor and its colour panel above overlapping Moment layers. */
+#moment-modal .socialink-ig-text-editor{
+  z-index:10020!important;
+  isolation:isolate!important;
+  pointer-events:none!important;
+}
+#moment-modal #socialink-type-panel:not([hidden]){
+  position:fixed!important;
+  z-index:10040!important;
+  pointer-events:auto!important;
+  touch-action:pan-y!important;
+}
+#moment-modal #socialink-type-panel button,
+#moment-modal #socialink-type-panel input{
+  position:relative!important;
+  z-index:10041!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
+</style>
+<script id="socialink-ss-colour-touch-fix-v1">
+(()=>{
+ const panel=document.getElementById('socialink-type-panel');
+ if(!panel||panel.dataset.touchFixInstalled==='1')return;
+ panel.dataset.touchFixInstalled='1';
+ const colours={
+  'Arctic Pearl':'#F7FBFD',
+  'Royal Gold':'#D6B45D',
+  'Galaxy Purple':'#A982E8',
+  'Cosmic Cyan':'#73D5E8',
+  'Rose Pink':'#FF8BB8',
+  'Midnight':'#111827'
+ };
+ panel.addEventListener('pointerup',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  const colour=colours[(button.textContent||'').trim()];
+  if(!colour)return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(typeof window.socialinkApplyMomentTextColour==='function'){
+   window.socialinkApplyMomentTextColour(colour);
+  }else{
+   window.socialinkTypographyStyle={...(window.socialinkTypographyStyle||{}),colour};
+   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{colour}}));
+  }
+ },true);
+})();
+</script>
 </body>
 </html>
 
