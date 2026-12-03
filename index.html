@@ -2335,14 +2335,47 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.addEventListener('socialink-moment-text-move',e=>{textX=e.detail.x;textY=e.detail.y;window.socialinkMomentTextX=textX;window.socialinkMomentTextY=textY;updateStage()});
     document.addEventListener('socialink-moment-text-moved',()=>{recordMomentState()});
     document.addEventListener('socialink-moment-font-select',e=>{fontIndex=e.detail.index;textInput.style.fontFamily=fonts[fontIndex];updateStage()});
-    let pinchStartDistance=0,pinchStartZoom=1,pinchStartStickerScale=1,pinchStickerActive=false,pinchStickerId=null;
+    let pinchStartDistance=0,pinchStartZoom=1,pinchStartStickerScale=1,pinchStickerActive=false,pinchStickerId=null,pinchBlocked=false;
     const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
     [stage,finalStage].forEach(surface=>{
-      const touchesSticker=touches=>[...surface.querySelectorAll('.moment-canvas-sticker')].find(el=>{const r=el.getBoundingClientRect(),pad=48;return Array.from(touches).every(t=>t.clientX>=r.left-pad&&t.clientX<=r.right+pad&&t.clientY>=r.top-pad&&t.clientY<=r.bottom+pad)});
-      surface.addEventListener('touchstart',e=>{if(e.touches.length===2){const el=touchesSticker(e.touches);pinchStickerActive=!!el;pinchStickerId=el?.dataset.stickerId||null;if(pinchStickerActive)pinchStartStickerScale=Number(stickerLayers.find(x=>x.id===pinchStickerId)?.scale)||1;else pinchStartZoom=zoom;pinchStartDistance=distance(e.touches[0],e.touches[1])}},{passive:true});
-      surface.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStartDistance){e.preventDefault();const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;if(pinchStickerActive){const layer=stickerLayers.find(x=>x.id===pinchStickerId);if(layer){layer.scale=Math.max(.35,Math.min(4,pinchStartStickerScale*factor));updateStage()}}else{zoom=Math.max(.5,Math.min(3,pinchStartZoom*Math.pow(factor,1.7)));updateStage()}}},{passive:false});
-      surface.addEventListener('touchend',e=>{if(e.touches.length<2){pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;pinchStickerId=null;recordMomentState()}}},{passive:true});
-      surface.addEventListener('touchcancel',()=>{pinchStartDistance=0;if(pinchStickerActive){pinchStickerActive=false;pinchStickerId=null;recordMomentState()}},{passive:true});
+      surface.addEventListener('touchstart',e=>{
+        if(e.touches.length!==2)return;
+        pinchStickerActive=false;pinchStickerId=null;pinchBlocked=false;
+        const selected=activeStickerId?surface.querySelector('.moment-canvas-sticker.is-selected[data-sticker-id="'+activeStickerId+'"]'):null;
+        if(selected){
+          const r=selected.getBoundingClientRect();
+          const bothInside=Array.from(e.touches).every(t=>t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom);
+          if(bothInside){
+            pinchStickerActive=true;pinchStickerId=selected.dataset.stickerId;
+            pinchStartStickerScale=Number(stickerLayers.find(x=>x.id===pinchStickerId)?.scale)||1;
+          }else{
+            // A selected sticker owns the gesture; pinching outside its dashed box
+            // must not unexpectedly zoom the background.
+            pinchBlocked=true;
+          }
+        }else{
+          pinchStartZoom=zoom;
+        }
+        pinchStartDistance=distance(e.touches[0],e.touches[1]);
+      },{passive:true});
+      surface.addEventListener('touchmove',e=>{
+        if(e.touches.length!==2||!pinchStartDistance)return;
+        if(pinchBlocked){e.preventDefault();return}
+        e.preventDefault();
+        const factor=distance(e.touches[0],e.touches[1])/pinchStartDistance;
+        if(pinchStickerActive){
+          const layer=stickerLayers.find(x=>x.id===pinchStickerId);
+          if(layer){layer.scale=Math.max(.35,Math.min(4,pinchStartStickerScale*factor));updateStage()}
+        }else{
+          zoom=Math.max(.5,Math.min(3,pinchStartZoom*Math.pow(factor,1.7)));updateStage();
+        }
+      },{passive:false});
+      const resetPinch=()=>{
+        if(pinchStickerActive)recordMomentState();
+        pinchStartDistance=0;pinchStickerActive=false;pinchStickerId=null;pinchBlocked=false;
+      };
+      surface.addEventListener('touchend',e=>{if(e.touches.length<2)resetPinch()},{passive:true});
+      surface.addEventListener('touchcancel',resetPinch,{passive:true});
     });
     document.getElementById('moment-next').addEventListener('click',()=>{if(!mediaData){toast('Choose a photo or video first');return}publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SAVE';const existing=[...new Set(moments.map(m=>m.title).filter(Boolean))];const select=document.getElementById('moment-existing-select');select.replaceChildren();existing.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.append(o)});const hasExisting=existing.length>0;document.querySelector('input[name="moment-destination"][value="existing"]').disabled=!hasExisting;if(!hasExisting)document.querySelector('input[name="moment-destination"][value="new"]').checked=true;document.getElementById('moment-new-name-wrap').hidden=document.querySelector('input[name="moment-destination"]:checked').value!=='new';document.getElementById('moment-existing-wrap').hidden=!hasExisting||document.querySelector('input[name="moment-destination"]:checked').value!=='existing';});
     document.getElementById('moment-back-edit').addEventListener('click',()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT'});
@@ -6534,6 +6567,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 <style id="socialink-moments-sticker-controls-v1">
 #moment-modal .moment-canvas-sticker{
  position:absolute!important;z-index:8!important;display:block!important;
+ transition:none!important;will-change:left,top,transform;
  transform:translate(-50%,-50%) scale(var(--moment-sticker-scale,1)) rotate(var(--moment-sticker-rotation,0deg))!important;
  transform-origin:center center!important;touch-action:none;user-select:none;-webkit-user-select:none;
  padding:7px!important;border:2px dashed transparent!important;border-radius:9px!important;
@@ -7724,40 +7758,9 @@ body{padding-bottom:88px!important}
    if(swatch)applySwatch(swatch);
  },true);
 
- // Drag each sticker independently; keep its full bounds inside the canvas.
- let stickerDrag=null;
- stageText.addEventListener('pointerdown',event=>{
-   if(event.target.closest('.moment-sticker-control'))return;
-   const el=event.target.closest('.moment-canvas-sticker');
-   if(!el||modal.hidden)return;
-   if(activeStickerId!==el.dataset.stickerId){activeStickerId=el.dataset.stickerId;updateStage();return;}
-   const layer=stickerLayers.find(item=>item.id===el.dataset.stickerId);
-   if(!layer)return;
-   const rect=stageText.getBoundingClientRect(),layerRect=el.getBoundingClientRect();
-   const halfX=(layerRect.width/2)/rect.width*100,halfY=(layerRect.height/2)/rect.height*100;
-   stickerDrag={el,layer,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,
-     x:Number(layer.x??50),y:Number(layer.y??50),rect,halfX,halfY,moved:false};
-   activeStickerId=layer.id;
-   try{el.setPointerCapture(event.pointerId)}catch(_){}
-   event.preventDefault();event.stopPropagation();
- },true);
- stageText.addEventListener('pointermove',event=>{
-   if(!stickerDrag||event.pointerId!==stickerDrag.pointerId)return;
-   const d=stickerDrag,dx=(event.clientX-d.startX)/d.rect.width*100,dy=(event.clientY-d.startY)/d.rect.height*100;
-   if(Math.abs(dx)+Math.abs(dy)>0.15)d.moved=true;
-   const x=Math.max(d.halfX+1,Math.min(99-d.halfX,d.x+dx));
-   const y=Math.max(d.halfY+1,Math.min(99-d.halfY,d.y+dy));
-   d.layer.x=x;d.layer.y=y;d.el.style.left=x+'%';d.el.style.top=y+'%';
-   event.preventDefault();event.stopPropagation();
- },true);
- const finishStickerDrag=event=>{
-   if(!stickerDrag||event.pointerId!==stickerDrag.pointerId)return;
-   const moved=stickerDrag.moved;stickerDrag=null;
-   if(moved){updateStage();recordMomentState()}
-   event.stopPropagation();
- };
- stageText.addEventListener('pointerup',finishStickerDrag,true);
- stageText.addEventListener('pointercancel',finishStickerDrag,true);
+ // Sticker dragging is handled by the primary Moments editor controller above.
+ // Keeping a second capture-phase drag controller here caused competing pointer capture
+ // and made sticker movement feel delayed.
 
  // Drag with edge-aware bounds: keep the whole text block on the canvas.
  let drag=null;
