@@ -8013,6 +8013,7 @@ body{padding-bottom:88px!important}
   const tab=btn.dataset.typeTab;
   toolbar.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
   panel.replaceChildren();
+  panel.className='socialink-type-panel';
   const state=()=>window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
   const apply=()=>{
    const v=state();
