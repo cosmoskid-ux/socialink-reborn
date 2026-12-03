@@ -2870,7 +2870,7 @@ body .thought-preview .note-public-stats b{display:none!important}
 
   // Socialink Messages navigation: one panel controller for dedicated screens.
   const messagePanels=['inbox-panel','groups-panel','search-panel','games-panel','group-detail-panel','rooms-panel','thread-panel','education-panel','create-group-panel'];
-  const dedicatedMessageScreens=new Set(['games-panel','rooms-panel','education-panel']);
+  const dedicatedMessageScreens=new Set(['games-panel','rooms-panel','education-panel','thread-panel']);
   // Detach these destinations from the Messages layout entirely.
   // This prevents parent layout/overflow rules from trapping them below the inbox.
   dedicatedMessageScreens.forEach(id=>{
