@@ -1524,6 +1524,8 @@ body .thought-preview .thought-close{position:static!important;width:42px;height
 
 <style id="socialink-note-focus-replies-v3">
 body .thoughts-backdrop{position:fixed!important;inset:0!important;z-index:2147482990!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:auto!important;cursor:pointer!important}
+body .thoughts-backdrop[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body .thoughts-backdrop:not([hidden]){display:block!important;visibility:visible!important}
 body .thought-preview{z-index:2147483000!important}
 
 body .thought-preview .note-public-stats b{display:none!important}
