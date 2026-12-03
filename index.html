@@ -1929,7 +1929,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     spotlightIndex=(index+items.length)%items.length;
     const item=items[spotlightIndex],name=item.dataset.spotlightName||item.querySelector('.story-name')?.textContent||'You',avatar=item.dataset.spotlightAvatar||item.querySelector('.portrait-inner')?.textContent||'✦';
     let momentRecord=null;
-    if(item.dataset.momentId){try{momentRecord=(JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')).find(entry=>entry.id===item.dataset.momentId)||null}catch(e){}}
+    if(item.dataset.momentId){try{momentRecord=(JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')).find(entry=>entry.id===item.dataset.momentId)||null;if(!momentRecord)momentRecord=(JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')).find(entry=>entry.id===item.dataset.momentId)||null}catch(e){}}
     spotlightContent.replaceChildren();
     if(momentRecord?.type==='image'&&momentRecord.data){
       const img=document.createElement('img');img.src=momentRecord.data;img.alt=momentRecord.title||'Moment';img.style.cssText='width:100%;height:100%;object-fit:contain';spotlightContent.append(img);
@@ -2261,7 +2261,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const readEngagement=()=>({likes:true,comments:true,reactions:true});
 
     const readFile=file=>new Promise((resolve,reject)=>{if(!file){resolve('');return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)});
-    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',stickerScale=1,stickerLayers=[],activeStickerId=null,previewMode=false,textX=50,textY=50,textLayers=[],activeTextLayerId=null;let publishMode=false;
+    let moments=read(),pendingFile=null,editingId=null,editingItem=null,viewingId=null,mediaData='',mediaType='',fontIndex=0,themeIndex=0,zoom=1,background='#17142b',sticker='',stickerScale=1,stickerLayers=[],activeStickerId=null,previewMode=false,textX=50,textY=50,textLayers=[],activeTextLayerId=null;let publishMode=false,spotlightMode=false;
     function showWorkspace(){startScreen.hidden=true;workspace.hidden=false;document.getElementById('moment-step-label').textContent=previewMode?'PREVIEW':'EDIT'}
     let momentHistory=[],momentRedo=[],momentLastState=null,momentClosingFromPop=false;
     function momentSnapshot(){return {fontIndex,themeIndex,zoom,background,sticker,stickerScale,stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),activeStickerId,text:textInput.value,textX,textY,textLayers:JSON.parse(JSON.stringify(textLayers)),activeTextLayerId}}
@@ -2270,13 +2270,14 @@ body .thought-preview .note-public-stats b{display:none!important}
     function syncMomentHistoryButtons(){const u=document.getElementById("moment-undo"),r=document.getElementById("moment-redo");if(u)u.disabled=!momentHistory.length;if(r)r.disabled=!momentRedo.length}
     function applyMomentSnapshot(v){fontIndex=v.fontIndex;themeIndex=v.themeIndex;zoom=v.zoom;background=v.background;sticker=v.sticker;stickerScale=Number(v.stickerScale)||1;stickerLayers=Array.isArray(v.stickerLayers)?JSON.parse(JSON.stringify(v.stickerLayers)):(v.sticker?[{id:'legacy-'+Date.now(),emoji:v.sticker,x:50,y:50,scale:Number(v.stickerScale)||1}]:[]);activeStickerId=v.activeStickerId||stickerLayers[stickerLayers.length-1]?.id||null;textInput.value=v.text;textX=v.textX??50;textY=v.textY??50;textLayers=Array.isArray(v.textLayers)?JSON.parse(JSON.stringify(v.textLayers)):[];activeTextLayerId=v.activeTextLayerId||textLayers[0]?.id||null;momentLastState=v;updateStage();syncMomentHistoryButtons()}
     function closeModal(fromPop=false){
+      spotlightMode=false;
       if(!fromPop&&history.state&&history.state.socialinkMoment){momentClosingFromPop=true;history.back()}
       modal.hidden=true;pendingFile=null;editingId=null;editingItem=null;mediaData='';mediaType='';stickerLayers=[];activeStickerId=null;textLayers=[];activeTextLayerId=null;window.socialinkTypographyStyle={};fontIndex=0;themeIndex=0;zoom=1;background='#17142b';sticker='';stickerScale=1;previewMode=false;textX=50;textY=50;
       fileInput.value='';coverInput.value='';titleInput.value='';textInput.value='';panel.hidden=true;panel.replaceChildren();
       document.getElementById('moment-text-entry').hidden=true;workspace.hidden=true;startScreen.hidden=false;publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-next').hidden=false;document.getElementById('moment-tools').hidden=false;
       document.getElementById('moment-modal-title').textContent='Create a Moment';publish.innerHTML='Launch Spotlight <span>→</span>';momentHistory=[];momentRedo=[];momentLastState=momentSnapshot();syncMomentHistoryButtons();
     }
-    function openModal(){closeModal(true);modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");momentLastState=momentSnapshot();syncMomentHistoryButtons()}
+    function openModal(mode='moment'){closeModal(true);spotlightMode=mode==='spotlight';modal.hidden=false;document.getElementById('moment-modal-title').textContent=spotlightMode?'Create a Spotlight':'Create a Moment';document.getElementById('moment-step-label').textContent='EDIT';document.getElementById('moment-next').innerHTML=spotlightMode?'Done <span>✓</span>':'Next <span>→</span>';document.querySelector('.moment-kicker').textContent=spotlightMode?'SOCIALINK • SPOTLIGHT STUDIO':'SOCIALINK • MOMENTS STUDIO';history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");momentLastState=momentSnapshot();syncMomentHistoryButtons()}
     function applyMedia(container){
       container.replaceChildren();
       if(!mediaData)return;
@@ -2330,6 +2331,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       readFile(file).then(data=>{if(!data)throw new Error("empty media");if(pendingFile!==file)return;mediaData=data;applyMedia(stageMedia);applyMedia(finalMedia);URL.revokeObjectURL(previewUrl);updateStage();momentLastState=momentSnapshot();syncMomentHistoryButtons();const image=stageMedia.querySelector('img');if(image){image.onload=()=>updateStage();image.onerror=()=>{toast("This photo format could not be opened. Try another photo.");mediaData='';startScreen.hidden=false;workspace.hidden=true}}}).catch(()=>{URL.revokeObjectURL(previewUrl);if(pendingFile!==file)return;mediaData='';toast("Could not open that photo. Try another image.");startScreen.hidden=false;workspace.hidden=true});
     }
     function openEditor(item){
+      spotlightMode=false;
       editingId=item.id;editingItem=item;mediaData=item.data||'';mediaType=item.type||'image';fontIndex=Math.max(0,fonts.indexOf(item.font||fonts[0]));themeIndex=item.themeIndex||0;zoom=item.zoom||1;background=item.background||'#17142b';sticker=item.sticker||'';stickerScale=Number(item.stickerScale)||1;stickerLayers=Array.isArray(item.stickerLayers)?JSON.parse(JSON.stringify(item.stickerLayers)):(sticker?[{id:'legacy-'+Date.now(),emoji:sticker,x:50,y:50,scale:stickerScale}]:[]);activeStickerId=stickerLayers[stickerLayers.length-1]?.id||null;textX=item.textX??50;textY=item.textY??50;
       titleInput.value=item.title||'';textLayers=Array.isArray(item.textLayers)?JSON.parse(JSON.stringify(item.textLayers)):[];if(!textLayers.length&&(item.caption||item.text))textLayers=[{id:'layer-'+Date.now(),text:item.caption||item.text,x:item.textX??50,y:item.textY??50,style:item.typographyStyle||{font:item.font||fonts[0]}}];activeTextLayerId=textLayers[0]?.id||null;textInput.value=textLayers.find(x=>x.id===activeTextLayerId)?.text||'';window.socialinkTypographyStyle={...(textLayers.find(x=>x.id===activeTextLayerId)?.style||item.typographyStyle||{})};
       document.getElementById('moment-modal-title').textContent='Edit your Moment';publish.innerHTML='Save Changes <span>✓</span>';
@@ -2372,7 +2374,8 @@ body .thought-preview .note-public-stats b{display:none!important}
         const reset=document.createElement('button');reset.type='button';reset.className='moment-panel-choice';reset.textContent='Reset size';reset.addEventListener('click',()=>{zoom=1;slider.value=1;updateStage()});panel.append(reset);
       }
     }
-    document.getElementById('moment-add').addEventListener('click',openModal);
+    document.getElementById('moment-add').addEventListener('click',()=>openModal('moment'));
+    window.socialinkAddSpotlight=()=>openModal('spotlight');
     document.getElementById('moment-modal-close').addEventListener('click',closeModal);
     modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
     document.getElementById('moment-start-pick').addEventListener('click',()=>{fileInput.click()});
@@ -2434,6 +2437,16 @@ body .thought-preview .note-public-stats b{display:none!important}
     const backToEditor=()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT';showPublishScreen('home')};
     document.getElementById('moment-next').addEventListener('click',()=>{
       if(!mediaData){toast('Choose a photo or video first');return}
+      if(spotlightMode){
+        syncActiveMomentText();
+        const item={id:'spotlight-'+Date.now(),type:mediaType||'image',data:mediaData,text:textInput.value.trim(),caption:textInput.value.trim(),textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:Date.now(),updatedAt:Date.now(),engagement:readEngagement()};
+        let published=[];try{published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(e){}
+        published=[item,...published];
+        try{localStorage.setItem('socialink-spotlights-v1',JSON.stringify(published))}catch(e){toast('Could not save this Spotlight. Try a smaller photo or video.');return}
+        const strip=document.querySelector('.spotlights');
+        if(strip){const story=document.createElement('div');story.className='story';story.dataset.spotlightName='You';story.dataset.spotlightAvatar='✦';story.dataset.momentId=item.id;const portrait=document.createElement('div');portrait.className='portrait';const inner=document.createElement('div');inner.className='portrait-inner';if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt='Your Spotlight';img.style.cssText='width:100%;height:100%;object-fit:cover';inner.append(img)}else if(item.type==='video){inner.textContent='▶'}else{inner.textContent='✦'}portrait.append(inner);const star=document.createElement('span');star.className='star';star.setAttribute('role','button');star.setAttribute('tabindex','0');star.setAttribute('aria-label','Open Spotlight');portrait.append(star);const label=document.createElement('span');label.className='story-name';label.textContent='You';story.append(portrait,label);strip.prepend(story);const open=()=>openSpotlight(spotlightItems().indexOf(story));star.addEventListener('click',event=>{event.stopPropagation();open()});star.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});story.addEventListener('click',open)}
+        closeModal();toast('Your Spotlight is live ✦');return;
+      }
       publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SHARE';
       const avatar=document.getElementById('profile-avatar'),ownerAvatar=document.getElementById('moment-owner-avatar');
       ownerAvatar.replaceChildren(...[...avatar.childNodes].map(node=>node.cloneNode(true)));
@@ -2590,7 +2603,11 @@ body .thought-preview .note-public-stats b{display:none!important}
       toast('Moments Studio is still loading. Please try again.');
       return;
     }
-    if(['Post','Spotlight'].includes(type)){
+    if(type==='Spotlight'){
+      if(window.socialinkAddSpotlight){window.socialinkAddSpotlight();return}
+      toast('Spotlight Studio is still loading. Please try again.');return;
+    }
+    if(type==='Post'){
       if(window.SocialinkCreativeStudio){window.SocialinkCreativeStudio.open(type);return}
       toast('Creative Studio is still loading. Please try again.');
       return;
