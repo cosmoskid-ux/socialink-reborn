@@ -2372,6 +2372,14 @@ body .thought-preview .note-public-stats b{display:none!important}
       stageText.setPointerCapture(event.pointerId);
       updateStage();
     });
+    stageText.addEventListener('pointerdown',event=>{
+      if(event.target.closest('.moment-canvas-sticker'))return;
+      if(activeStickerId!==null){
+        activeStickerId=null;
+        updateStage();
+        recordMomentState();
+      }
+    });
     stageText.addEventListener('pointermove',event=>{
       if(!activeStickerDrag||event.pointerId!==activeStickerDrag.pointerId)return;
       const layer=stickerLayers.find(item=>item.id===activeStickerDrag.id);if(!layer)return;
