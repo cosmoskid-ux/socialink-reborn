@@ -2318,7 +2318,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     window.addEventListener("popstate",()=>{if(!modal.hidden){momentClosingFromPop=true;closeModal(true)}});
     document.getElementById("moment-undo").addEventListener("click",()=>{if(!momentHistory.length)return;momentRedo.push(momentSnapshot());applyMomentSnapshot(momentHistory.pop())});
     document.getElementById("moment-redo").addEventListener("click",()=>{if(!momentRedo.length)return;momentHistory.push(momentSnapshot());applyMomentSnapshot(momentRedo.pop())});
-    document.getElementById('moment-text-tool').addEventListener('click',()=>{syncActiveMomentText();const entry=document.getElementById('moment-text-entry');entry.hidden=false;entry.classList.remove('moment-text-finished');panel.hidden=true;const layer={id:'text-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:'',x:50,y:50,style:{...(window.socialinkTypographyStyle||{})}};textLayers.push(layer);activeTextLayerId=layer.id;textInput.value='';textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();const placeCursor=()=>{if(entry.hidden||textInput.readOnly)return;textInput.focus({preventScroll:true});const end=textInput.value.length;textInput.setSelectionRange(end,end)};placeCursor();requestAnimationFrame(placeCursor)});
+    document.getElementById('moment-text-tool').addEventListener('click',()=>{syncActiveMomentText();const entry=document.getElementById('moment-text-entry');entry.hidden=false;entry.classList.remove('moment-text-finished');panel.hidden=true;const layer={id:'text-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),text:'',x:50,y:50,style:{...(window.socialinkTypographyStyle||{})}};textLayers.push(layer);activeTextLayerId=layer.id;textInput.value='';textInput.readOnly=false;document.getElementById('moment-text-done').textContent='Done';renderMomentTextLayers();const placeCursor=()=>{if(entry.hidden||textInput.readOnly)return;textInput.focus({preventScroll:true});const end=textInput.value.length;textInput.setSelectionRange(end,end)};placeCursor()});
     document.getElementById('moment-text-done').addEventListener('click',()=>{syncActiveMomentText();textInput.blur();textInput.readOnly=true;document.getElementById('moment-text-done').textContent='Done';document.getElementById('moment-text-entry').classList.add('moment-text-finished');updateStage()});
     textInput.addEventListener('click',()=>{if(textInput.readOnly){textInput.readOnly=false;document.getElementById('moment-text-entry').hidden=false;document.getElementById('moment-text-entry').classList.remove('moment-text-finished');textInput.focus();const n=textInput.value.length;textInput.setSelectionRange(n,n);document.getElementById('moment-text-done').textContent='Done'}});
     document.addEventListener("keydown",e=>{if(modal.hidden)return;if(e.key==="Escape"){e.preventDefault();closeModal();}});
@@ -6942,16 +6942,7 @@ stage.addEventListener('click',e=>{
  const entry=document.getElementById('moment-text-entry');
  const input=document.getElementById('moment-overlay-text');
  if(!button||!entry||!input)return;
- button.addEventListener('click',()=>{
-   entry.hidden=false;
-   entry.classList.remove('moment-text-finished');
-   input.readOnly=false;
-   input.disabled=false;
-   input.setAttribute('inputmode','text');
-   input.style.pointerEvents='auto';
-   input.style.caretColor='#FFD76A';
-   try{input.focus();input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
- },false);
+ /* Avoid a second competing focus handler; the main Moments action opens typing. */
  input.addEventListener('click',()=>{
    if(input.readOnly){input.readOnly=false;entry.hidden=false;entry.classList.remove('moment-text-finished')}
    try{input.focus();input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
@@ -7097,11 +7088,7 @@ stage.addEventListener('click',e=>{
    input.style.pointerEvents='auto';input.style.caretColor='#FFD76A';
    requestAnimationFrame(()=>{input.focus({preventScroll:true});const end=input.value.length;try{input.setSelectionRange(end,end)}catch(_){}});
  };
- open.addEventListener('click',()=>{
-   panel.hidden=true;
-   toolbar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-   focusEditor();
- },true);
+ /* The main Moments action owns the single keyboard focus call. */
  input.addEventListener('focus',()=>{input.style.caretColor='#FFD76A'});
  input.addEventListener('click',()=>{if(input.readOnly)focusEditor()});
  done.addEventListener('click',()=>{
@@ -7157,7 +7144,7 @@ stage.addEventListener('click',e=>{
       try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
     });
   };
-  open.addEventListener('click', focusEditor, true);
+  /* Focus is handled once by the main Moments text action. */
   input.addEventListener('click', () => {
     if (input.readOnly) {
       input.readOnly = false;
@@ -7274,15 +7261,7 @@ stage.addEventListener('click',e=>{
     input.style.setProperty('-webkit-text-fill-color','#F7FBFD','important');
     input.style.setProperty('caret-color','#FFD76A','important');
   });
-  document.getElementById('moment-text-tool')?.addEventListener('click',()=>{
-    requestAnimationFrame(()=>{
-      if(entry.hidden)return;
-      input.readOnly=false;
-      input.disabled=false;
-      input.focus({preventScroll:true});
-      try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
-    });
-  });
+  /* The main Moments action handles editable state and focus. */
 })();
 </script>
 
@@ -7390,7 +7369,7 @@ stage.addEventListener('click',e=>{
      input.style.setProperty('caret-color','#FFD76A','important');
    });
  };
- const showTyping=()=>{
+ const prepareTyping=()=>{
    build();
    if(!editor)return;
    editor.hidden=false;
@@ -7398,6 +7377,10 @@ stage.addEventListener('click',e=>{
    input.readOnly=false;
    input.setAttribute('inputmode','text');
    input.style.setProperty('pointer-events','auto','important');
+ };
+ const showTyping=()=>{
+   prepareTyping();
+   if(!editor)return;
    input.focus({preventScroll:true});
    try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
  };
@@ -7410,8 +7393,7 @@ stage.addEventListener('click',e=>{
  };
  // Open and focus on pointerdown: Android may suppress the virtual keyboard
  // when focus is deferred until the later click event.
- open?.addEventListener('pointerdown',showTyping,{capture:true});
- open?.addEventListener('click',showTyping);
+ open?.addEventListener('pointerdown',prepareTyping,{capture:true});
  modal.addEventListener('click',e=>{
    if(e.target.closest('.moment-canvas-text-layer'))requestAnimationFrame(showTyping);
  },true);
@@ -7971,11 +7953,7 @@ body{padding-bottom:88px!important}
    input.focus({preventScroll:true});
    try{input.setSelectionRange(input.value.length,input.value.length)}catch(_){}
  };
- document.addEventListener('click',event=>{
-   if(event.target.closest('#moment-text-tool')){
-     requestAnimationFrame(()=>requestAnimationFrame(focusSsInput));
-   }
- },true);
+ /* The main Moments action handles the single focus call. */
 
  // Persist colour on the selected text-layer model as well as the rendered
  // node; this prevents a rerender from reverting the chosen colour.
