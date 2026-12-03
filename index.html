@@ -8500,3 +8500,24 @@ button:disabled{
  },true);
 })();
 </script>
+
+<!-- Socialink profile/Moments visual separation fix -->
+<style id="socialink-profile-moment-isolation-v1">
+/* The Home Spotlight strip must never sit over or receive taps from My Page. */
+body.socialink-profile-open #home .spotlight-section,
+body.socialink-profile-open .spotlight-section,
+body.socialink-profile-open .spotlights{
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body.socialink-profile-open #profile-screen{
+  position:relative!important;
+  z-index:100!important;
+  isolation:isolate!important;
+  pointer-events:auto!important;
+}
+body.socialink-profile-open #profile-screen .profile-avatar-wrap,
+body.socialink-profile-open #profile-screen .profile-avatar{
+  pointer-events:none!important;
+}
+</style>
