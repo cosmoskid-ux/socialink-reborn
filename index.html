@@ -8365,3 +8365,15 @@ body{padding-bottom:88px!important}
 })();
 </script>
 
+
+
+<!-- SS editor isolation: hide main Moments controls while the dedicated text workspace is open. -->
+<style id="socialink-ss-editor-isolation-v1">
+/* Keep the Moment canvas as the text preview, but remove the main editor chrome. */
+#moment-modal:has(.socialink-ig-text-editor:not([hidden])) .moment-studio-head,
+#moment-modal:has(.socialink-ig-text-editor:not([hidden])) .moment-top-actions,
+#moment-modal:has(.socialink-ig-text-editor:not([hidden])) #moment-tools,
+#moment-modal:has(.socialink-ig-text-editor:not([hidden])) #moment-tool-panel{
+  display:none!important;
+}
+</style>
