@@ -6513,7 +6513,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
   }else if(tab==='colour'){
    const colours=[['Arctic Pearl','#F7FBFD'],['Royal Gold','#D6B45D'],['Galaxy Purple','#A982E8'],['Cosmic Cyan','#73D5E8'],['Rose Pink','#FF8BB8'],['Midnight','#111827']];
    const swatches=document.createElement('div');swatches.className='socialink-colour-swatches';
-   colours.forEach(([name,c])=>{const sw=document.createElement('button');sw.type='button';sw.className='socialink-colour-swatch';sw.title=name;sw.setAttribute('aria-label',name);sw.style.background=c;sw.classList.toggle('active',v.colour===c);sw.addEventListener('click',()=>{v.colour=c;apply();show('colour')});swatches.append(sw)});panel.append(swatches);
+   colours.forEach(([name,c])=>{const sw=document.createElement('button');sw.type='button';sw.className='socialink-colour-swatch';sw.title=name;sw.setAttribute('aria-label',name);sw.dataset.colour=c;sw.style.backgroundColor=c;sw.classList.toggle('active',v.colour===c);sw.addEventListener('click',()=>{v.colour=c;if(typeof window.socialinkApplyMomentTextColour==='function')window.socialinkApplyMomentTextColour(c);apply();show('colour')});swatches.append(sw)});panel.append(swatches);
    const picker=document.createElement('input');picker.type='color';picker.value=v.colour||'#F7FBFD';picker.setAttribute('aria-label','Custom text colour');picker.addEventListener('input',()=>{v.colour=picker.value;apply()});panel.append(picker);
    button('Galaxy gradient',()=>{v.colour='#d6b45d';v.textBackground='linear-gradient(90deg,#8d62d4,#65cde0,#e4bd68)';apply()});
   }else if(tab==='design'){
@@ -6595,35 +6595,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
   touch-action:manipulation!important;
 }
 </style>
-<script id="socialink-ss-colour-touch-fix-v1">
-(()=>{
- const panel=document.getElementById('socialink-type-panel');
- if(!panel||panel.dataset.touchFixInstalled==='1')return;
- panel.dataset.touchFixInstalled='1';
- const colours={
-  'Arctic Pearl':'#F7FBFD',
-  'Royal Gold':'#D6B45D',
-  'Galaxy Purple':'#A982E8',
-  'Cosmic Cyan':'#73D5E8',
-  'Rose Pink':'#FF8BB8',
-  'Midnight':'#111827'
- };
- panel.addEventListener('pointerup',event=>{
-  const button=event.target.closest('button');
-  if(!button)return;
-  const colour=colours[(button.textContent||'').trim()];
-  if(!colour)return;
-  event.preventDefault();
-  event.stopPropagation();
-  if(typeof window.socialinkApplyMomentTextColour==='function'){
-   window.socialinkApplyMomentTextColour(colour);
-  }else{
-   window.socialinkTypographyStyle={...(window.socialinkTypographyStyle||{}),colour};
-   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{colour}}));
-  }
- },true);
-})();
-</script>
+<!-- Removed the unreliable pointerup handler; swatches use native button click events. -->
 </body>
 </html>
 
@@ -7015,7 +6987,15 @@ stage.addEventListener('click',e=>{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  max-height:none!important;display:block!important;padding:0!important;margin:0!important;
  overflow:visible!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;pointer-events:none!important;z-index:90!important
+ background:transparent!important;box-shadow:none!important;pointer-events:none!important;
+ z-index:10020!important;isolation:isolate!important
+}
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-text-entry .socialink-type-toolbar,
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-text-entry .socialink-type-panel,
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-text-entry .moment-font-strip,
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-text-entry #moment-overlay-text,
+#moment-modal:has(#moment-text-entry:not([hidden])) .moment-text-entry #moment-text-done{
+ pointer-events:auto!important
 }
 #moment-modal .moment-text-entry .moment-font-strip{
  position:absolute!important;left:10px!important;right:10px!important;bottom:calc(env(safe-area-inset-bottom) + 76px)!important;
