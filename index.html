@@ -8252,3 +8252,135 @@ body{padding-bottom:88px!important}
  place();
 })();
 </script>
+
+
+<!-- SOCIALINK MOMENTS TYPOGRAPHY + KEYBOARD REPAIR v1 -->
+<style id="socialink-moments-typography-repair-v1">
+#moment-modal .moment-text-entry:not([hidden]){position:absolute!important;inset:0!important;pointer-events:none!important;z-index:900!important}
+#moment-modal #moment-font-strip{
+ position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:auto!important;
+ width:66px!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;
+ display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;
+ overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;overscroll-behavior:contain!important;
+ padding:calc(50vh - 30px) 4px!important;gap:12px!important;box-sizing:border-box!important;
+ writing-mode:horizontal-tb!important;scroll-snap-type:y mandatory!important;scrollbar-width:none!important;
+ pointer-events:auto!important;z-index:950!important
+}
+#moment-modal #moment-font-strip::-webkit-scrollbar{display:none!important}
+#moment-modal #moment-font-strip .moment-font-chip{
+ display:flex!important;flex:0 0 56px!important;width:56px!important;min-width:56px!important;max-width:56px!important;
+ height:56px!important;min-height:56px!important;max-height:56px!important;align-items:center!important;justify-content:center!important;
+ writing-mode:horizontal-tb!important;white-space:nowrap!important;scroll-snap-align:center!important;touch-action:pan-y!important
+}
+#moment-modal #moment-font-strip .moment-font-chip span{display:block!important;white-space:nowrap!important;transform:rotate(-90deg)!important}
+#moment-modal #moment-font-strip:after{content:"";position:fixed;right:4px;top:50%;width:56px;height:60px;transform:translateY(-50%);
+ border:2px solid rgba(255,255,255,.9);border-radius:12px;pointer-events:none;z-index:951}
+#moment-modal #socialink-type-toolbar{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(env(safe-area-inset-bottom) + 10px)!important;transform:translateX(-50%)!important;display:flex!important;
+ flex-direction:row!important;gap:14px!important;z-index:980!important;pointer-events:auto!important}
+#moment-modal #socialink-type-toolbar button{pointer-events:auto!important;touch-action:manipulation!important}
+#moment-modal #socialink-type-panel[hidden]{display:none!important}
+#moment-modal #socialink-type-panel:not([hidden]){display:flex!important;position:fixed!important;left:10px!important;right:76px!important;
+ bottom:calc(env(safe-area-inset-bottom) + 72px)!important;max-height:34dvh!important;overflow:auto!important;
+ z-index:990!important;pointer-events:auto!important}
+#moment-modal #moment-overlay-text{position:fixed!important;left:12px!important;right:78px!important;width:calc(100% - 100px)!important;
+ bottom:calc(env(safe-area-inset-bottom) + 128px)!important;max-height:32vh!important;min-height:54px!important;
+ z-index:960!important;pointer-events:auto!important;touch-action:manipulation!important}
+#moment-modal #moment-text-entry label[for="moment-overlay-text"]{position:fixed!important;left:14px!important;bottom:calc(env(safe-area-inset-bottom) + 188px)!important;
+ z-index:961!important;pointer-events:auto!important}
+#moment-modal .moment-text-entry-foot{position:fixed!important;left:12px!important;right:78px!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+ z-index:979!important;pointer-events:auto!important}
+#moment-modal #socialink-moment-text-back{position:fixed!important;top:calc(env(safe-area-inset-top) + 12px)!important;left:12px!important;
+ z-index:1005!important;pointer-events:auto!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:12px!important;
+ padding:9px 14px!important;background:rgba(18,14,34,.94)!important;color:#F7FBFD!important;font-weight:800!important}
+#moment-modal #moment-overlay-text:focus{outline:1px solid rgba(184,145,244,.5)!important}
+@media(max-width:420px){#moment-modal #moment-font-strip{width:60px!important}#moment-modal #moment-font-strip .moment-font-chip{width:52px!important;min-width:52px!important;max-width:52px!important}#moment-modal #moment-font-strip:after{width:52px!important}}
+@keyframes socialinkMotionPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes socialinkMotionWave{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes socialinkMotionReveal{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+@keyframes socialinkMotionFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+</style>
+<script id="socialink-moments-typography-repair-v1-js">
+(()=>{
+ const modal=document.getElementById('moment-modal'),entry=document.getElementById('moment-text-entry');
+ const input=document.getElementById('moment-overlay-text'),oldStrip=document.getElementById('moment-font-strip');
+ const toolbar=document.getElementById('socialink-type-toolbar'),panel=document.getElementById('socialink-type-panel');
+ if(!modal||!entry||!input||!oldStrip||!toolbar||!panel)return;
+ // Replace the old wheel node so its earlier scroll-reset listener cannot fire.
+ const strip=oldStrip.cloneNode(false);oldStrip.replaceWith(strip);
+ const fonts=['Arial, sans-serif','Georgia, serif','cursive','Impact, sans-serif','Palatino, serif','Verdana, sans-serif','fantasy','monospace'];
+ fonts.forEach((family,index)=>{
+  const chip=document.createElement('button');chip.type='button';chip.className='moment-font-chip';chip.dataset.fontIndex=String(index);
+  const sample=document.createElement('span');sample.textContent='Aa';sample.style.fontFamily=family;chip.append(sample);
+  chip.addEventListener('click',()=>choose(index));strip.append(chip);
+ });
+ let scrollTimer=0,selected=0;
+ const state=()=>window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
+ function choose(index){
+  if(index<0||index>=fonts.length)return;
+  selected=index;const v=state();v.font=fonts[index];
+  strip.querySelectorAll('.moment-font-chip').forEach((chip,i)=>chip.classList.toggle('active',i===index));
+  input.style.fontFamily=fonts[index];
+  document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index}}));
+ }
+ function nearest(){
+  const middle=strip.getBoundingClientRect().top+strip.clientHeight/2;
+  return [...strip.querySelectorAll('.moment-font-chip')].reduce((best,chip)=>{
+   const d=Math.abs(chip.getBoundingClientRect().top+chip.offsetHeight/2-middle);
+   return !best||d<best.d?{chip,d}:best;
+  },null);
+ }
+ strip.addEventListener('scroll',()=>{
+  clearTimeout(scrollTimer);
+  const n=nearest();if(n)choose(Number(n.chip.dataset.fontIndex));
+  scrollTimer=setTimeout(()=>{const settled=nearest();if(settled)choose(Number(settled.chip.dataset.fontIndex));},160);
+ },{passive:true});
+ choose(0);
+ // Explicit Back control: save the current text layer, then return to the Moment canvas.
+ if(!document.getElementById('socialink-moment-text-back')){
+  const back=document.createElement('button');back.type='button';back.id='socialink-moment-text-back';back.textContent='← Back';
+  back.addEventListener('click',()=>{
+   const done=document.getElementById('moment-text-done');if(done)done.click();
+   input.blur();entry.hidden=true;entry.classList.remove('moment-text-finished');
+   const tools=document.getElementById('moment-tools');if(tools)tools.hidden=false;
+  });
+  entry.append(back);
+ }
+ // Make the real textarea tappable and allow the mobile keyboard to open on a user gesture.
+ input.readOnly=false;input.disabled=false;
+ input.addEventListener('pointerdown',()=>{if(input.readOnly)input.readOnly=false;},{passive:true});
+ input.addEventListener('click',()=>{if(input.readOnly)input.readOnly=false;input.focus();},{passive:true});
+ // Keep toolbar visible above the keyboard without changing the font wheel's horizontal position.
+ function positionControls(){
+  const vv=window.visualViewport;
+  const h=vv?vv.height:window.innerHeight;
+  const keyboard=Math.max(0,window.innerHeight-h-(vv?vv.offsetTop:0));
+  toolbar.style.setProperty('bottom',Math.max(10,keyboard+10)+'px','important');
+  strip.style.setProperty('top',(vv?vv.offsetTop:0)+'px','important');
+  strip.style.setProperty('height',h+'px','important');
+ }
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',positionControls);window.visualViewport.addEventListener('scroll',positionControls)}
+ window.addEventListener('resize',positionControls,{passive:true});
+ const observer=new MutationObserver(()=>{if(!entry.hidden)positionControls()});
+ observer.observe(entry,{attributes:true,attributeFilter:['hidden']});positionControls();
+ // Apply actual preview motion to the editable preview layers.
+ document.addEventListener('socialink-typography-style-change',e=>{
+  const v=e.detail||state(),name=v.motion||'';
+  const animation=({
+   'Pulse':'socialinkMotionPulse 1.2s ease-in-out infinite',
+   'Wave Flow':'socialinkMotionWave 1.5s ease-in-out infinite',
+   'Cosmic Reveal':'socialinkMotionReveal .9s ease-out both',
+   'Petal Drift':'socialinkMotionFloat 2.4s ease-in-out infinite',
+   'Light Trail':'socialinkMotionReveal 1.1s ease-out both',
+   'Holo Glass':'socialinkMotionPulse 2s ease-in-out infinite',
+   'Royal Metal':'socialinkMotionReveal .8s ease-out both',
+   'Liquid Chrome':'socialinkMotionWave 1.8s ease-in-out infinite',
+   'Typewriter':'socialinkMotionReveal 1.4s steps(12,end) both'
+  })[name]||'none';
+  [document.getElementById('moment-stage-text'),document.getElementById('moment-final-text')].filter(Boolean).forEach(el=>{
+   el.style.animation=animation==='none'?'none':animation.replace(/([\d.]+)s/g,(_,n)=>(Number(n)/(Number(v.speed)||1))+'s');
+  });
+ });
+})();
+</script>
+
