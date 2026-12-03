@@ -2976,7 +2976,26 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.getElementById('follower-search').addEventListener('input',event=>{const q=event.target.value.toLowerCase();document.querySelectorAll('.follower-select-row').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'flex':'none')});
   document.getElementById('new-group-form').addEventListener('submit',event=>{event.preventDefault();const input=document.getElementById('new-group-name'),name=input.value.trim(),selected=followerChecks.filter(x=>x.checked).map(x=>x.value);if(!name)return;if(groupMeta[name]){toast('That group already exists');return}if(!selected.length){toast('Select at least one person');return}groupMeta[name]={icon:'✦',members:(selected.length+1)+' members',people:selected};const row=document.createElement('button');row.className='group-row';row.dataset.group=name;row.innerHTML='<span class="group-avatar">✦</span><span class="group-copy"><strong></strong><small></small></span><span class="group-open-arrow">›</span>';row.querySelector('strong').textContent=name;row.querySelector('small').textContent=(selected.length+1)+' members · '+selected.join(', ');row.addEventListener('click',()=>openGroup(name));document.getElementById('group-list').append(row);input.value='';followerChecks.forEach(x=>x.checked=false);updateSelectedMembers();document.getElementById('follower-search').value='';document.querySelectorAll('.follower-select-row').forEach(row=>row.style.display='flex');openGroup(name);toast('Group created with '+selected.length+' people ✨')});
   const chats={'Amara K.':[{text:'Hey! How are you? ✨',mine:false}],'Jayden M.':[{text:'Did you see my new Reel? 🪐',mine:false}],'Nia W.':[{text:'Thanks for your message 💜',mine:false}],'Leo R.':[{text:'Hey, are you around?',mine:false}],'Zuri A.':[{text:'Hello! ✨',mine:false}]};
-  function openThread(name){activeThread=name;document.getElementById('thread-title').textContent=name;const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};document.getElementById('thread-avatar').textContent=avatars[name]||'✦';drawThread();showMessagePanel('thread-panel')}
+  function openThread(name){
+    if(!name)return;
+    activeThread=name;
+    const panel=document.getElementById('thread-panel');
+    const title=document.getElementById('thread-title');
+    const avatar=document.getElementById('thread-avatar');
+    if(title)title.textContent=name;
+    const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
+    if(avatar)avatar.textContent=avatars[name]||'✦';
+    // Reveal the original conversation panel before rendering its contents.
+    // This keeps the chat navigation usable even if a message renderer hits an error.
+    showMessagePanel('thread-panel');
+    if(panel){panel.hidden=false;panel.classList.add('active');panel.setAttribute('aria-hidden','false');}
+    try{drawThread();}
+    catch(error){
+      console.error('Socialink chat render failed:',error);
+      const box=document.getElementById('thread-messages');
+      if(box){box.replaceChildren();const notice=document.createElement('p');notice.className='empty-state';notice.textContent='This conversation could not be loaded. Please go back and try again.';box.append(notice);}
+    }
+  }
   let replyTarget=null;
   const reactionChoices=['❤️','😂','🔥','😍','👏','✨'];
   let editingMessageIndex=null,meaningSelectionMode=false;
