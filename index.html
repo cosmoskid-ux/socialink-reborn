@@ -8028,22 +8028,32 @@ body{padding-bottom:88px!important}
    if(!/^#[0-9a-f]{6}$/i.test(colour))return;
    const ok=typeof window.socialinkApplyMomentTextColour==='function'&&window.socialinkApplyMomentTextColour(colour);
    if(ok){
-    // Older caret/readability guards force white text on each keystroke.
-    // Register this later-running sync once so the chosen colour remains visible.
+    // Apply to the actual rendered canvas nodes after the core renderer runs.
+    // The core updateStage routine resets its parent text containers to white.
+    const paintVisibleText=()=>{
+     input.style.setProperty('color',colour,'important');
+     input.style.setProperty('-webkit-text-fill-color',colour,'important');
+     modal.querySelectorAll('.moment-canvas-text-layer,#moment-stage-text,#moment-final-text').forEach(el=>{
+      el.style.setProperty('color',colour,'important');
+      el.style.setProperty('-webkit-text-fill-color',colour,'important');
+     });
+     const layer=modal.querySelector('.moment-canvas-text-layer.selected')||modal.querySelector('.moment-canvas-text-layer:last-of-type');
+     if(layer&&layer._momentLayer){
+      layer._momentLayer.style={...(layer._momentLayer.style||{}),colour};
+     }
+    };
     if(!input.dataset.ssColourSync){
-     const syncInputColour=()=>{
+     input.addEventListener('input',()=>{
       const selected=window.socialinkTypographyStyle&&window.socialinkTypographyStyle.colour;
       if(/^#[0-9a-f]{6}$/i.test(selected||'')){
-       input.style.setProperty('color',selected,'important');
-       input.style.setProperty('-webkit-text-fill-color',selected,'important');
+       if(typeof window.socialinkApplyMomentTextColour==='function')window.socialinkApplyMomentTextColour(selected);
+       paintVisibleText();
       }
-     };
-     input.addEventListener('input',syncInputColour);
-     input.addEventListener('focus',syncInputColour);
+     });
+     input.addEventListener('focus',paintVisibleText);
      input.dataset.ssColourSync='true';
     }
-    input.style.setProperty('color',colour,'important');
-    input.style.setProperty('-webkit-text-fill-color',colour,'important');
+    paintVisibleText();
     panel.querySelectorAll('[data-ss-colour]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ssColour.toLowerCase()===colour.toLowerCase())));
    }
   };
