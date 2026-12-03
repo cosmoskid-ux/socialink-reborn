@@ -1796,7 +1796,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       </div>
     </div>
     <section class="moments-section" aria-label="Your Moments">
-      <div class="moments-heading"><strong>Moments</strong><span id="moments-total">0 saved</span><button type="button" id="moment-settings-open" aria-label="Moment interaction settings" title="Moment settings" style="margin-left:8px;border:1px solid rgba(243,201,107,.35);border-radius:10px;background:rgba(243,201,107,.08);color:#f3c96b;padding:5px 9px;font-size:15px;cursor:pointer">⚙</button></div>
+      <div class="moments-heading"><strong>Moments</strong><span id="moments-total">0 saved</span></div>
       <div class="moments-grid" id="moments-grid">
         <button type="button" class="moment-tile moment-add" id="moment-add" aria-label="Add a Moment"><span>＋</span><small>Add</small></button>
       </div>
@@ -2270,7 +2270,6 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-setting-comments').checked=savedEngagement.comments;
     document.getElementById('moment-setting-reactions').checked=savedEngagement.reactions;
     const closeEngagementSettings=()=>{writeEngagement();document.getElementById('moment-engagement-settings').hidden=true};
-    document.getElementById('moment-settings-open').addEventListener('click',()=>{document.getElementById('moment-engagement-settings').hidden=false;});
     document.getElementById('moment-settings-close').addEventListener('click',closeEngagementSettings);
     document.getElementById('moment-settings-done').addEventListener('click',closeEngagementSettings);
     document.getElementById('moment-engagement-settings').addEventListener('click',e=>{if(e.target.id==='moment-engagement-settings')closeEngagementSettings()});
