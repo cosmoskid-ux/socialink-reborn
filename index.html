@@ -2350,30 +2350,7 @@ body .thought-preview .note-public-stats b{display:none!important}
         tile.addEventListener('click',()=>openViewer(item));grid.insertBefore(tile,grid.querySelector('.moment-add'));
       });
       total.textContent=moments.length+' saved';
-      renderHomeSpotlight();
-    }
-    function renderHomeSpotlight(){
-      const strip=document.querySelector('#home .spotlights');if(!strip)return;
-      let story=strip.querySelector('.story[data-moment-owner="self"]');
-      const latest=moments[0];
-      if(!latest){if(story)story.remove();return}
-      if(!story){
-        story=document.createElement('div');story.className='story';story.dataset.momentOwner='self';
-        const portrait=document.createElement('div');portrait.className='portrait';
-        const inner=document.createElement('div');inner.className='portrait-inner';
-        const star=document.createElement('span');star.className='star';star.setAttribute('role','button');star.tabIndex=0;star.setAttribute('aria-label','Open your Spotlight');
-        portrait.append(inner,star);const label=document.createElement('span');label.className='story-name';story.append(portrait,label);strip.prepend(story);
-        const open=event=>{event.preventDefault();event.stopPropagation();const all=[...document.querySelectorAll('.spotlights .story')];if(typeof window.openSpotlight==='function')window.openSpotlight(all.indexOf(story))};
-        star.addEventListener('click',open);star.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event)}});
-        story.addEventListener('click',event=>{if(event.target!==star)open(event)});
-      }
-      story.dataset.momentId=latest.id;story.dataset.spotlightName=document.getElementById('profile-name')?.textContent||'You';
-      const profileAvatar=document.getElementById('profile-avatar');story.dataset.spotlightAvatar=profileAvatar?.textContent?.trim()||'✦';
-      const inner=story.querySelector('.portrait-inner');inner.replaceChildren();
-      const cover=latest.cover||(latest.type==='image'?latest.data:'');
-      if(cover){const img=document.createElement('img');img.src=cover;img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover';inner.append(img)}
-      else inner.textContent=latest.type==='text'?'✦':'▶';
-      story.querySelector('.story-name').textContent=story.dataset.spotlightName;
+      // Moments stay in the Moments grid; they never create Spotlight profile cards.
     }
     function showPanel(kind){
       panel.replaceChildren();panel.hidden=false;panel.dataset.kind=kind;
@@ -2479,7 +2456,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:momentCoverData,text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now(),engagement:readEngagement()};
       const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
       if(!save(next))return;
-      moments=next;render();closeModal();const ownStory=document.querySelector('.spotlights .story[data-moment-owner="self"]');if(ownStory&&typeof window.openSpotlight==='function'){const all=[...document.querySelectorAll('.spotlights .story')];window.openSpotlight(all.indexOf(ownStory))}else openViewer(item);toast(editingId?'Moment updated ✦':'Spotlight launched ✦');
+      moments=next;render();closeModal();openViewer(item);toast(editingId?'Moment updated ✦':'Moment launched ✦');
     });
     document.getElementById('moment-existing-launch').addEventListener('click',()=>{
       if(!selectedMomentTitles.size){syncExistingLaunch();return}
