@@ -8110,41 +8110,75 @@ body{padding-bottom:88px!important}
 (()=>{
  const modal=document.getElementById('moment-modal'),strip=document.getElementById('moment-font-strip');
  const toolbar=document.getElementById('socialink-type-toolbar'),input=document.getElementById('moment-overlay-text');
- if(!modal||!strip||!toolbar||!input)return;
- const fonts=[
-  ['Aa','Arial, sans-serif'],['Aa','Georgia, serif'],['Aa','cursive'],['Aa','Impact, sans-serif'],
-  ['Aa','Palatino, serif'],['Aa','Verdana, sans-serif'],['Aa','fantasy'],['Aa','monospace']
- ];
+ const panel=document.getElementById('socialink-type-panel');
+ if(!modal||!strip||!toolbar||!input||!panel)return;
+ const fonts=['Arial, sans-serif','Georgia, serif','cursive','Impact, sans-serif','Palatino, serif','Verdana, sans-serif','fantasy','monospace'];
  strip.replaceChildren();
- fonts.forEach(([sample,family],index)=>{
+ fonts.forEach((family,index)=>{
   const b=document.createElement('button');b.type='button';b.className='moment-font-chip';b.dataset.fontIndex=String(index);
-  const span=document.createElement('span');span.textContent=sample;span.style.fontFamily=family;b.append(span);
-  b.addEventListener('click',()=>{b.scrollIntoView({block:'center',behavior:'smooth'});select(index)});
+  const span=document.createElement('span');span.textContent='Aa';span.style.fontFamily=family;b.append(span);
+  b.addEventListener('click',()=>{select(index);centerChip(b,true)});
   strip.append(b);
  });
  const chips=()=>Array.from(strip.querySelectorAll('.moment-font-chip'));
- let scrollTimer=0,selected=-1;
+ let scrollTimer=0,snapTimer=0,selected=-1,snapping=false,initialized=false;
  function select(index){
-  if(index<0||index>=fonts.length||selected===index)return;
+  if(index<0||index>=fonts.length)return;
   selected=index;chips().forEach((b,i)=>b.classList.toggle('active',i===index));
+  const v=window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
+  v.font=fonts[index];
+  input.style.fontFamily=fonts[index];
   document.dispatchEvent(new CustomEvent('socialink-moment-font-select',{detail:{index}}));
  }
- function settle(){
+ function centerChip(chip,smooth){
+  const delta=chip.getBoundingClientRect().top+chip.offsetHeight/2-(strip.getBoundingClientRect().top+strip.clientHeight/2);
+  snapping=true;strip.scrollTo({top:strip.scrollTop+delta,behavior:smooth?'smooth':'auto'});
+  clearTimeout(snapTimer);snapTimer=setTimeout(()=>{snapping=false},smooth?500:80);
+ }
+ function nearestChip(){
   const center=strip.getBoundingClientRect().top+strip.clientHeight/2;
-  let nearest=null,distance=Infinity;
-  chips().forEach(b=>{const r=b.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-center);if(d<distance){distance=d;nearest=b}});
-  if(!nearest)return;
-  nearest.scrollIntoView({block:'center',behavior:'smooth'});
-  select(Number(nearest.dataset.fontIndex));
+  return chips().reduce((best,b)=>!best||Math.abs(b.getBoundingClientRect().top+b.offsetHeight/2-center)<Math.abs(best.getBoundingClientRect().top+best.offsetHeight/2-center)?b:best,null);
  }
  strip.addEventListener('scroll',()=>{
-  window.clearTimeout(scrollTimer);scrollTimer=window.setTimeout(settle,110);
+  if(snapping)return;
+  clearTimeout(scrollTimer);
+  const near=nearestChip();if(near)select(Number(near.dataset.fontIndex));
+  scrollTimer=setTimeout(()=>{const target=nearestChip();if(target){select(Number(target.dataset.fontIndex));centerChip(target,true)}},180);
  },{passive:true});
- toolbar.replaceChildren();
- const colour=document.createElement('button');colour.type='button';colour.dataset.typeTab='colour';colour.setAttribute('aria-label','Choose text colour');colour.title='Colour';
- const motion=document.createElement('button');motion.type='button';motion.dataset.typeTab='motion';motion.setAttribute('aria-label','Open Waynova motion components');motion.title='Waynova motion';
- toolbar.append(colour,motion);
- requestAnimationFrame(()=>{const first=chips()[0];if(first){first.scrollIntoView({block:'center'});select(0)}});
+ // Preserve the typography studio's delegated click handler; only replace its two visual controls.
+ const colour=toolbar.querySelector('[data-type-tab="colour"]')||document.createElement('button');
+ const motion=toolbar.querySelector('[data-type-tab="motion"]')||document.createElement('button');
+ colour.type=motion.type='button';colour.dataset.typeTab='colour';motion.dataset.typeTab='motion';
+ colour.setAttribute('aria-label','Choose text colour');motion.setAttribute('aria-label','Open Waynova motion components');
+ colour.title='Colour';motion.title='Waynova motion';
+ toolbar.replaceChildren(colour,motion);
+ // Explicitly forward taps to the existing Typography Studio delegated handler.
+ [colour,motion].forEach(btn=>btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  panel.hidden=false;
+  const tab=btn.dataset.typeTab;
+  toolbar.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
+  panel.replaceChildren();
+  const state=()=>window.socialinkTypographyStyle||(window.socialinkTypographyStyle={});
+  const apply=()=>{
+   const v=state();[input,document.getElementById('moment-stage-text'),document.getElementById('moment-final-text')].filter(Boolean).forEach(el=>{el.style.color=v.colour||'#F7FBFD';el.style.fontFamily=v.font||fonts[Math.max(0,selected)];});
+   document.dispatchEvent(new CustomEvent('socialink-typography-style-change',{detail:{...v}}));
+  };
+  if(tab==='colour'){
+   [['Arctic Pearl','#F7FBFD'],['Royal Gold','#D6B45D'],['Galaxy Purple','#A982E8'],['Cosmic Cyan','#73D5E8'],['Rose Pink','#FF8BB8'],['Midnight','#111827']].forEach(([name,c])=>{
+    const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='padding:9px;border-radius:10px;background:'+c+';color:#171326;border:1px solid #ffffff55';
+    b.addEventListener('click',()=>{state().colour=c;apply()});panel.append(b);
+   });
+   const picker=document.createElement('input');picker.type='color';picker.value=state().colour||'#F7FBFD';picker.addEventListener('input',()=>{state().colour=picker.value;apply()});panel.append(picker);
+  }else{
+   ['Cosmic Reveal','Royal Metal','Holo Glass','Light Trail','Petal Drift','Liquid Chrome','Typewriter','Pulse','Wave Flow'].forEach(name=>{
+    const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='padding:9px;border-radius:10px;background:#211832;color:#F7FBFD;border:1px solid #bfa0e8';
+    b.addEventListener('click',()=>{state().motion=name;apply();panel.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b))});panel.append(b);
+   });
+   const speed=document.createElement('input');speed.type='range';speed.min='.5';speed.max='2';speed.step='.1';speed.value=String(state().speed||1);speed.setAttribute('aria-label','Animation speed');speed.addEventListener('input',()=>{state().speed=Number(speed.value);apply()});panel.append(speed);
+  }
+ },true));
+ if(!initialized){initialized=true;requestAnimationFrame(()=>{const first=chips()[0];if(first){centerChip(first,false);select(0)}})}
 })();
 </script>
 
@@ -8155,14 +8189,14 @@ body{padding-bottom:88px!important}
  width:66px!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
  overflow-x:hidden!important;overflow-y:auto!important;gap:14px!important;padding:calc(50dvh - 29px) 4px!important;
- box-sizing:border-box!important;scroll-snap-type:y mandatory!important;overscroll-behavior:contain!important;
+ box-sizing:border-box!important;scroll-snap-type:none!important;overscroll-behavior:contain!important;
  background:linear-gradient(90deg,rgba(10,8,22,.04),rgba(10,8,22,.76))!important;border:0!important;border-radius:0!important;
  z-index:9998!important;pointer-events:auto!important
 }
 #moment-modal .moment-text-entry .moment-font-chip{
  flex:0 0 58px!important;width:58px!important;min-width:58px!important;height:58px!important;min-height:58px!important;
  display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;
- scroll-snap-align:center!important;border:0!important;border-radius:10px!important;background:transparent!important;
+ scroll-snap-align:none!important;border:0!important;border-radius:10px!important;background:transparent!important;
 }
 #moment-modal .moment-text-entry .socialink-type-toolbar{
  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:12px!important;
