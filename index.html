@@ -8574,4 +8574,9 @@ body.socialink-profile-open .spotlights{
 #profile-screen .profile-cover{display:none!important}
 #profile-screen .profile-identity{padding-top:0!important}
 #profile-screen .profile-avatar-wrap{margin:16px auto 8px!important}
+/* Keep My Page anchored to the top; an older relative-position override cancelled its top offset. */
+body.socialink-profile-open #profile-screen{
+  position:fixed!important;
+  top:env(safe-area-inset-top,0px)!important;
+}
 </style>
