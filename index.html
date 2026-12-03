@@ -1936,6 +1936,38 @@ body .thought-preview .note-public-stats b{display:none!important}
       story.dataset.spotlightName='You';story.dataset.spotlightAvatar='✦';story.dataset.momentId=item.id;
       story.setAttribute('aria-hidden','true');strip.append(story);
     }
+    // Show the creator's own active Spotlight as the first Home profile,
+    // while keeping the actual Spotlight record hidden from the profile grid.
+    let ownStory=strip.querySelector('.story[data-own-spotlight-preview]');
+    if(!ownStory){
+      ownStory=document.createElement('div');
+      ownStory.className='story';
+      ownStory.dataset.ownSpotlightPreview='true';
+      ownStory.innerHTML='<div class="portrait"><div class="portrait-inner">✦</div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open your Spotlight"></span></div><span class="story-name">You</span>';
+      strip.prepend(ownStory);
+    }
+    const profileAvatar=document.querySelector('#profile-screen #profile-avatar');
+    const ownPortrait=ownStory.querySelector('.portrait-inner');
+    if(profileAvatar&&ownPortrait){
+      const profileImage=profileAvatar.querySelector('img');
+      if(profileImage){
+        const image=document.createElement('img');
+        image.src=profileImage.src;image.alt='Your profile';
+        image.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';
+        ownPortrait.replaceChildren(image);
+      }else ownPortrait.textContent=profileAvatar.textContent.trim()||'✦';
+    }
+    const ownOpen=event=>{
+      event?.preventDefault?.();event?.stopPropagation?.();
+      const index=spotlightItems().findIndex(entry=>entry.dataset.momentId===item.id);
+      if(index>=0)openSpotlight(index);
+    };
+    const ownStar=ownStory.querySelector('.star');
+    if(ownStar&&!ownStar.dataset.bound){
+      ownStar.dataset.bound='true';
+      ownStar.addEventListener('click',ownOpen);
+      ownStar.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){ownOpen(event)}});
+    }
     const wrap=document.querySelector('#profile-screen .profile-avatar-wrap');
     const badge=wrap?.querySelector('.profile-spotlight-star');
     if(wrap&&badge){
