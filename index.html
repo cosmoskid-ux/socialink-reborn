@@ -1923,6 +1923,16 @@ body .thought-preview .note-public-stats b{display:none!important}
   const spotlightUser=document.getElementById('spotlight-viewer-user');
   const spotlightLike=document.getElementById('spotlight-like');
   const spotlightItems=()=>[...document.querySelectorAll('.spotlights .story')];
+  window.socialinkAddPublishedSpotlightCard=function(item){
+    const strip=document.querySelector('.spotlights');if(!strip||!item||strip.querySelector('[data-moment-id="'+item.id+'"]'))return;
+    const story=document.createElement('div');story.className='story';story.dataset.spotlightName='You';story.dataset.spotlightAvatar='✦';story.dataset.momentId=item.id;
+    const portrait=document.createElement('div');portrait.className='portrait';const inner=document.createElement('div');inner.className='portrait-inner';
+    if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt='Your Spotlight';img.style.cssText='width:100%;height:100%;object-fit:cover';inner.append(img)}else if(item.type==='video'){inner.textContent='▶'}else{inner.textContent='✦'}
+    portrait.append(inner);const star=document.createElement('span');star.className='star';star.setAttribute('role','button');star.setAttribute('tabindex','0');star.setAttribute('aria-label','Open Spotlight');portrait.append(star);
+    const label=document.createElement('span');label.className='story-name';label.textContent='You';story.append(portrait,label);strip.prepend(story);
+    const open=()=>openSpotlight(spotlightItems().indexOf(story));star.addEventListener('click',event=>{event.stopPropagation();open()});star.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});story.addEventListener('click',open);
+  };
+  try{const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');saved.slice().reverse().forEach(window.socialinkAddPublishedSpotlightCard)}catch(e){}
   let spotlightIndex=0, spotlightLiked=new Set();
   function openSpotlight(index){
     const items=spotlightItems();if(!items.length)return;
@@ -2443,8 +2453,7 @@ body .thought-preview .note-public-stats b{display:none!important}
         let published=[];try{published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(e){}
         published=[item,...published];
         try{localStorage.setItem('socialink-spotlights-v1',JSON.stringify(published))}catch(e){toast('Could not save this Spotlight. Try a smaller photo or video.');return}
-        const strip=document.querySelector('.spotlights');
-        if(strip){const story=document.createElement('div');story.className='story';story.dataset.spotlightName='You';story.dataset.spotlightAvatar='✦';story.dataset.momentId=item.id;const portrait=document.createElement('div');portrait.className='portrait';const inner=document.createElement('div');inner.className='portrait-inner';if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt='Your Spotlight';img.style.cssText='width:100%;height:100%;object-fit:cover';inner.append(img)}else if(item.type==='video'){inner.textContent='▶'}else{inner.textContent='✦'}portrait.append(inner);const star=document.createElement('span');star.className='star';star.setAttribute('role','button');star.setAttribute('tabindex','0');star.setAttribute('aria-label','Open Spotlight');portrait.append(star);const label=document.createElement('span');label.className='story-name';label.textContent='You';story.append(portrait,label);strip.prepend(story);const open=()=>openSpotlight(spotlightItems().indexOf(story));star.addEventListener('click',event=>{event.stopPropagation();open()});star.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}});story.addEventListener('click',open)}
+        window.socialinkAddPublishedSpotlightCard?.(item);
         closeModal();toast('Your Spotlight is live ✦');return;
       }
       publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SHARE';
