@@ -2348,30 +2348,43 @@ body .thought-preview .note-public-stats b{display:none!important}
       document.getElementById('moment-modal-title').textContent='Edit your Moment';publish.innerHTML='Save Changes <span>✓</span>';
       modal.hidden=false;history.pushState({socialinkMoment:true},'',location.href.split("#")[0]+"#moment-editor");showWorkspace();setPreview(false);updateStage();viewer.hidden=true;
     }
-    function closeViewer(){const v=viewer.querySelector('video');if(v)v.pause();viewer.hidden=true;viewingId=null}
-    function openViewer(item){
+    function closeViewer(){const v=viewer.querySelector('video');if(v)v.pause();viewer.hidden=true;viewingId=null;viewerItems=[];viewerIndex=0}
+    let viewerItems=[],viewerIndex=0;
+    function showViewerItem(item){
       const content=document.getElementById('moment-viewer-content'),caption=document.getElementById('moment-viewer-caption'),title=document.getElementById('moment-viewer-title');
-      viewingId=item.id;content.replaceChildren();title.textContent=item.title||'';title.hidden=!item.title;
+      const oldVideo=content.querySelector('video');if(oldVideo)oldVideo.pause();
+      viewingId=item.id;content.replaceChildren();content.style.position='';title.textContent=item.title||'';title.hidden=!item.title;
       if(item.type==='image'){const img=document.createElement('img');img.src=item.data;img.alt=item.title||'Moment photo';content.append(img)}
       else if(item.type==='video'){const v=document.createElement('video');v.src=item.data;v.controls=true;v.autoplay=true;v.playsInline=true;content.append(v)}
       else{const q=document.createElement('div');q.className='moment-viewer-text';q.textContent=item.text;q.style.background=item.background||'#17142b';q.style.fontFamily=item.font||fonts[0];content.append(q)}
       if(Array.isArray(item.textLayers)&&item.textLayers.length&&item.type!=='text'){content.style.position='relative';item.textLayers.filter(layer=>layer.text).forEach(layer=>{const overlay=document.createElement('div');overlay.className='moment-viewer-overlay-text';overlay.textContent=layer.text;overlay.style.left=(layer.x??50)+'%';overlay.style.top=(layer.y??50)+'%';overlay.style.right='auto';overlay.style.transform='translate(-50%,-50%)';const st=layer.style||{};overlay.style.fontFamily=st.font||item.font||fonts[0];overlay.style.color=st.colour||'#F7FBFD';overlay.style.fontWeight=st.bold?'800':'400';overlay.style.fontStyle=st.italic?'italic':'normal';overlay.style.textShadow=st.shadow?'0 3px 14px rgba(0,0,0,.85)':'0 2px 12px rgba(0,0,0,.7)';overlay.style.opacity=String(st.opacity??1);const motionClass=({'Cosmic Reveal':'motion-cosmic-reveal','Royal Metal':'motion-royal-metal','Holo Glass':'motion-holo-glass','Light Trail':'motion-light-trail','Petal Drift':'motion-petal-drift','Liquid Chrome':'motion-liquid-chrome','Typewriter':'motion-typewriter','Pulse':'motion-pulse','Wave Flow':'motion-wave-flow'})[st.motion];if(motionClass){overlay.classList.add(motionClass);overlay.style.animationDuration=(2.4/(Number(st.speed)||1))+'s';overlay.style.animationIterationCount='infinite'}content.append(overlay)})}else if(item.caption&&item.type!=='text'){const overlay=document.createElement('div');overlay.className='moment-viewer-overlay-text';overlay.textContent=item.caption+(item.sticker?' '+item.sticker:'');overlay.style.fontFamily=item.font||fonts[0];overlay.style.left=(item.textX??50)+'%';overlay.style.top=(item.textY??50)+'%';overlay.style.right='auto';overlay.style.transform='translate(-50%,-50%)';content.append(overlay)}
-      caption.textContent=item.type==='text'?'':(item.caption||'');viewer.hidden=false;
+      caption.replaceChildren();if(item.type!=='text'&&item.caption){const label=document.createElement('span');label.textContent=item.caption;caption.append(label)}
+      if(viewerItems.length>1){const nav=document.createElement('div');nav.className='moment-collection-nav';const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','Previous item');prev.disabled=viewerIndex===0;prev.addEventListener('click',()=>{if(viewerIndex>0){viewerIndex--;showViewerItem(viewerItems[viewerIndex])}});const count=document.createElement('span');count.textContent=(viewerIndex+1)+' / '+viewerItems.length;const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','Next item');next.disabled=viewerIndex===viewerItems.length-1;next.addEventListener('click',()=>{if(viewerIndex<viewerItems.length-1){viewerIndex++;showViewerItem(viewerItems[viewerIndex])}});nav.append(prev,count,next);caption.append(nav)}
+      viewer.hidden=false;
+    }
+    function openViewer(item){
+      const title=item.title||item.collection||'';
+      viewerItems=title?moments.filter(m=>(m.title||m.collection||'')===title):[item];
+      if(!viewerItems.some(m=>m.id===item.id))viewerItems=[item];
+      viewerIndex=Math.max(0,viewerItems.findIndex(m=>m.id===item.id));
+      showViewerItem(viewerItems[viewerIndex]);
     }
     function render(){
       grid.querySelectorAll('.moment-tile:not(.moment-add)').forEach(el=>el.remove());
-      moments.forEach((item,index)=>{
-        const tile=document.createElement('button');tile.type='button';tile.className='moment-tile';tile.setAttribute('aria-label','Open Moment '+(item.title||index+1));
-        const cover=item.cover||(item.type==='image'?item.data:'');
+      const collections=new Map();
+      moments.forEach(item=>{const title=(item.title||item.collection||'').trim();const key=title?'title:'+title:'item:'+item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item)});
+      [...collections.values()].forEach((items,index)=>{
+        const item=items[0],tile=document.createElement('button');tile.type='button';tile.className='moment-tile';tile.setAttribute('aria-label','Open Moment '+(item.title||index+1));
+        const cover=items.find(entry=>entry.cover)?.cover||(item.type==='image'?item.data:'');
         if(cover){const img=document.createElement('img');img.src=cover;img.alt='';tile.append(img)}
         else if(item.type==='video'){const thumb=document.createElement('span');thumb.className='moment-video-thumb';thumb.textContent='▶';tile.append(thumb)}
         else{const q=document.createElement('span');q.className='moment-text-thumb';q.textContent=item.text;q.style.background=item.background||'#17142b';q.style.fontFamily=item.font||fonts[0];tile.append(q)}
-        if(item.title){const h=document.createElement('span');h.className='moment-tile-title';h.textContent=item.title;tile.append(h)}
-        const kind=document.createElement('small');kind.textContent=item.type==='text'?'Text':'✦';tile.append(kind);
+        if(item.title||item.collection){const h=document.createElement('span');h.className='moment-tile-title';h.textContent=item.title||item.collection;tile.append(h)}
+        const kind=document.createElement('small');kind.textContent=items.length>1?items.length+' items':(item.type==='text'?'Text':'✦');tile.append(kind);
         tile.addEventListener('click',()=>openViewer(item));grid.insertBefore(tile,grid.querySelector('.moment-add'));
       });
-      total.textContent=moments.length+' saved';
-      // Moments stay in the Moments grid; they never create Spotlight profile cards.
+      total.textContent=collections.size+' saved';
+      // One tile represents one named Moment collection; its entries are browsed together.
     }
     function showPanel(kind){
       panel.replaceChildren();panel.hidden=false;panel.dataset.kind=kind;
@@ -2494,7 +2507,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       syncActiveMomentText();const now=Date.now(),base={type:mediaType||'text',data:mediaData,cover:'',text:textInput.value.trim(),caption:textInput.value.trim(),textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:now,updatedAt:now};
       const added=[];selectedMomentTitles.forEach(name=>{const existing=moments.find(m=>(m.title||m.collection)===name);if(existing)added.push({...base,id:'moment-'+now+'-'+Math.random().toString(36).slice(2,8),title:name,collection:name,cover:existing.cover||'',engagement:existing.engagement||readEngagement()})});
       if(!added.length){toast('Those Moments are no longer available');return}
-      const next=[...added,...moments];if(!save(next))return;moments=next;render();closeModal();toast('Added to '+added.length+' Moment'+(added.length===1?'':'s')+' ✦');
+      const next=[...moments,...added];if(!save(next))return;moments=next;render();closeModal();toast('Added to '+added.length+' Moment collection'+(added.length===1?'':'s')+' ✦');
     });
     const viewerMenu=document.getElementById('moment-viewer-menu');
     const viewerMenuButton=document.getElementById('moment-viewer-menu-button');
@@ -6169,6 +6182,9 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 .moment-tile>small{position:absolute;right:5px;bottom:5px;padding:3px 5px;border-radius:6px;background:rgba(5,5,12,.7);font-size:9px;color:#f4e6c2}
 .moment-tile-title{position:absolute;left:5px;right:5px;bottom:5px;padding:5px 6px;border-radius:6px;background:rgba(4,5,12,.76);font-size:10px;font-weight:800;color:#F7FBFD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moment-tile:has(.moment-tile-title)>small{top:5px;bottom:auto}
+.moment-collection-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px auto 0;color:#d9c9f0;font-size:12px}
+.moment-collection-nav button{width:32px;height:30px;border:1px solid rgba(190,160,220,.25);border-radius:9px;background:#211833;color:#F7FBFD;font-size:22px;line-height:1}
+.moment-collection-nav button:disabled{opacity:.3;cursor:default}
 #moment-title{width:100%;margin:0 0 9px;padding:11px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#100d1b;color:#F7FBFD;font:inherit;font-size:13px;outline:none}
 .moment-style-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
 .moment-style-row label{display:flex;flex-direction:column;gap:5px;color:#cbbbdc;font-size:10px;font-weight:750}
