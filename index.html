@@ -6341,7 +6341,27 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    window.__socialinkOpenThread?.(row.dataset.chat);
+    const name=row.dataset.chat;
+    if(typeof window.__socialinkOpenThread==='function'){
+      window.__socialinkOpenThread(name);
+      return;
+    }
+    // Last-resort navigation if the main chat initializer failed before
+    // exposing its renderer: still open the correct private-chat panel.
+    const inbox=document.getElementById('inbox-panel');
+    const thread=document.getElementById('thread-panel');
+    const title=document.getElementById('thread-title');
+    const avatar=document.getElementById('thread-avatar');
+    if(!thread)return;
+    if(title)title.textContent=name;
+    const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
+    if(avatar)avatar.textContent=avatars[name]||'✦';
+    if(inbox){inbox.classList.remove('active');inbox.hidden=true;inbox.setAttribute('aria-hidden','true');}
+    thread.hidden=false;
+    thread.classList.add('active');
+    thread.setAttribute('aria-hidden','false');
+    const heading=document.querySelector('#messages-screen .inbox-title');
+    if(heading)heading.hidden=true;
   },true);
 })();
 </script>
