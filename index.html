@@ -2888,6 +2888,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const destination=event.state&&messagePanels.includes(event.state.socialinkPanel)?event.state.socialinkPanel:'inbox-panel';showMessagePanel(destination,true);
   });
   const chats={'Amara K.':[{text:'Hey! How are you? ✨',mine:false}],'Jayden M.':[{text:'Did you see my new Reel? 🪐',mine:false}],'Nia W.':[{text:'Thanks for your message 💜',mine:false}],'Leo R.':[{text:'Hey, are you around?',mine:false}],'Zuri A.':[{text:'Hello! ✨',mine:false}]};
+  window.__socialinkChats=chats;
   function openThread(name){
     if(!name)return;
     activeThread=name;
@@ -6459,20 +6460,47 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 (()=>{
   if(window.__socialinkChatSubmitGuardV1)return;
   window.__socialinkChatSubmitGuardV1=true;
+  let handledAt=0;
+  const sendMessage=()=>{
+    const input=document.getElementById('message-input');
+    const name=document.getElementById('thread-title')?.textContent?.trim();
+    const value=input?.value?.trim();
+    if(!input||!value||!name||name==='Conversation')return;
+    const now=Date.now();
+    if(now-handledAt<450)return;
+    handledAt=now;
+    if(typeof window.__socialinkSendChatMessage==='function'){
+      window.__socialinkSendChatMessage();
+      return;
+    }
+    const message={text:value,mine:true};
+    const chats=window.__socialinkChats;
+    if(chats)(chats[name]||(chats[name]=[])).push(message);
+    const box=document.getElementById('thread-messages');
+    if(box){
+      box.querySelectorAll('.empty-state').forEach(node=>node.remove());
+      const bubble=document.createElement('div');
+      bubble.className='message-bubble mine';
+      bubble.textContent=value;
+      box.append(bubble);
+      box.scrollTop=box.scrollHeight;
+    }
+    input.value='';
+    input.style.height='34px';
+    document.documentElement.style.setProperty('--chat-input-height','34px');
+  };
   document.addEventListener('submit',event=>{
-    const form=event.target;
-    if(!form||form.id!=='message-compose')return;
+    if(event.target?.id!=='message-compose')return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if(typeof window.__socialinkSendChatMessage==='function')window.__socialinkSendChatMessage();
+    sendMessage();
   },true);
   document.addEventListener('click',event=>{
-    const send=event.target&&event.target.closest&&event.target.closest('#message-compose button[type="submit"]');
+    const send=event.target?.closest?.('#message-compose button[type="submit"]');
     if(!send)return;
     event.preventDefault();
     event.stopPropagation();
-    const form=send.closest('form');
-    if(form&&typeof window.__socialinkSendChatMessage==='function')window.__socialinkSendChatMessage();
+    sendMessage();
   },true);
 })();
 </script>
