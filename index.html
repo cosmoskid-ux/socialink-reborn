@@ -7541,7 +7541,7 @@ body{padding-bottom:88px!important}
     })}
     let list=[];try{list=JSON.parse(localStorage.getItem('socialink-following')||'[]')}catch(_){}
     const following=list.includes(data.name.toLowerCase());follow.classList.toggle('following',following);follow.textContent=following?'Following':'Follow';
-    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen();requestAnimationFrame(()=>{if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});});actions.append(message)}
+    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen(true);requestAnimationFrame(()=>{if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});});actions.append(message)}
     function syncVisitorMessageButton(isFollowing){message.hidden=!isFollowing}
     syncVisitorMessageButton(following);
     $('profile-share').hidden=false;
@@ -7553,7 +7553,7 @@ body{padding-bottom:88px!important}
     window.scrollTo(0,0);
   }
   window.__socialinkShowVisitorProfile=data=>showProfile(data);
-  function restoreScreen(){
+  function restoreScreen(skipNavigation=false){
     page.classList.remove('socialink-visitor-profile');
     const ownMoments=page.querySelector('.moments-section');
     if(ownMoments){ownMoments.hidden=false;ownMoments.style.removeProperty('display')}
@@ -7566,7 +7566,7 @@ body{padding-bottom:88px!important}
     page.hidden=true;page.style.removeProperty('display');page.style.removeProperty('visibility');
     const name=returnScreen==='Messages'?'Messages':returnScreen==='Reels'?'Reels':'Home';
     const nav=document.querySelector('.bottom-nav .nav-item[data-screen="'+(name==='Home'?'Home':name)+'"]');
-    nav?.click();
+    if(!skipNavigation)nav?.click();
   }
   function profileFrom(target){
     let name='',emoji='',photo='',handle='',bio='';
