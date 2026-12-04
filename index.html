@@ -3057,7 +3057,17 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(item.mine){const avatar=document.createElement('span');avatar.className='message-mini-avatar message-own-avatar';avatar.textContent='♙';avatar.setAttribute('aria-label','Your profile');line.append(avatar)}
       box.append(line);
     });
-    syncReplyPreview();box.scrollTop=box.scrollHeight;
+    syncReplyPreview();
+    // Wait for the new bubble and composer layout to settle before positioning the latest message.
+    const revealLatestMessage=()=>{
+      const latest=box.querySelector('.message-line:last-child');
+      if(latest){
+        const targetTop=Math.max(0,latest.offsetTop+latest.offsetHeight-box.clientHeight+12);
+        box.scrollTop=Math.min(box.scrollHeight,targetTop);
+      }else box.scrollTop=box.scrollHeight;
+    };
+    box.scrollTop=box.scrollHeight;
+    requestAnimationFrame(revealLatestMessage);
   }
   const threadMessages=document.getElementById('thread-messages');
   function showMessageReactions(index,content){
