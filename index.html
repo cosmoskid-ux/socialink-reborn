@@ -2838,7 +2838,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const current=messagePanels.find(key=>document.getElementById(key)?.classList.contains('active'))||'inbox-panel';
     if(!fromHistory&&id!==current){try{history.pushState({socialinkPanel:id},'')}catch(error){}}
     messagePanels.forEach(key=>{const panel=document.getElementById(key);if(!panel)return;const active=key===id;panel.classList.toggle('active',active);panel.hidden=!active;panel.setAttribute('aria-hidden',String(!active));});
-    const heading=document.querySelector('#messages-screen .messages-heading');if(heading)heading.hidden=id!=='inbox-panel';
+    const heading=document.querySelector('#messages-screen .inbox-title');if(heading)heading.hidden=id!=='inbox-panel';
   }
   window.__socialinkNavigateMessages=(id)=>{if(messagePanels.includes(id))showMessagePanel(id)};
   window.addEventListener('popstate',event=>{
