@@ -6549,6 +6549,29 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
   document.body.appendChild(panel);
 })();
 </script>
+<script id="socialink-private-chat-back-fix">
+(()=>{
+  const back=document.getElementById('thread-back');
+  if(!back||back.dataset.socialinkBackBound==='true')return;
+  back.dataset.socialinkBackBound='true';
+  back.addEventListener('click',event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    const thread=document.getElementById('thread-panel');
+    const inbox=document.getElementById('inbox-panel');
+    if(typeof window.__socialinkNavigateMessages==='function'){
+      window.__socialinkNavigateMessages('inbox-panel');
+    }else{
+      if(thread){thread.classList.remove('active');thread.hidden=true;thread.setAttribute('aria-hidden','true');}
+      if(inbox){inbox.classList.add('active');inbox.hidden=false;inbox.setAttribute('aria-hidden','false');}
+    }
+    const heading=document.querySelector('#messages-screen .inbox-title');
+    if(heading)heading.hidden=false;
+    try{history.replaceState({socialinkPanel:'inbox-panel'},'');}catch(error){}
+  },true);
+})();
+</script>
 </body>
 </html>
 
