@@ -2892,6 +2892,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   function openThread(name){
     if(!name)return;
     activeThread=name;
+    window.__socialinkActiveThread=name;
     const panel=document.getElementById('thread-panel');
     const title=document.getElementById('thread-title');
     const avatar=document.getElementById('thread-avatar');
@@ -2923,7 +2924,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!value)return false;
     // Read the open conversation directly from its visible header as a fallback.
     const visibleName=document.getElementById('thread-title')?.textContent?.trim();
-    const threadName=(typeof activeThread==='string'&&activeThread.trim())?activeThread:visibleName;
+    const threadName=window.__socialinkActiveThread||(typeof activeThread==='string'&&activeThread.trim()?activeThread:visibleName);
     if(!threadName)return false;
     activeThread=threadName;
     const threadItems=chats[threadName]||(chats[threadName]=[]);
@@ -6463,7 +6464,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
   let handledAt=0;
   const sendMessage=()=>{
     const input=document.getElementById('message-input');
-    const name=document.getElementById('thread-title')?.textContent?.trim();
+    const name=window.__socialinkActiveThread||document.getElementById('thread-title')?.textContent?.trim();
     const value=input?.value?.trim();
     if(!input||!value||!name||name==='Conversation')return;
     const now=Date.now();
