@@ -3146,7 +3146,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     event.stopImmediatePropagation();
     openThread(contact.dataset.chat);
   },true);
-  document.getElementById('thread-back').addEventListener('click',()=>activateMessageTool('inbox'));
+  document.getElementById('thread-back').addEventListener('click',()=>window.__socialinkNavigateMessages?.('inbox-panel'));
   // Voice recording studio: record, pause, discard, preview, then send.
   const audioButton=document.getElementById('chat-audio-button');
   const composeForm=document.getElementById('message-compose');
@@ -3971,6 +3971,7 @@ body.socialink-profile-open #profile-screen{
     if(feed)feed.style.display=home?'':'none';
     document.getElementById('reels-screen')?.classList.toggle('active',reels);
     document.getElementById('messages-screen')?.classList.toggle('active',messages);
+    if(messages)window.__socialinkNavigateMessages?.('inbox-panel');
     document.getElementById('other-screen')?.classList.toggle('show',false);
     const title=document.getElementById('screen-title');
     if(title)title.textContent=name;
