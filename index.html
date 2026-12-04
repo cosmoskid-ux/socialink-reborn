@@ -6484,6 +6484,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #thread-panel.active{
   position:fixed!important;
   inset:0!important;
+  z-index:2147483000!important;
   display:flex!important;
   flex-direction:column!important;
   width:100vw!important;
@@ -6541,6 +6542,13 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #thread-panel .message-line{flex:0 0 auto!important}
 #thread-panel .message-bubble{flex:0 0 auto!important}
 </style>
+<script id="socialink-private-chat-portal">
+(()=>{
+  const panel=document.getElementById('thread-panel');
+  if(!panel||panel.parentElement===document.body)return;
+  document.body.appendChild(panel);
+})();
+</script>
 </body>
 </html>
 
