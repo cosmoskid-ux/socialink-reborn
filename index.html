@@ -2868,8 +2868,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
     const messagesHeading=document.querySelector('#messages-screen .messages-heading');
     if(messagesHeading) messagesHeading.hidden=id!=='inbox-panel';
-    const messagesTools=document.querySelectorAll('#messages-screen [data-message-view="games"],#messages-screen #messages-rooms-open,#messages-screen #education-open');
-    messagesTools.forEach(button=>{button.hidden=id!=='inbox-panel';});
+    // The persistent Messages action dock lives outside the screen panels and remains available on every Messages destination.
   }
   window.__socialinkHandlingPopstate=false;
   window.addEventListener('popstate',event=>{
@@ -8793,5 +8792,54 @@ body.socialink-profile-open #profile-screen{
     event.stopImmediatePropagation();
     window.openThread(row.dataset.chat);
   },true);
+})();
+</script>
+
+
+<style id="socialink-persistent-messages-tools-v1">
+#socialink-messages-persistent-tools{
+  position:fixed!important;top:env(safe-area-inset-top,0px)!important;left:50%!important;
+  transform:translateX(-50%)!important;width:min(100%,680px)!important;z-index:2147483647!important;
+  display:flex!important;align-items:center!important;gap:6px!important;
+  padding:8px 10px!important;background:rgba(10,8,19,.98)!important;
+  border-bottom:1px solid rgba(243,201,107,.2)!important;box-shadow:0 8px 24px #0008!important;
+  overflow-x:auto!important;overscroll-behavior-x:contain!important;
+  -webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
+}
+#socialink-messages-persistent-tools::-webkit-scrollbar{display:none!important}
+#socialink-messages-persistent-tools .messages-mini-action,
+#socialink-messages-persistent-tools .education-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:1 0 auto!important;min-width:max-content!important;height:38px!important;
+  padding:0 11px!important;border:1px solid rgba(243,201,107,.3)!important;border-radius:11px!important;
+  background:#1b1428!important;color:#F7FBFD!important;font-size:11px!important;font-weight:850!important;
+  white-space:nowrap!important;pointer-events:auto!important;touch-action:manipulation!important;
+}
+#socialink-messages-persistent-tools .rooms-mini-action{color:#f3c96b!important;background:rgba(243,201,107,.1)!important}
+#socialink-messages-persistent-tools .messages-mini-action.active{background:linear-gradient(135deg,#4a345e,#21172f)!important;border-color:rgba(243,201,107,.7)!important;color:#f3c96b!important}
+#socialink-messages-persistent-tools[hidden]{display:none!important}
+body:has(#messages-screen.active) #socialink-messages-persistent-tools{display:flex!important}
+#messages-screen #groups-panel.active,
+#messages-screen #create-group-panel.active,
+#messages-screen #group-detail-panel.active{
+  padding-top:calc(env(safe-area-inset-top,0px) + 66px)!important;
+}
+body>#games-panel.active,body>#rooms-panel.active,body>#education-panel.active{
+  padding-top:calc(env(safe-area-inset-top,0px) + 66px)!important;
+}
+</style>
+<script id="socialink-persistent-messages-tools-v1-js">
+(()=>{
+ const screen=document.getElementById('messages-screen');
+ const actions=screen?.querySelector('.messages-head-actions');
+ if(!screen||!actions||document.getElementById('socialink-messages-persistent-tools'))return;
+ const dock=document.createElement('nav');
+ dock.id='socialink-messages-persistent-tools';
+ dock.setAttribute('aria-label','Messages tools');
+ dock.appendChild(actions);
+ document.body.appendChild(dock);
+ const sync=()=>{dock.hidden=!screen.classList.contains('active')||screen.hidden;};
+ new MutationObserver(sync).observe(screen,{attributes:true,attributeFilter:['class','hidden','style']});
+ sync();
 })();
 </script>
