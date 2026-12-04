@@ -5499,27 +5499,6 @@ body.spotlight-open .bottom-nav{display:none!important;}
 
 
 <style id="socialink-navigation-and-pencil-reliability-fix">
-/* Make the secondary destinations true standalone screens on mobile browsers. */
-#messages-screen #games-panel.active,
-#messages-screen #rooms-panel.active,
-#messages-screen #education-panel.active,
-#messages-screen #group-detail-panel.active,
-#messages-screen #create-group-panel.active{
-  position:fixed!important;inset:0 0 calc(76px + env(safe-area-inset-bottom,0px)) 0!important;
-  z-index:10010!important;display:block!important;box-sizing:border-box!important;
-  width:100vw!important;max-width:none!important;height:auto!important;max-height:none!important;
-  margin:0!important;padding:0 14px 28px!important;transform:none!important;
-  overflow-y:auto!important;overscroll-behavior:contain!important;
-  background:linear-gradient(180deg,#100b1d 0%,#090712 72%,#070611 100%)!important;
-  -webkit-overflow-scrolling:touch!important
-}
-#messages-screen #games-panel.active .socialink-subscreen-head,
-#messages-screen #rooms-panel.active .socialink-subscreen-head,
-#messages-screen #education-panel.active .socialink-subscreen-head{
-  position:sticky!important;top:0!important;margin:0 -14px 18px!important;
-  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 13px!important;
-  background:rgba(8,7,17,.98)!important;z-index:12!important
-}
 /* Remove Android's blue tap flash and keep the note editor controls responsive. */
 #thought-compose,#thought-compose *,
 #note-pencil-toggle,.note-tools-drawer{
@@ -5544,18 +5523,6 @@ body.spotlight-open .bottom-nav{display:none!important;}
 #messages-screen .messages-panel.active{
   display:block!important;visibility:visible!important;opacity:1!important;
   pointer-events:auto!important;
-}
-#messages-screen #games-panel.active,
-#messages-screen #rooms-panel.active,
-#messages-screen #education-panel.active{
-  position:fixed!important;inset:0 0 calc(76px + env(safe-area-inset-bottom,0px)) 0!important;
-  z-index:10030!important;width:100vw!important;max-width:none!important;
-  height:auto!important;max-height:none!important;min-height:0!important;
-  margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 28px!important;
-  overflow-y:auto!important;overscroll-behavior:contain!important;
-  background:linear-gradient(180deg,#100b1d 0%,#090712 72%,#070611 100%)!important;
-  transform:none!important;visibility:visible!important;opacity:1!important;
-  -webkit-overflow-scrolling:touch!important;
 }
 </style>
 
