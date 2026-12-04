@@ -8812,35 +8812,23 @@ body.socialink-profile-open #profile-screen{
 </style>
 
 <!-- Independent conversation-entry fallback: survives an earlier Messages initializer error. -->
-<script id="socialink-conversation-entry-fallback-v2">
+<script id="socialink-conversation-entry-fallback-v1">
 (function(){
-  if(window.__socialinkConversationEntryFallbackV2)return;
-  window.__socialinkConversationEntryFallbackV2=true;
+  if(window.__socialinkConversationEntryFallbackV1)return;
+  window.__socialinkConversationEntryFallbackV1=true;
   document.addEventListener('click',function(event){
-    let target=event.target;
-    // The Notes/Thoughts viewer can sit above the inbox and receive the tap.
-    // Close only that transparent layer, then resolve the conversation beneath it.
-    if(target&&target.closest&&target.closest('#thoughts-backdrop')){
-      const backdrop=document.getElementById('thoughts-backdrop');
-      const preview=document.getElementById('thought-preview');
-      const compose=document.getElementById('thought-compose');
-      if(backdrop){backdrop.hidden=true;backdrop.style.pointerEvents='none';}
-      if(preview)preview.hidden=true;
-      if(compose)compose.hidden=true;
-      target=document.elementFromPoint(event.clientX,event.clientY)||target;
-    }
-    const row=target&&target.closest
-      ?target.closest('#messages-screen .conversation-row[data-chat],#messages-screen .message-person[data-chat]')
+    const row=event.target&&event.target.closest
+      ?event.target.closest('#messages-screen .conversation-row[data-chat],#messages-screen .message-person[data-chat]')
       :null;
     if(!row)return;
+    if(typeof window.openThread!=='function'){
+      console.error('Socialink: existing openThread function is unavailable.');
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    if(typeof window.openThread==='function'){
-      window.openThread(row.dataset.chat);
-      return;
-    }
-    console.error('Socialink: the original openThread function did not initialize; conversation tap was detected for',row.dataset.chat);
+    window.openThread(row.dataset.chat);
   },true);
 })();
 </script>
