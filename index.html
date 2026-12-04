@@ -6607,14 +6607,23 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 (()=>{const screen=document.getElementById('socialink-search-screen'),input=document.getElementById('si-search-input'),results=document.getElementById('si-search-results'),aTab=document.getElementById('si-search-accounts-tab'),rTab=document.getElementById('si-search-reels-tab');if(!screen||!input||!results||!aTab||!rTab)return;
 const accounts=[{name:'Amara',handle:'@amara',avatar:'🌙',detail:'Exploring the little things'},{name:'Jayden',handle:'@jayden',avatar:'🪐',detail:'Creating my own orbit'},{name:'Nia',handle:'@nia',avatar:'🦋',detail:'Good energy only'},{name:'Leo',handle:'@leo',avatar:'🌌',detail:'Somewhere among the stars'}],reels=[{owner:'Amara',caption:'A little moment under the stars',tags:'night stars'},{owner:'Jayden',caption:'Finding new perspectives',tags:'journey views'},{owner:'Nia',caption:'A colourful kind of day',tags:'colour day'},{owner:'Leo',caption:'Lost in the galaxy',tags:'space galaxy'}];let category='accounts';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){const q=input.value.trim().toLowerCase();if(category==='accounts'){const found=accounts.filter(x=>(x.name+' '+x.handle+' '+x.detail).toLowerCase().includes(q));results.innerHTML='<p class="si-search-section-label">Accounts</p>'+(found.length?'<div class="si-account-list">'+found.map(x=>'<div class="si-account-result"><div class="si-account-avatar">'+x.avatar+'</div><div class="si-account-info"><strong>'+esc(x.name)+'</strong><small>'+esc(x.handle)+' · '+esc(x.detail)+'</small></div><span class="si-account-mark">✦</span></div>').join('')+'</div>':'<div class="si-search-empty">No accounts found</div>')}else{const found=reels.filter(x=>(x.owner+' '+x.caption+' '+x.tags).toLowerCase().includes(q));results.innerHTML='<p class="si-search-section-label">Reels</p>'+(found.length?'<div class="si-reel-list">'+found.map(x=>'<div class="si-reel-card"><span class="si-reel-play">▶</span><span class="si-reel-caption">'+esc(x.owner)+' · '+esc(x.caption)+'</span></div>').join('')+'</div>':'<div class="si-search-empty">No Reels found</div>')}}
+function render(){const q=input.value.trim().toLowerCase();if(category==='accounts'){const found=accounts.filter(x=>(x.name+' '+x.handle+' '+x.detail).toLowerCase().includes(q));results.innerHTML='<p class="si-search-section-label">Accounts</p>'+(found.length?'<div class="si-account-list">'+found.map(x=>'<button type="button" class="si-account-result" data-si-account="'+esc(x.name)+'" aria-label="Open '+esc(x.name)+' profile"><div class="si-account-avatar">'+x.avatar+'</div><div class="si-account-info"><strong>'+esc(x.name)+'</strong><small>'+esc(x.handle)+' · '+esc(x.detail)+'</small></div><span class="si-account-mark">✦</span></button>').join('')+'</div>':'<div class="si-search-empty">No accounts found</div>')}else{const found=reels.filter(x=>(x.owner+' '+x.caption+' '+x.tags).toLowerCase().includes(q));results.innerHTML='<p class="si-search-section-label">Reels</p>'+(found.length?'<div class="si-reel-list">'+found.map(x=>'<div class="si-reel-card"><span class="si-reel-play">▶</span><span class="si-reel-caption">'+esc(x.owner)+' · '+esc(x.caption)+'</span></div>').join('')+'</div>':'<div class="si-search-empty">No Reels found</div>')}}
 function setCategory(next){category=next;aTab.setAttribute('aria-selected',String(next==='accounts'));rTab.setAttribute('aria-selected',String(next==='reels'));render()}
 function open(){document.body.classList.add('socialink-search-open');screen.classList.add('open');screen.setAttribute('aria-hidden','false');input.value='';setCategory('accounts');requestAnimationFrame(()=>input.focus({preventScroll:true}))}
 function close(){screen.classList.remove('open');screen.setAttribute('aria-hidden','true');document.body.classList.remove('socialink-search-open')}
 document.addEventListener('click',e=>{const trigger=e.target&&e.target.closest?e.target.closest('button[aria-label="Search"]'):null;if(!trigger)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open()},true);
-document.getElementById('si-search-back').addEventListener('click',close);aTab.addEventListener('click',()=>setCategory('accounts'));rTab.addEventListener('click',()=>setCategory('reels'));input.addEventListener('input',render);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen.classList.contains('open'))close()});
+results.addEventListener('click',event=>{const row=event.target.closest('[data-si-account]');if(!row)return;const account=accounts.find(x=>x.name===row.dataset.siAccount);if(!account)return;close();if(typeof window.__socialinkShowVisitorProfile==='function')window.__socialinkShowVisitorProfile({name:account.name,handle:account.handle.replace(/^@/,''),bio:account.detail,emoji:account.avatar,isOwn:false});});document.getElementById('si-search-back').addEventListener('click',close);aTab.addEventListener('click',()=>setCategory('accounts'));rTab.addEventListener('click',()=>setCategory('reels'));input.addEventListener('input',render);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen.classList.contains('open'))close()});
 })();
 </script>
+<style id="socialink-search-profile-follow-flow-v1">
+.si-account-result{width:100%;font:inherit;color:#F7FBFD;text-align:left;cursor:pointer}
+.si-account-result:active{border-color:#b58be8;transform:scale(.99)}
+.profile-actions .visitor-follow-button,.profile-actions .visitor-message-button{min-height:42px;padding:0 22px;border-radius:13px;font-size:13px;font-weight:850}
+.profile-actions .visitor-follow-button{border:1px solid rgba(243,201,107,.5);background:rgba(243,201,107,.12);color:#f3c96b}
+.profile-actions .visitor-follow-button.following{border-color:#8652c9;background:rgba(135,60,255,.2);color:#d9c3ff}
+.profile-actions .visitor-message-button{border:1px solid rgba(196,164,255,.4);background:linear-gradient(120deg,#34224e,#211832);color:#F7FBFD}
+.profile-actions .visitor-message-button[hidden]{display:none!important}
+</style>
 </body>
 </html>
 
@@ -7526,12 +7535,12 @@ body{padding-bottom:88px!important}
     const actions=page.querySelector('.profile-actions');
     let follow=page.querySelector('.visitor-follow-button');
     if(!follow){follow=document.createElement('button');follow.type='button';follow.className='visitor-follow-button';follow.textContent='Follow';actions.prepend(follow);follow.addEventListener('click',()=>{
-      const key='socialink-following',name=data.name.toLowerCase();let list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}
+      const key='socialink-following',name=current.name.toLowerCase();let list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}
       const exists=list.includes(name);list=exists?list.filter(x=>x!==name):[...list,name];try{localStorage.setItem(key,JSON.stringify(list))}catch(_){}
-      follow.classList.toggle('following',!exists);follow.textContent=exists?'Follow':'Following';
+      follow.classList.toggle('following',!exists);follow.textContent=exists?'Follow':'Following';syncVisitorMessageButton(!exists);
     })}
     let list=[];try{list=JSON.parse(localStorage.getItem('socialink-following')||'[]')}catch(_){}
-    const following=list.includes(data.name.toLowerCase());follow.classList.toggle('following',following);follow.textContent=following?'Following':'Follow';
+    const following=list.includes(data.name.toLowerCase());follow.classList.toggle('following',following);follow.textContent=following?'Following':'Follow';\n    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen();requestAnimationFrame(()=>{if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});});actions.append(message)}\n    function syncVisitorMessageButton(isFollowing){message.hidden=!isFollowing}\n    syncVisitorMessageButton(following);
     $('profile-share').hidden=false;
     document.body.classList.add('socialink-profile-open');
     page.hidden=false;page.removeAttribute('hidden');
@@ -7540,11 +7549,11 @@ body{padding-bottom:88px!important}
     document.querySelectorAll('.bottom-nav .nav-item').forEach(x=>x.classList.remove('active'));
     window.scrollTo(0,0);
   }
-  function restoreScreen(){
+  window.__socialinkShowVisitorProfile=data=>showProfile(data);\n  function restoreScreen(){
     page.classList.remove('socialink-visitor-profile');
     const ownMoments=page.querySelector('.moments-section');
     if(ownMoments){ownMoments.hidden=false;ownMoments.style.removeProperty('display')}
-    page.querySelector('.visitor-follow-button')?.remove();
+    page.querySelector('.visitor-follow-button')?.remove();page.querySelector('.visitor-message-button')?.remove();
     const data=own();
     $('profile-name').textContent=data.name;$('profile-handle').textContent='@'+data.handle;$('profile-bio').textContent=data.bio;
     putPhoto($('profile-avatar'),data.photo);
