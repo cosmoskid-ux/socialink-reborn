@@ -421,23 +421,13 @@
     .messages-section-title{display:flex;align-items:center;justify-content:space-between;margin:18px 3px 11px}
     .messages-section-title h3{font-size:15px;margin:0;font-weight:900}
     .messages-section-title small{font-size:10px;color:#b9aecb!important}
-    .conversation-list,.group-list{display:grid;gap:9px}
-    .conversation-row,.group-row{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.065);border-radius:17px;background:linear-gradient(120deg,#171225,#100d19);text-align:left}
-    .conversation-avatar,.group-avatar{width:48px;height:54px;flex:0 0 48px;border-radius:48%/42%;display:grid;place-items:center;background:linear-gradient(145deg,#49345e,#191326);border:1px solid rgba(243,201,107,.28);font-size:22px}
-    .conversation-copy,.group-copy{flex:1;min-width:0;display:grid;gap:3px}
-    .conversation-copy strong,.group-copy strong{font-size:13px;font-weight:900}
-    .conversation-copy small,.group-copy small{font-size:11px;color:#bcb2ca!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .conversation-meta{display:grid;justify-items:end;gap:6px;font-size:10px;color:#bcb2ca!important}
-    .unread-dot{width:8px;height:8px;border-radius:50%;background:#f3c96b;box-shadow:0 0 10px #f3c96b88}
-    .message-inbox-preview{margin:2px 0 18px}
-    .message-inbox-preview .messages-section-title{margin:15px 3px 11px}
-    .message-inbox-preview .conversation-row{min-height:76px;padding:10px 12px;border-color:rgba(243,201,107,.13);background:linear-gradient(110deg,#171321,#0e0b17);border-radius:14px}
-    .message-inbox-preview .conversation-avatar{width:48px;height:56px;flex-basis:48px;border-radius:50% / 42%;color:#F7FBFD}
-    .message-inbox-preview .conversation-copy strong{color:#F7FBFD}
-    .message-inbox-preview .conversation-copy small{color:#bcb2ca!important}
-    .message-inbox-preview .conversation-meta{color:#F7FBFD!important}
-    .message-inbox-preview .conversation-row:active{border-color:rgba(243,201,107,.5);transform:scale(.99)}
-    .messages-panel{display:none}
+    .group-list{display:grid;gap:9px}
+    .group-row{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.065);border-radius:17px;background:linear-gradient(120deg,#171225,#100d19);text-align:left}
+    .group-avatar{width:48px;height:54px;flex:0 0 48px;border-radius:48%/42%;display:grid;place-items:center;background:linear-gradient(145deg,#49345e,#191326);border:1px solid rgba(243,201,107,.28);font-size:22px}
+    .group-copy{flex:1;min-width:0;display:grid;gap:3px}
+    .group-copy strong{font-size:13px;font-weight:900}
+    .group-copy small{font-size:11px;color:#bcb2ca!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .messages-panel{display:none}
     .messages-panel.active{display:block}
     .messages-search{width:100%;height:46px;border:1px solid rgba(243,201,107,.24);border-radius:14px;background:#151020;padding:0 14px;color:#F7FBFD;font:inherit;font-size:12px;outline:none;margin:0 0 12px}
     .messages-search:focus,.message-compose input:focus,.new-group-form input:focus{border-color:#f3c96b}
@@ -475,19 +465,7 @@
     @media(max-width:370px){.messages-toolbar{gap:5px}.messages-tool{font-size:10px;min-height:66px}.messages-tool .tool-icon{font-size:19px}}
 
   
-    /* Remove only the rectangular message rows under Your Conversations.
-       Keep the People dashboard and its oval profile portraits unchanged. */
-    #messages-screen .message-inbox-preview .conversation-list{gap:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-    #messages-screen .message-inbox-preview .conversation-row{
-      min-height:70px!important;padding:10px 2px!important;
-      background:transparent!important;border:0!important;border-bottom:1px solid rgba(247,251,253,.08)!important;
-      border-radius:0!important;box-shadow:none!important;outline:0!important;
-    }
-    #messages-screen .message-inbox-preview .conversation-row:active{
-      background:rgba(247,251,253,.035)!important;border-color:rgba(247,251,253,.12)!important;transform:none!important;
-    }
 
-  
     /* Messages screen — dark violet lavender backdrop; leave cards and dashboard styling intact */
     #messages-screen.messages-screen{
       background:linear-gradient(180deg,#30213f 0%,#251a35 42%,#171020 100%)!important;
@@ -1706,19 +1684,6 @@ body .thought-preview .note-public-stats b{display:none!important}
             <button class="thought-publish" id="thought-publish">Save Note</button>
             <p class="thought-feedback" id="thought-feedback" aria-live="polite"></p>
           </div>
-        </div>
-      </section>
-      <section class="message-inbox-preview" aria-label="Recent and older conversations">
-        <div class="messages-section-title"><h3>Recent conversations</h3><small>YOUR CONVERSATIONS</small></div>
-        <div class="conversation-list">
-          <button class="conversation-row" data-chat="Amara K."><span class="conversation-avatar">🌙</span><span class="conversation-copy"><strong>Amara K. ✦</strong><small>That sounds like a plan! ✨</small></span><span class="conversation-meta">12:08 <i class="unread-dot"></i></span></button>
-          <button class="conversation-row" data-chat="Jayden M."><span class="conversation-avatar">🪐</span><span class="conversation-copy"><strong>Jayden M.</strong><small>Have you seen the new Reel?</small></span><span class="conversation-meta">Yesterday <i class="unread-dot"></i></span></button>
-        </div>
-        <div class="messages-section-title older-conversations-title"><h3>Older conversations</h3><small>PREVIOUS CHATS</small></div>
-        <div class="conversation-list">
-          <button class="conversation-row" data-chat="Nia W."><span class="conversation-avatar">🦋</span><span class="conversation-copy"><strong>Nia W. ✦</strong><small>Thanks for sharing that 💜</small></span><span class="conversation-meta">Mon</span></button>
-          <button class="conversation-row" data-chat="Leo R."><span class="conversation-avatar">🌠</span><span class="conversation-copy"><strong>Leo R.</strong><small>You: See you later!</small></span><span class="conversation-meta">Sun</span></button>
-          <button class="conversation-row" data-chat="Zuri A."><span class="conversation-avatar">✨</span><span class="conversation-copy"><strong>Zuri A.</strong><small>Sent you a message</small></span><span class="conversation-meta">Sat <i class="unread-dot"></i></span></button>
         </div>
       </section>
       <div class="messages-panel" id="inbox-panel" aria-hidden="true"></div>
@@ -3260,7 +3225,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(compose)compose.hidden=true;
       target=document.elementFromPoint(event.clientX,event.clientY)||target;
     }
-    const contact=target&&target.closest&&target.closest('#messages-screen .message-person[data-chat],#messages-screen [data-chat].conversation-row');
+    const contact=target&&target.closest&&target.closest('#messages-screen .message-person[data-chat]');
     if(!contact)return;
     event.preventDefault();
     event.stopPropagation();
@@ -8818,7 +8783,7 @@ body.socialink-profile-open #profile-screen{
   window.__socialinkConversationEntryFallbackV1=true;
   document.addEventListener('click',function(event){
     const row=event.target&&event.target.closest
-      ?event.target.closest('#messages-screen .conversation-row[data-chat],#messages-screen .message-person[data-chat]')
+      ?event.target.closest('#messages-screen .message-person[data-chat]')
       :null;
     if(!row)return;
     if(typeof window.openThread!=='function'){
