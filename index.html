@@ -2913,37 +2913,42 @@ body .thought-preview .note-public-stats b{display:none!important}
   const reactionChoices=['❤️','😂','🔥','😍','👏','✨'];
   let editingMessageIndex=null,meaningSelectionMode=false;
   let outgoingMessageStyle={fontFamily:'Inter, system-ui, sans-serif',color:'#F7FBFD'};
-  // Message sending is bound early so later optional chat tools cannot prevent it.
+  // One callable send path is shared by the form and the independent submit guard.
   const messageComposeForm=document.getElementById('message-compose');
   const messageComposeInput=document.getElementById('message-input');
-  if(messageComposeForm&&messageComposeInput){
+  window.__socialinkSendChatMessage=()=>{
+    if(!messageComposeInput||!activeThread)return false;
+    const value=messageComposeInput.value.trim();
+    if(!value)return false;
+    if(editingMessageIndex!==null){
+      const existing=(chats[activeThread]||[])[editingMessageIndex];
+      if(existing?.mine){
+        if(existing.text!==value){
+          existing.editCount=(existing.editCount||0)+1;
+          existing.text=value;
+          delete existing.translation;
+          delete existing.meaningResult;
+          toast('Message updated · '+existing.editCount+'/6 edits used');
+        }else toast('No changes to save');
+      }
+      editingMessageIndex=null;
+    }else{
+      const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};
+      if(replyTarget)message.replyTo=replyTarget.text;
+      (chats[activeThread]||(chats[activeThread]=[])).push(message);
+    }
+    messageComposeInput.value='';
+    messageComposeInput.style.height='34px';
+    document.documentElement.style.setProperty('--chat-input-height','34px');
+    replyTarget=null;
+    syncReplyPreview();
+    drawThread();
+    return true;
+  };
+  if(messageComposeForm){
     messageComposeForm.addEventListener('submit',event=>{
       event.preventDefault();
-      const value=messageComposeInput.value.trim();
-      if(!value)return;
-      if(editingMessageIndex!==null){
-        const existing=(chats[activeThread]||[])[editingMessageIndex];
-        if(existing?.mine){
-          if(existing.text!==value){
-            existing.editCount=(existing.editCount||0)+1;
-            existing.text=value;
-            delete existing.translation;
-            delete existing.meaningResult;
-            toast('Message updated · '+existing.editCount+'/6 edits used');
-          }else toast('No changes to save');
-        }
-        editingMessageIndex=null;
-      }else{
-        const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};
-        if(replyTarget)message.replyTo=replyTarget.text;
-        (chats[activeThread]||(chats[activeThread]=[])).push(message);
-      }
-      messageComposeInput.value='';
-      messageComposeInput.style.height='34px';
-      document.documentElement.style.setProperty('--chat-input-height','34px');
-      replyTarget=null;
-      syncReplyPreview();
-      drawThread();
+      window.__socialinkSendChatMessage();
     });
   }
   function syncReplyPreview(){
@@ -6433,6 +6438,28 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 })();
 </script>
 
+<!-- Independent chat submit guard: prevent native form navigation and route sends through Socialink. -->
+<script id="socialink-chat-submit-guard-v1">
+(()=>{
+  if(window.__socialinkChatSubmitGuardV1)return;
+  window.__socialinkChatSubmitGuardV1=true;
+  document.addEventListener('submit',event=>{
+    const form=event.target;
+    if(!form||form.id!=='message-compose')return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(typeof window.__socialinkSendChatMessage==='function')window.__socialinkSendChatMessage();
+  },true);
+  document.addEventListener('click',event=>{
+    const send=event.target&&event.target.closest&&event.target.closest('#message-compose button[type="submit"]');
+    if(!send)return;
+    event.preventDefault();
+    event.stopPropagation();
+    const form=send.closest('form');
+    if(form&&typeof window.__socialinkSendChatMessage==='function')window.__socialinkSendChatMessage();
+  },true);
+})();
+</script>
 </body>
 </html>
 
