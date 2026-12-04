@@ -1515,6 +1515,22 @@ body .thought-preview .note-public-stats b{display:none!important}
 .note-public-footer{align-items:center!important}
 </style>
 <style id="socialink-heart-red-hardfix">#thought-react.note-public-heart.liked,#thought-react.note-public-heart[aria-pressed="true"]{color:#ff2020!important;-webkit-text-fill-color:#ff2020!important;filter:drop-shadow(0 0 10px rgba(255,32,32,.6))!important}</style>
+<style id="socialink-messages-inbox-list-v1">
+#messages-screen #inbox-panel{padding:0 2px 24px!important}
+#messages-screen .inbox-title{display:flex;align-items:center;justify-content:flex-start;margin:8px 3px 12px}
+#messages-screen .inbox-title h2{margin:0;font-size:25px;line-height:1.15;font-weight:950;letter-spacing:-.65px;color:#F7FBFD}
+#messages-screen .inbox-conversation-list{display:flex;flex-direction:column;width:100%;gap:0}
+#messages-screen .conversation-row{width:100%!important;min-height:79px;flex:0 0 auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:10px 4px!important;border:0!important;border-bottom:1px solid rgba(247,251,253,.09)!important;border-radius:0!important;background:transparent!important;text-align:left!important}
+#messages-screen .conversation-row .message-person-avatar{width:54px!important;height:62px!important;min-width:54px!important;min-height:62px!important;flex:0 0 54px!important;border:1px solid rgba(214,180,93,.55)!important;border-radius:48%/40%!important;font-size:24px!important;box-shadow:none!important}
+#messages-screen .conversation-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;align-items:flex-start}
+#messages-screen .conversation-copy strong{font-size:13px!important;font-weight:850!important;line-height:1.2}
+#messages-screen .conversation-copy small{display:block;width:100%;font-size:11px!important;font-weight:500!important;color:#bcb4ca!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#messages-screen .conversation-meta{align-self:stretch;display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;justify-content:center;gap:9px}
+#messages-screen .conversation-meta time{font-size:9px;color:#a99db8!important;white-space:nowrap}
+#messages-screen .conversation-unread{width:7px;height:7px;border-radius:50%;background:#b98aff;box-shadow:0 0 8px rgba(185,138,255,.3)}
+#messages-screen .conversation-row:active{background:rgba(135,60,255,.10)!important;transform:scale(.99)}
+@media(prefers-reduced-motion:reduce){#messages-screen .conversation-row{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1678,7 +1694,36 @@ body .thought-preview .note-public-stats b{display:none!important}
           </div>
         </div>
       </section>
-      <div class="messages-panel" id="inbox-panel" aria-hidden="true"></div>
+      <div class="messages-panel" id="inbox-panel" aria-hidden="true">
+        <div class="inbox-title"><h2>Messages</h2></div>
+        <div class="inbox-conversation-list" aria-label="Your conversations">
+          <button class="message-person conversation-row" type="button" data-chat="Amara K.">
+            <span class="message-person-avatar">🌙<i></i></span>
+            <span class="conversation-copy"><strong>Amara K.</strong><small>Hey! How are you? ✨</small></span>
+            <span class="conversation-meta"><time>12:08</time><i class="conversation-unread" aria-label="Unread messages"></i></span>
+          </button>
+          <button class="message-person conversation-row" type="button" data-chat="Jayden M.">
+            <span class="message-person-avatar">🪐</span>
+            <span class="conversation-copy"><strong>Jayden M.</strong><small>Did you see my new Reel? 🪐</small></span>
+            <span class="conversation-meta"><time>Yesterday</time></span>
+          </button>
+          <button class="message-person conversation-row" type="button" data-chat="Nia W.">
+            <span class="message-person-avatar">🦋</span>
+            <span class="conversation-copy"><strong>Nia W.</strong><small>Thanks for your message 💜</small></span>
+            <span class="conversation-meta"><time>Mon</time></span>
+          </button>
+          <button class="message-person conversation-row" type="button" data-chat="Leo R.">
+            <span class="message-person-avatar">🌠</span>
+            <span class="conversation-copy"><strong>Leo R.</strong><small>Hey, are you around?</small></span>
+            <span class="conversation-meta"><time>Sun</time></span>
+          </button>
+          <button class="message-person conversation-row" type="button" data-chat="Zuri A.">
+            <span class="message-person-avatar">✨</span>
+            <span class="conversation-copy"><strong>Zuri A.</strong><small>Hello! ✨</small></span>
+            <span class="conversation-meta"><time>Sat</time></span>
+          </button>
+        </div>
+      </div>
       
       
       </div>
