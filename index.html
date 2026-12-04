@@ -2870,6 +2870,16 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(messagesHeading) messagesHeading.hidden=id!=='inbox-panel';
     // The persistent Messages action dock lives outside the screen panels and remains available on every Messages destination.
   }
+  // Public bridge for the persistent dock: the original controller remains the single source of navigation.
+  window.__socialinkNavigateMessages=(id)=>{
+    if(id==='rooms-panel') roomsBackTarget='inbox-panel';
+    if(id==='education-panel') educationBackTarget='inbox-panel';
+    showMessagePanel(id);
+    if(id==='create-group-panel'){
+      const field=document.getElementById('new-group-name');
+      if(field) field.focus();
+    }
+  };
   window.__socialinkHandlingPopstate=false;
   window.addEventListener('popstate',event=>{
     const thoughtBackdrop=document.getElementById('thoughts-backdrop');
@@ -8838,6 +8848,26 @@ body>#games-panel.active,body>#rooms-panel.active,body>#education-panel.active{
  dock.setAttribute('aria-label','Messages tools');
  dock.appendChild(actions);
  document.body.appendChild(dock);
+ // Handle taps at the dock itself, because the original buttons were moved out of
+ // #messages-screen and older delegated listeners may still be scoped to that screen.
+ dock.addEventListener('click',event=>{
+  const button=event.target?.closest?.('button');
+  if(!button||!dock.contains(button))return;
+  const destination=button.dataset.messageView==='groups'?'groups-panel'
+   :button.id==='new-group-open'?'create-group-panel'
+   :button.dataset.messageView==='games'?'games-panel'
+   :button.id==='messages-rooms-open'?'rooms-panel'
+   :button.id==='education-open'?'education-panel':null;
+  if(!destination)return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  if(typeof window.__socialinkNavigateMessages==='function'){
+   window.__socialinkNavigateMessages(destination);
+  }else{
+   console.error('Socialink: Messages navigation controller is unavailable.');
+  }
+ },true);
  const sync=()=>{dock.hidden=!screen.classList.contains('active')||screen.hidden;};
  new MutationObserver(sync).observe(screen,{attributes:true,attributeFilter:['class','hidden','style']});
  sync();
