@@ -8810,3 +8810,25 @@ body.socialink-profile-open #profile-screen{
   #home .spotlights .story[data-own-spotlight-preview] .star{animation:none!important}
 }
 </style>
+
+<!-- Independent conversation-entry fallback: survives an earlier Messages initializer error. -->
+<script id="socialink-conversation-entry-fallback-v1">
+(function(){
+  if(window.__socialinkConversationEntryFallbackV1)return;
+  window.__socialinkConversationEntryFallbackV1=true;
+  document.addEventListener('click',function(event){
+    const row=event.target&&event.target.closest
+      ?event.target.closest('#messages-screen .conversation-row[data-chat],#messages-screen .message-person[data-chat]')
+      :null;
+    if(!row)return;
+    if(typeof window.openThread!=='function'){
+      console.error('Socialink: existing openThread function is unavailable.');
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    window.openThread(row.dataset.chat);
+  },true);
+})();
+</script>
