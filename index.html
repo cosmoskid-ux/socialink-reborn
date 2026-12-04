@@ -2917,11 +2917,17 @@ body .thought-preview .note-public-stats b{display:none!important}
   const messageComposeForm=document.getElementById('message-compose');
   const messageComposeInput=document.getElementById('message-input');
   window.__socialinkSendChatMessage=()=>{
-    if(!messageComposeInput||!activeThread)return false;
+    if(!messageComposeInput)return false;
     const value=messageComposeInput.value.trim();
     if(!value)return false;
+    // Read the open conversation directly from its visible header as a fallback.
+    const visibleName=document.getElementById('thread-title')?.textContent?.trim();
+    const threadName=(typeof activeThread==='string'&&activeThread.trim())?activeThread:visibleName;
+    if(!threadName)return false;
+    activeThread=threadName;
+    const threadItems=chats[threadName]||(chats[threadName]=[]);
     if(editingMessageIndex!==null){
-      const existing=(chats[activeThread]||[])[editingMessageIndex];
+      const existing=threadItems[editingMessageIndex];
       if(existing?.mine){
         if(existing.text!==value){
           existing.editCount=(existing.editCount||0)+1;
@@ -2935,14 +2941,24 @@ body .thought-preview .note-public-stats b{display:none!important}
     }else{
       const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};
       if(replyTarget)message.replyTo=replyTarget.text;
-      (chats[activeThread]||(chats[activeThread]=[])).push(message);
+      threadItems.push(message);
     }
     messageComposeInput.value='';
     messageComposeInput.style.height='34px';
     document.documentElement.style.setProperty('--chat-input-height','34px');
     replyTarget=null;
-    syncReplyPreview();
-    drawThread();
+    try{syncReplyPreview()}catch(_){}
+    try{drawThread()}catch(error){
+      const box=document.getElementById('thread-messages');
+      if(box){
+        const bubble=document.createElement('div');
+        bubble.className='message-bubble mine';
+        bubble.textContent=value;
+        box.append(bubble);
+        box.scrollTop=box.scrollHeight;
+      }
+      console.error('Socialink chat render error:',error);
+    }
     return true;
   };
   if(messageComposeForm){
