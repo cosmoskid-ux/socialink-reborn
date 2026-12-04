@@ -1530,6 +1530,25 @@ body .thought-preview .note-public-stats b{display:none!important}
 #messages-screen .conversation-unread{width:7px;height:7px;border-radius:50%;background:#b98aff;box-shadow:0 0 8px rgba(185,138,255,.3)}
 #messages-screen .conversation-row:active{background:rgba(135,60,255,.10)!important;transform:scale(.99)}
 @media(prefers-reduced-motion:reduce){#messages-screen .conversation-row{transition:none!important}}
+
+/* First-conversation profile introduction; removed after message 20. */
+#thread-panel .chat-first-conversation{
+  display:flex;flex:0 0 auto;flex-direction:column;align-items:center;
+  gap:7px;margin:4px auto 12px;padding:19px 18px 17px;width:min(100%,340px);
+  text-align:center;border:1px solid rgba(214,180,93,.22);border-radius:19px;
+  background:linear-gradient(155deg,rgba(35,27,53,.96),rgba(17,15,27,.96));
+}
+#thread-panel .chat-first-conversation-avatar{
+  width:76px;height:88px;display:grid;place-items:center;overflow:hidden;
+  border-radius:48%/40%;border:1px solid rgba(214,180,93,.5);
+  background:linear-gradient(145deg,#393044,#191722);font-size:38px;
+}
+#thread-panel .chat-first-conversation-label{
+  color:#d6b45d;font-size:9px;font-weight:850;letter-spacing:1.3px;
+}
+#thread-panel .chat-first-conversation strong{color:#F7FBFD;font-size:17px;font-weight:850}
+#thread-panel .chat-first-conversation p{margin:0;color:#bcb3ca;font-size:12px;line-height:1.45}
+
 </style>
 </head>
 <body>
@@ -2941,8 +2960,34 @@ body .thought-preview .note-public-stats b{display:none!important}
     pinnedBar.hidden=!pinned;
     if(pinned){pinnedBar.replaceChildren();const mark=document.createElement('strong');mark.textContent='📌 PINNED';const text=document.createElement('span');text.textContent=pinned.text||'Shared media';pinnedBar.append(mark,text);pinnedBar.onclick=()=>{const idx=items.indexOf(pinned);const target=box.querySelector('[data-message-index="'+idx+'"]');target?.scrollIntoView({behavior:'smooth',block:'center'})}}
     else pinnedBar.onclick=null;
-    const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
+
     box.replaceChildren();
+    // Keep the profile introduction visible until 20 messages have been exchanged.
+    const firstConversationProfiles={
+      'Amara K.':{avatar:'🌙',bio:'Creative soul'},
+      'Jayden M.':{avatar:'🪐',bio:'Music & culture'},
+      'Nia W.':{avatar:'🦋',bio:'Good energy'},
+      'Leo R.':{avatar:'🌠',bio:'Into space'},
+      'Zuri A.':{avatar:'✨',bio:'Socialink connection'}
+    };
+    if(items.length<20){
+      const profile=firstConversationProfiles[activeThread]||{avatar:avatars[activeThread]||'✦',bio:'Socialink connection'};
+      const intro=document.createElement('section');
+      intro.className='chat-first-conversation';
+      intro.setAttribute('aria-label','First conversation profile');
+      const portrait=document.createElement('div');
+      portrait.className='chat-first-conversation-avatar';
+      portrait.textContent=profile.avatar;
+      const label=document.createElement('span');
+      label.className='chat-first-conversation-label';
+      label.textContent='GET TO KNOW EACH OTHER';
+      const name=document.createElement('strong');
+      name.textContent=activeThread;
+      const bio=document.createElement('p');
+      bio.textContent=profile.bio;
+      intro.append(portrait,label,name,bio);
+      box.append(intro);
+    }
     if(!items.length){const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Start a conversation with '+activeThread+' ✨';box.append(empty)}
     items.forEach((item,index)=>{
       const line=document.createElement('div');line.className='message-line'+(item.mine?' mine':'');line.dataset.messageIndex=index;
