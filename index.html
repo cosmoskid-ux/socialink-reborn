@@ -2502,8 +2502,8 @@ body .thought-preview .note-public-stats b{display:none!important}
     viewerMenuButton.addEventListener('click',event=>{event.stopPropagation();viewerMenu.hidden=!viewerMenu.hidden;viewerMenuButton.setAttribute('aria-expanded',String(!viewerMenu.hidden))});
     viewerMenu.addEventListener('click',event=>event.stopPropagation());
     document.addEventListener('click',event=>{if(!viewerMenu.hidden&&!event.target.closest('#moment-viewer-menu')&&!event.target.closest('#moment-viewer-menu-button'))closeViewerMenu()});
-    document.getElementById('moment-edit-existing').addEventListener('click',()=>{closeViewerMenu();const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found')});
-    document.getElementById('moment-delete-existing').addEventListener('click',()=>{closeViewerMenu();if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
+    document.getElementById('moment-edit-existing').addEventListener('click',()=>{closeViewerMenu();if(document.getElementById('profile-screen')?.classList.contains('socialink-visitor-profile')){toast('You can only edit Moments on your own profile');return}const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found')});
+    document.getElementById('moment-delete-existing').addEventListener('click',()=>{closeViewerMenu();if(document.getElementById('profile-screen')?.classList.contains('socialink-visitor-profile')){toast('You can only delete Moments on your own profile');return}if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
     async function shareCurrentMoment(forward=false){
       const item=moments.find(m=>m.id===viewingId);if(!item)return;
       const label=item.title||'Moment';
@@ -7474,6 +7474,9 @@ body{padding-bottom:88px!important}
     putPhoto($('profile-avatar'),data.photo,data.emoji);
     $('profile-post-count').textContent='0';
     $('profile-content').innerHTML='<div class="profile-empty"><span>✧</span><strong>No posts to show yet</strong><small>Shared posts from this profile will appear here.</small></div>';
+    // Visitor profiles must never inherit the signed-in user's Moments section.
+    const visitorMoments=page.querySelector('.moments-section');
+    if(visitorMoments){visitorMoments.hidden=true;visitorMoments.style.setProperty('display','none','important')}
     page.classList.add('socialink-visitor-profile');
     let back=page.querySelector('.visitor-profile-back');
     if(!back){back=document.createElement('button');back.type='button';back.className='visitor-profile-back';back.textContent='‹';back.setAttribute('aria-label','Back');page.querySelector('.profile-cover').append(back);back.addEventListener('click',restoreScreen)}
@@ -7496,6 +7499,8 @@ body{padding-bottom:88px!important}
   }
   function restoreScreen(){
     page.classList.remove('socialink-visitor-profile');
+    const ownMoments=page.querySelector('.moments-section');
+    if(ownMoments){ownMoments.hidden=false;ownMoments.style.removeProperty('display')}
     page.querySelector('.visitor-follow-button')?.remove();
     const data=own();
     $('profile-name').textContent=data.name;$('profile-handle').textContent='@'+data.handle;$('profile-bio').textContent=data.bio;
