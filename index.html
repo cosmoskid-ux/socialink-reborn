@@ -1684,6 +1684,16 @@ body .thought-preview .note-public-stats b{display:none!important}
           </div>
         </div>
       </section>
+      <div class="message-people-dashboard" aria-label="Profiles">
+        <div class="message-people-heading"><h3>People</h3><span>YOUR CONNECTIONS</span></div>
+        <div class="message-people-list">
+          <button class="message-person" type="button" data-chat="Amara K."><span class="message-person-avatar">🌙<i></i></span><strong>Amara</strong></button>
+          <button class="message-person" type="button" data-chat="Jayden M."><span class="message-person-avatar">🪐<i></i></span><strong>Jayden</strong></button>
+          <button class="message-person" type="button" data-chat="Nia W."><span class="message-person-avatar">🦋<i></i></span><strong>Nia</strong></button>
+          <button class="message-person" type="button" data-chat="Leo R."><span class="message-person-avatar">🌠<i></i></span><strong>Leo</strong></button>
+          <button class="message-person" type="button" data-chat="Zuri A."><span class="message-person-avatar">✨<i></i></span><strong>Zuri</strong></button>
+        </div>
+      </div>
       <div class="messages-panel" id="inbox-panel" aria-hidden="true">
         <div class="inbox-title"><h2>Messages</h2></div>
         <div class="inbox-conversation-list" aria-label="Your conversations">
@@ -2234,8 +2244,20 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.querySelector('.discover').parentElement.style.display=home?'':'none';
     document.querySelector('.feed').style.display=home?'':'none';
     document.getElementById('reels-screen').classList.toggle('active',reels);
-    document.getElementById('messages-screen').classList.toggle('active',messages);
-    if(messages)window.__socialinkNavigateMessages?.('inbox-panel');
+    const messagesScreen=document.getElementById('messages-screen');
+    if(messagesScreen){messagesScreen.classList.toggle('active',messages);messagesScreen.hidden=!messages;}
+    if(messages){
+      const inbox=document.getElementById('inbox-panel');
+      document.querySelectorAll('#messages-screen .messages-panel').forEach(panel=>{
+        const active=panel===inbox;
+        panel.classList.toggle('active',active);
+        panel.hidden=!active;
+        panel.setAttribute('aria-hidden',String(!active));
+      });
+      const inboxTitle=document.querySelector('#messages-screen .inbox-title');
+      if(inboxTitle)inboxTitle.hidden=false;
+      window.__socialinkNavigateMessages?.('inbox-panel');
+    }
     document.getElementById('other-screen').classList.toggle('show',!home&&!reels&&!messages&&!profile);
     document.getElementById('profile-screen').hidden=!profile;
     document.getElementById('screen-title').textContent=screen;
