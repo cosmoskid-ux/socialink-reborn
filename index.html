@@ -6469,13 +6469,15 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
     const now=Date.now();
     if(now-handledAt<450)return;
     handledAt=now;
+    let sent=false;
     if(typeof window.__socialinkSendChatMessage==='function'){
-      window.__socialinkSendChatMessage();
-      return;
+      try{sent=window.__socialinkSendChatMessage()===true}catch(error){console.error('Socialink send handler failed:',error)}
     }
-    const message={text:value,mine:true};
-    const chats=window.__socialinkChats;
-    if(chats)(chats[name]||(chats[name]=[])).push(message);
+    if(sent)return;
+    // Fallback if the main chat initializer did not finish or its send path failed.
+    const chats=window.__socialinkChats||(window.__socialinkChats={});
+    const threadItems=chats[name]||(chats[name]=[]);
+    threadItems.push({text:value,mine:true});
     const box=document.getElementById('thread-messages');
     if(box){
       box.querySelectorAll('.empty-state').forEach(node=>node.remove());
