@@ -3062,7 +3062,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     const revealLatestMessage=()=>{
       const latest=box.querySelector('.message-line:last-child');
       if(latest){
-        const targetTop=Math.max(0,latest.offsetTop+latest.offsetHeight-box.clientHeight+12);
+        const boxRect=box.getBoundingClientRect();
+        const latestRect=latest.getBoundingClientRect();
+        const targetTop=Math.max(0,box.scrollTop+latestRect.bottom-boxRect.bottom+12);
         box.scrollTop=Math.min(box.scrollHeight,targetTop);
       }else box.scrollTop=box.scrollHeight;
     };
