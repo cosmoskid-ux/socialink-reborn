@@ -2889,7 +2889,8 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(box){box.replaceChildren();const notice=document.createElement('p');notice.className='empty-state';notice.textContent='This conversation could not be loaded. Please go back and try again.';box.append(notice);}
     }
   }
-  let replyTarget=null;
+
+  window.__socialinkOpenThread=openThread;  let replyTarget=null;
   const reactionChoices=['❤️','😂','🔥','😍','👏','✨'];
   let editingMessageIndex=null,meaningSelectionMode=false;
   let outgoingMessageStyle={fontFamily:'Inter, system-ui, sans-serif',color:'#F7FBFD'};
@@ -3136,28 +3137,6 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.addEventListener('click',event=>{if(messageActionMenu&&!messageActionMenu.contains(event.target))closeMessageActionMenu()});
   /* Smart reactions are opened explicitly from the reaction icon; no automatic double-tap reaction. */
   document.getElementById('cancel-reply').addEventListener('click',()=>{replyTarget=null;if(editingMessageIndex!==null){editingMessageIndex=null;messageInput.value='';resizeMessageInput()}meaningSelectionMode=false;syncReplyPreview()});
-  // Open conversations at the document capture stage so parent/profile handlers
-  // cannot swallow contact taps before the existing thread view is activated.
-  document.addEventListener('click',event=>{
-    let target=event.target;
-    // The transparent Thoughts backdrop sits above the whole app. If it has
-    // been left open, resolve the contact underneath the exact tap position.
-    if(target&&target.closest&&target.closest('#thoughts-backdrop')){
-      const preview=document.getElementById('thought-preview');
-      const compose=document.getElementById('thought-compose');
-      const backdrop=document.getElementById('thoughts-backdrop');
-      if(backdrop){backdrop.hidden=true;backdrop.style.pointerEvents='none';}
-      if(preview)preview.hidden=true;
-      if(compose)compose.hidden=true;
-      target=document.elementFromPoint(event.clientX,event.clientY)||target;
-    }
-    const contact=target&&target.closest&&target.closest('#messages-screen .inbox-conversation-list .conversation-row[data-chat]');
-    if(!contact)return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    openThread(contact.dataset.chat);
-  },true);
   document.getElementById('thread-back').addEventListener('click',()=>window.__socialinkNavigateMessages?.('inbox-panel'));
   // Voice recording studio: record, pause, discard, preview, then send.
   const audioButton=document.getElementById('chat-audio-button');
@@ -6352,6 +6331,21 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 }
 </style>
 <!-- Removed the unreliable pointerup handler; swatches use native button click events. -->
+<!-- Independent inbox conversation click binding -->
+<script id="socialink-inbox-row-click-fix-v1">
+(()=>{
+  document.addEventListener('click',event=>{
+    const target=event.target instanceof Element?event.target:event.target?.parentElement;
+    const row=target?.closest('#messages-screen .inbox-conversation-list .conversation-row[data-chat]');
+    if(!row)return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    window.__socialinkOpenThread?.(row.dataset.chat);
+  },true);
+})();
+</script>
+
 </body>
 </html>
 
