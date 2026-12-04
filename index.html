@@ -3151,7 +3151,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(compose)compose.hidden=true;
       target=document.elementFromPoint(event.clientX,event.clientY)||target;
     }
-    const contact=target&&target.closest&&target.closest('#messages-screen .message-person[data-chat]');
+    const contact=target&&target.closest&&target.closest('#messages-screen .inbox-conversation-list .conversation-row[data-chat]');
     if(!contact)return;
     event.preventDefault();
     event.stopPropagation();
@@ -7308,7 +7308,7 @@ body{padding-bottom:88px!important}
   document.addEventListener('click',event=>{
     if(page.classList.contains('socialink-visitor-profile'))return;
     if(event.target.closest('.follow,.post-follow,.more,.action,.star,.nav-item,.create-menu,.message-bubble,.message-compose,.chat-screen-back,.chat-call-button,.chat-screen-more'))return;
-    const target=event.target.closest('.post-head .avatar,.post-head .post-user strong,.person .portrait,.person>strong,.story-name,.chat-screen-avatar,#thread-title');
+    const target=event.target.closest('.post-head .avatar,.post-head .post-user strong,.person .portrait,.person>strong,.story-name,.message-people-list .message-person,.chat-screen-avatar,#thread-title');
     if(!target)return;
     event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
     profileFrom(target);
