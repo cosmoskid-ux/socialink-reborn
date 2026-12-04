@@ -3058,18 +3058,19 @@ body .thought-preview .note-public-stats b{display:none!important}
       box.append(line);
     });
     syncReplyPreview();
-    // Wait for the new bubble and composer layout to settle before positioning the latest message.
+    // Keep the newest message fully inside the scrollable chat area, below the contact header.
     const revealLatestMessage=()=>{
       const latest=box.querySelector('.message-line:last-child');
       if(latest){
         const boxRect=box.getBoundingClientRect();
         const latestRect=latest.getBoundingClientRect();
-        const targetTop=Math.max(0,box.scrollTop+latestRect.bottom-boxRect.bottom+12);
-        box.scrollTop=Math.min(box.scrollHeight,targetTop);
-      }else box.scrollTop=box.scrollHeight;
+        if(latestRect.top < boxRect.top + 12 || latestRect.bottom > boxRect.bottom - 12){
+          box.scrollTop += latestRect.bottom - boxRect.bottom + 16;
+        }
+      }
+      box.scrollTop=Math.max(0,Math.min(box.scrollTop,box.scrollHeight-box.clientHeight));
     };
-    box.scrollTop=box.scrollHeight;
-    requestAnimationFrame(revealLatestMessage);
+    requestAnimationFrame(()=>requestAnimationFrame(revealLatestMessage));
   }
   const threadMessages=document.getElementById('thread-messages');
   function showMessageReactions(index,content){
