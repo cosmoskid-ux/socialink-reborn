@@ -6546,6 +6546,24 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
   sync();
 })();
 </script>
+<style id="socialink-chat-header-overlap-fix">
+/* Keep the contact header above the scrollable message viewport. */
+#thread-panel.active > .chat-screen-head{
+  position:relative!important;
+  z-index:20!important;
+  flex:0 0 62px!important;
+  margin:0!important;
+}
+#thread-panel.active > #thread-messages{
+  position:relative!important;
+  z-index:1!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  margin:0!important;
+  overflow-y:auto!important;
+  scroll-padding-top:12px!important;
+}
+</style>
 </body>
 </html>
 
