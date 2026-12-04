@@ -1596,16 +1596,6 @@ body .thought-preview .note-public-stats b{display:none!important}
     
     <section class="messages-screen" id="messages-screen" aria-label="Messages">
       
-      <section class="message-people-dashboard" aria-label="People who messaged you">
-        <div class="message-people-heading"><h3>People</h3></div>
-        <div class="message-people-list">
-          <button class="message-person" data-chat="Amara K."><span class="message-person-avatar">🌙<i></i></span><strong>Amara</strong><small>12:08</small></button>
-          <button class="message-person" data-chat="Jayden M."><span class="message-person-avatar">🪐<i></i></span><strong>Jayden</strong><small>Yesterday</small></button>
-          <button class="message-person" data-chat="Nia W."><span class="message-person-avatar">🦋<i></i></span><strong>Nia</strong><small>Mon</small></button>
-          <button class="message-person" data-chat="Leo R."><span class="message-person-avatar">🌠</span><strong>Leo</strong><small>Sun</small></button>
-          <button class="message-person" data-chat="Zuri A."><span class="message-person-avatar">✨</span><strong>Zuri</strong><small>Sat</small></button>
-        </div>
-      </section>
       <section class="socialink-thoughts" id="socialink-thoughts-v1" aria-label="Thoughts">
         <div class="thoughts-backdrop" id="thoughts-backdrop" hidden></div>
         <div class="thought-preview" id="thought-preview" role="dialog" aria-modal="true" aria-label="Socialink Note" hidden>
@@ -2246,6 +2236,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.querySelector('.feed').style.display=home?'':'none';
     document.getElementById('reels-screen').classList.toggle('active',reels);
     document.getElementById('messages-screen').classList.toggle('active',messages);
+    if(messages)window.__socialinkNavigateMessages?.('inbox-panel');
     document.getElementById('other-screen').classList.toggle('show',!home&&!reels&&!messages&&!profile);
     document.getElementById('profile-screen').hidden=!profile;
     document.getElementById('screen-title').textContent=screen;
@@ -8300,27 +8291,4 @@ body.socialink-profile-open #profile-screen{
   #home .spotlights .story[data-own-spotlight-preview] .star{animation:none!important}
 }
 </style>
-
-<!-- Independent conversation-entry fallback: survives an earlier Messages initializer error. -->
-<script id="socialink-conversation-entry-fallback-v1">
-(function(){
-  if(window.__socialinkConversationEntryFallbackV1)return;
-  window.__socialinkConversationEntryFallbackV1=true;
-  document.addEventListener('click',function(event){
-    const row=event.target&&event.target.closest
-      ?event.target.closest('#messages-screen .message-person[data-chat]')
-      :null;
-    if(!row)return;
-    if(typeof window.openThread!=='function'){
-      console.error('Socialink: existing openThread function is unavailable.');
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    window.openThread(row.dataset.chat);
-  },true);
-})();
-</script>
-
 
