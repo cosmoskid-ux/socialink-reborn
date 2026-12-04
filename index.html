@@ -410,10 +410,6 @@
     .message-person small{font-size:9px;color:#a99bb9}
     .message-person:active{transform:scale(.96)}
 
-
-    .new-group-mini{font-size:10px!important;padding:6px 8px!important;min-height:28px!important;display:inline-flex!important;align-items:center;gap:3px;white-space:nowrap;border:1px solid rgba(243,201,107,.35)!important;border-radius:9px!important;background:rgba(243,201,107,.09)!important;color:#F7FBFD!important}
-    .new-group-mini span{font-size:15px;line-height:1;color:#f3c96b}
-
     .messages-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}
     .messages-tool{min-width:0;min-height:72px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:linear-gradient(155deg,#1c1630,#100d1b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:850}
     .messages-tool .tool-icon{font-size:21px;color:#f3c96b!important}
@@ -1587,7 +1583,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     </section>
     
     <section class="messages-screen" id="messages-screen" aria-label="Messages">
-      <div class="messages-heading"><div><h2>Messages</h2></div><div class="messages-head-actions"><button class="messages-mini-action" data-message-view="groups">Groups</button><button class="messages-mini-action new-group-mini" id="new-group-open"><span>＋</span> New Group</button><button type="button" class="messages-mini-action" data-message-view="games" aria-controls="games-panel">Games</button><button type="button" class="messages-mini-action rooms-mini-action" id="messages-rooms-open" aria-controls="rooms-panel">✦ Rooms</button><button type="button" class="education-btn" id="education-open" aria-label="Education Dashboard" aria-controls="education-panel">🎓</button></div></div>
+      
       <section class="message-people-dashboard" aria-label="People who messaged you">
         <div class="message-people-heading"><h3>People</h3></div>
         <div class="message-people-list">
@@ -2925,26 +2921,17 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.getElementById('groups-screen-back').addEventListener('click',()=>returnToPreviousSocialinkScreen('inbox-panel'));
   document.getElementById('games-screen-back').addEventListener('click',()=>returnToPreviousSocialinkScreen('inbox-panel'));
   document.getElementById('groups-back').addEventListener('click',()=>returnToPreviousSocialinkScreen('groups-panel'));
-  document.getElementById('messages-rooms-open').addEventListener('click',()=>{
-    roomsBackTarget='inbox-panel';
-    showMessagePanel('rooms-panel');
-  });
   document.getElementById('galaxy-rooms-open').addEventListener('click',()=>{
     roomsBackTarget='group-detail-panel';
     showMessagePanel('rooms-panel');
   });
   document.getElementById('rooms-back').addEventListener('click',()=>returnToPreviousSocialinkScreen(roomsBackTarget));
   document.getElementById('group-chat-open').addEventListener('click',()=>openThread(activeGroup));
-  document.getElementById('education-open').addEventListener('click',()=>{
-    educationBackTarget='inbox-panel';
-    showMessagePanel('education-panel');
-  });
   document.getElementById('education-groups').addEventListener('click',()=>{
     educationBackTarget='groups-panel';
     showMessagePanel('education-panel');
   });
   document.getElementById('education-back').addEventListener('click',()=>returnToPreviousSocialinkScreen(educationBackTarget));
-  document.getElementById('new-group-open')?.addEventListener('click',()=>{showMessagePanel('create-group-panel');document.getElementById('new-group-name').focus()});
   document.getElementById('create-group-back').addEventListener('click',()=>activateMessageTool('groups'));
   const followerChecks=[...document.querySelectorAll('#follower-select-list input[type="checkbox"]')];
   function updateSelectedMembers(){document.getElementById('selected-members-count').textContent=followerChecks.filter(x=>x.checked).length+' people selected'}
@@ -3326,11 +3313,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.querySelectorAll('[data-room]').forEach(btn=>btn.addEventListener('click',()=>openThread(activeGroup+' · '+btn.dataset.room)));
 
 
-  document.getElementById('messages-rooms-open').addEventListener('click',()=>{roomsBackTarget='inbox-panel';showMessagePanel('rooms-panel')});
   // Capture taps before any surrounding dashboard handlers can swallow them.
-  document.querySelector('[data-message-view="games"]')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();showMessagePanel('games-panel')},true);
-  document.getElementById('messages-rooms-open')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();roomsBackTarget='inbox-panel';showMessagePanel('rooms-panel')},true);
-  document.getElementById('education-open')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();educationBackTarget='inbox-panel';showMessagePanel('education-panel')},true);
   document.getElementById('galaxy-rooms-open')?.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();roomsBackTarget='group-detail-panel';showMessagePanel('rooms-panel')},true);
 
 
@@ -5965,13 +5948,6 @@ body.spotlight-open .bottom-nav{display:none!important;}
   transform:none!important;visibility:visible!important;opacity:1!important;
   -webkit-overflow-scrolling:touch!important;
 }
-#messages-screen [data-message-view="games"],
-#messages-screen #messages-rooms-open,
-#messages-screen #education-open,
-#messages-screen #galaxy-rooms-open{
-  position:relative!important;z-index:10031!important;
-  pointer-events:auto!important;touch-action:manipulation!important;
-}
 </style>
 
 <style id="socialink-dedicated-message-screens-v2">
@@ -6014,11 +5990,6 @@ body.spotlight-open .bottom-nav{display:none!important;}
   margin:0!important;color:#F7FBFD!important;font-size:21px!important;font-weight:900!important;
 }
 #messages-screen .messages-panel.socialink-dedicated-screen .socialink-subscreen-head>span{color:#f3c96b!important}
-#messages-screen [data-message-view="games"],
-#messages-screen #messages-rooms-open,
-#messages-screen #education-open{
-  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
-}
 </style>
 <style id="socialink-detached-destination-screens">
 body>#games-panel.messages-panel.active,
@@ -8806,70 +8777,3 @@ body.socialink-profile-open #profile-screen{
 </script>
 
 
-<style id="socialink-persistent-messages-tools-v1">
-#socialink-messages-persistent-tools{
-  position:fixed!important;top:env(safe-area-inset-top,0px)!important;left:50%!important;
-  transform:translateX(-50%)!important;width:min(100%,680px)!important;z-index:2147483647!important;
-  display:flex!important;align-items:center!important;gap:6px!important;
-  padding:8px 10px!important;background:rgba(10,8,19,.98)!important;
-  border-bottom:1px solid rgba(243,201,107,.2)!important;box-shadow:0 8px 24px #0008!important;
-  overflow-x:auto!important;overscroll-behavior-x:contain!important;
-  -webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
-}
-#socialink-messages-persistent-tools::-webkit-scrollbar{display:none!important}
-#socialink-messages-persistent-tools .messages-mini-action,
-#socialink-messages-persistent-tools .education-btn{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  flex:1 0 auto!important;min-width:max-content!important;height:38px!important;
-  padding:0 11px!important;border:1px solid rgba(243,201,107,.3)!important;border-radius:11px!important;
-  background:#1b1428!important;color:#F7FBFD!important;font-size:11px!important;font-weight:850!important;
-  white-space:nowrap!important;pointer-events:auto!important;touch-action:manipulation!important;
-}
-#socialink-messages-persistent-tools .rooms-mini-action{color:#f3c96b!important;background:rgba(243,201,107,.1)!important}
-#socialink-messages-persistent-tools .messages-mini-action.active{background:linear-gradient(135deg,#4a345e,#21172f)!important;border-color:rgba(243,201,107,.7)!important;color:#f3c96b!important}
-#socialink-messages-persistent-tools[hidden]{display:none!important}
-body:has(#messages-screen.active) #socialink-messages-persistent-tools{display:flex!important}
-#messages-screen #groups-panel.active,
-#messages-screen #create-group-panel.active,
-#messages-screen #group-detail-panel.active{
-  padding-top:calc(env(safe-area-inset-top,0px) + 66px)!important;
-}
-body>#games-panel.active,body>#rooms-panel.active,body>#education-panel.active{
-  padding-top:calc(env(safe-area-inset-top,0px) + 66px)!important;
-}
-</style>
-<script id="socialink-persistent-messages-tools-v1-js">
-(()=>{
- const screen=document.getElementById('messages-screen');
- const actions=screen?.querySelector('.messages-head-actions');
- if(!screen||!actions||document.getElementById('socialink-messages-persistent-tools'))return;
- const dock=document.createElement('nav');
- dock.id='socialink-messages-persistent-tools';
- dock.setAttribute('aria-label','Messages tools');
- dock.appendChild(actions);
- document.body.appendChild(dock);
- // Handle taps at the dock itself, because the original buttons were moved out of
- // #messages-screen and older delegated listeners may still be scoped to that screen.
- dock.addEventListener('click',event=>{
-  const button=event.target?.closest?.('button');
-  if(!button||!dock.contains(button))return;
-  const destination=button.dataset.messageView==='groups'?'groups-panel'
-   :button.id==='new-group-open'?'create-group-panel'
-   :button.dataset.messageView==='games'?'games-panel'
-   :button.id==='messages-rooms-open'?'rooms-panel'
-   :button.id==='education-open'?'education-panel':null;
-  if(!destination)return;
-  event.preventDefault();
-  event.stopPropagation();
-  event.stopImmediatePropagation();
-  if(typeof window.__socialinkNavigateMessages==='function'){
-   window.__socialinkNavigateMessages(destination);
-  }else{
-   console.error('Socialink: Messages navigation controller is unavailable.');
-  }
- },true);
- const sync=()=>{dock.hidden=!screen.classList.contains('active')||screen.hidden;};
- new MutationObserver(sync).observe(screen,{attributes:true,attributeFilter:['class','hidden','style']});
- sync();
-})();
-</script>
