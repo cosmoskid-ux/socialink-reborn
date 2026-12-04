@@ -3207,17 +3207,39 @@ body .thought-preview .note-public-stats b{display:none!important}
   window.addEventListener('resize',syncKeyboardInset);
   syncKeyboardInset();
   messageInput.addEventListener('focus',()=>{setTimeout(()=>{syncKeyboardInset();messageInput.scrollIntoView({block:'nearest',behavior:'smooth'})},80)});
-  document.getElementById('message-compose').addEventListener('submit',event=>{
-    event.preventDefault();const value=messageInput.value.trim();if(!value)return;
-    if(editingMessageIndex!==null){
-      const existing=(chats[activeThread]||[])[editingMessageIndex];
-      if(existing?.mine){if(existing.text!==value){existing.editCount=(existing.editCount||0)+1;existing.text=value;delete existing.translation;delete existing.meaningResult;toast('Message updated · '+existing.editCount+'/6 edits used')}else{toast('No changes to save')}}
-      editingMessageIndex=null;
-    }else{
-      const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};if(replyTarget)message.replyTo=replyTarget.text;(chats[activeThread]||(chats[activeThread]=[])).push(message);
-    }
-    messageInput.value='';resizeMessageInput();replyTarget=null;syncReplyPreview();drawThread();
-  });
+  // Message sending is bound early so later optional chat tools cannot prevent it.
+  const messageComposeForm=document.getElementById('message-compose');
+  const messageComposeInput=document.getElementById('message-input');
+  if(messageComposeForm&&messageComposeInput){
+    messageComposeForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      const value=messageComposeInput.value.trim();
+      if(!value)return;
+      if(editingMessageIndex!==null){
+        const existing=(chats[activeThread]||[])[editingMessageIndex];
+        if(existing?.mine){
+          if(existing.text!==value){
+            existing.editCount=(existing.editCount||0)+1;
+            existing.text=value;
+            delete existing.translation;
+            delete existing.meaningResult;
+            toast('Message updated · '+existing.editCount+'/6 edits used');
+          }else toast('No changes to save');
+        }
+        editingMessageIndex=null;
+      }else{
+        const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};
+        if(replyTarget)message.replyTo=replyTarget.text;
+        (chats[activeThread]||(chats[activeThread]=[])).push(message);
+      }
+      messageComposeInput.value='';
+      messageComposeInput.style.height='34px';
+      document.documentElement.style.setProperty('--chat-input-height','34px');
+      replyTarget=null;
+      syncReplyPreview();
+      drawThread();
+    });
+  }
   document.getElementById('message-search-input').addEventListener('input',event=>{const query=event.target.value.toLowerCase(),results=document.getElementById('search-results');results.innerHTML='';document.querySelectorAll('[data-chat]').forEach(btn=>{if(btn.textContent.toLowerCase().includes(query)){const clone=btn.cloneNode(true);clone.addEventListener('click',()=>openThread(clone.dataset.chat));results.append(clone)}});document.querySelectorAll('[data-group]').forEach(btn=>{if(btn.textContent.toLowerCase().includes(query)){const clone=btn.cloneNode(true);clone.addEventListener('click',()=>openGroup(clone.dataset.group));results.append(clone)}})});
   document.querySelectorAll('[data-room]').forEach(btn=>btn.addEventListener('click',()=>openThread(activeGroup+' · '+btn.dataset.room)));
 
@@ -5639,7 +5661,7 @@ body>#thought-compose .note-tools-drawer:not([hidden]){display:grid!important;vi
 #thread-panel #socialink-live-effect.active{opacity:1!important}
 /* Keep transient notices from intercepting taps on the message composer. */
 #socialink-feature-notice{pointer-events:none!important}
-#thread-panel .message-compose{position:relative!important;z-index:5!important}
+#thread-panel .message-compose{position:absolute!important;z-index:1005!important}
 #thread-panel .message-compose textarea{position:relative!important;z-index:6!important;pointer-events:auto!important;touch-action:manipulation!important}
 </style>
 
