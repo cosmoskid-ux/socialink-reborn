@@ -2086,15 +2086,29 @@ body .thought-preview .note-public-stats b{display:none!important}
   }
   function addSpotlightChatActivity(kind,details={}){
     const story=spotlightItems()[spotlightIndex];if(!story)return;
-    const owner=story.dataset.spotlightName||story.querySelector('.story-name')?.textContent||'You';
-    if(!owner||owner==='You'){spotlightReplyStatus.textContent='This is your own Spotlight';return}
-    const id=story.dataset.momentId||story.dataset.spotlightId||story.id||('index-'+spotlightIndex);
-    let record=null;try{record=(JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')).find(entry=>entry.id===id)||null;if(!record)record=(JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')).find(entry=>entry.id===id)||null}catch(e){}
-    const preview=record?.type==='image'&&record.data?record.data:(record?.poster||record?.thumbnail||story.dataset.previewUrl||story.dataset.imageUrl||'');
+    const ownerText=(story.dataset.spotlightName||story.querySelector('.story-name')?.textContent||'You').trim();
+    if(!ownerText||ownerText.toLowerCase()==='you'){spotlightReplyStatus.textContent='This is your own Spotlight';return}
     const chats=window.__socialinkChats||(window.__socialinkChats={});
+    const normalize=name=>String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const owner=Object.keys(chats).find(name=>normalize(name)===normalize(ownerText))||ownerText;
+    const ids=[story.dataset.momentId,story.dataset.spotlightId,story.id].filter(Boolean).map(String);
+    const id=ids[0]||('index-'+spotlightIndex);
+    let record=null;
+    try{
+      for(const key of ['socialink-moments-v1','socialink-spotlights-v1']){
+        const records=JSON.parse(localStorage.getItem(key)||'[]');
+        record=records.find(entry=>entry&&[entry.id,entry.momentId,entry.spotlightId].some(value=>value&&ids.includes(String(value))))||null;
+        if(record)break;
+      }
+    }catch(e){}
+    const mediaNode=story.querySelector('img,video');
+    const preview=(record?.type==='image'&&typeof record.data==='string'?record.data:'')||
+      record?.poster||record?.thumbnail||record?.imageUrl||record?.mediaUrl||
+      story.dataset.previewUrl||story.dataset.imageUrl||mediaNode?.currentSrc||mediaNode?.src||mediaNode?.poster||'';
     const thread=chats[owner]||(chats[owner]=[]);
-    thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
-    if(window.__socialinkActiveThread===owner&&typeof drawThread==='function')drawThread();
+    thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,spotlightOwner:owner,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
+    if(window.__socialinkActiveThread===owner&&typeof window.__socialinkDrawThread==='function')window.__socialinkDrawThread();
+    else if(window.__socialinkActiveThread===owner&&typeof drawThread==='function')drawThread();
     spotlightReplyStatus.textContent=kind==='reply'?'Reply sent to private chat ✦':'Reaction sent to private chat ✦';
   }
   function syncSpotlightReplyLike(){
