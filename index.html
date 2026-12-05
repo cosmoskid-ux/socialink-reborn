@@ -2845,10 +2845,21 @@ body .thought-preview .note-public-stats b{display:none!important}
     const avatar=document.getElementById('thread-avatar');
     if(title)title.textContent=name;
     if(avatar)avatar.textContent=chatAvatars[name]||'✦';
-    // Reveal the original conversation panel before rendering its contents.
-    // This keeps the chat navigation usable even if a message renderer hits an error.
+    // The private chat is a body-level portal so it can cover the app screens.
+    // Re-assert that placement and visibility every time a conversation opens.
+    if(panel&&panel.parentElement!==document.body)document.body.appendChild(panel);
     showMessagePanel('thread-panel');
-    if(panel){panel.hidden=false;panel.classList.add('active');panel.setAttribute('aria-hidden','false');}
+    if(panel){
+      panel.hidden=false;
+      panel.removeAttribute('hidden');
+      panel.classList.add('active');
+      panel.setAttribute('aria-hidden','false');
+      panel.style.setProperty('display','flex','important');
+      panel.style.setProperty('visibility','visible','important');
+      panel.style.setProperty('position','fixed','important');
+      panel.style.setProperty('inset','0','important');
+      panel.style.setProperty('z-index','2147483000','important');
+    }
     try{drawThread();}
     catch(error){
       console.error('Socialink chat render failed:',error);
