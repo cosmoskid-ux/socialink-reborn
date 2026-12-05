@@ -1872,6 +1872,31 @@ body .thought-preview .note-public-stats b{display:none!important}
       story.dataset.spotlightName=item.ownerName||'You';story.dataset.spotlightAvatar=item.ownerAvatar||'✦';story.dataset.momentId=item.id;
       story.setAttribute('aria-hidden','true');strip.append(story);
     }
+    // Amara K and other visitor Spotlights belong in the shared Home Spotlight row.
+    // Keep the underlying item as the actual openable Spotlight record.
+    if(String(item.ownerName||'').trim().toLowerCase().replace(/[.\\s]+$/g,'')!=='you'){
+      story.hidden=false;
+      story.removeAttribute('aria-hidden');
+      story.dataset.spotlightName=item.ownerName||'Spotlight';
+      story.dataset.spotlightAvatar=item.ownerAvatar||'✦';
+      story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><i class="presence-dot" aria-label="Active now"></i></div><span class="story-name"></span>';
+      const portrait=story.querySelector('.portrait-inner');
+      const avatar=String(item.ownerAvatar||'✦');
+      if(item.ownerPhoto){
+        const img=document.createElement('img');img.src=item.ownerPhoto;img.alt=item.ownerName||'Spotlight profile';
+        img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';portrait.append(img);
+      }else portrait.textContent=avatar;
+      story.querySelector('.story-name').textContent=item.ownerName||'Spotlight';
+      story.setAttribute('role','button');story.setAttribute('tabindex','0');
+      story.setAttribute('aria-label','Open '+(item.ownerName||'user')+' Spotlight');
+      if(!story.dataset.openBound){
+        story.dataset.openBound='true';
+        const open=event=>{event.preventDefault();event.stopPropagation();const index=spotlightItems().findIndex(entry=>entry.dataset.momentId===item.id);if(index>=0)openSpotlight(index)};
+        story.addEventListener('click',open);
+        story.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event)}});
+      }
+      return;
+    }
     // Show the creator's own active Spotlight as the first Home profile,
     // while keeping the actual Spotlight record hidden from the profile grid.
     let ownStory=strip.querySelector('.story[data-own-spotlight-preview]');
@@ -6973,6 +6998,11 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 #thread-panel .spotlight-chat-preview-label{font-size:10px;color:#c9b7e8;line-height:1.3}
 #thread-panel .spotlight-chat-emoji{font-size:27px;line-height:1.2}
 #thread-panel .spotlight-chat-reply-text{font-size:13px;line-height:1.4;color:#F7FBFD;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<style id="socialink-home-visitor-spotlights-v1">
+/* Visitor Spotlights are visible alongside the other profile circles in Home. */
+.spotlights .story[data-moment-id]:not([data-spotlight-name="You"]){display:flex!important;visibility:visible!important;opacity:1!important}
+.spotlights .story[data-moment-id]:not([data-spotlight-name="You"])[hidden]{display:flex!important}
 </style>
 </body>
 </html>
