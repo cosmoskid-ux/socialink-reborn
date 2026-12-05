@@ -3281,6 +3281,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
   }
 
+  // Expose the existing renderer so Spotlight replies can refresh the open chat.
+  window.__socialinkDrawThread=drawThread;
+
   function copySocialinkMessage(value){
     const text=String(value||'');
     if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>toast('Message copied to clipboard')).catch(()=>fallbackCopy(text));}
