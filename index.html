@@ -2101,10 +2101,14 @@ body .thought-preview .note-public-stats b{display:none!important}
         if(record)break;
       }
     }catch(e){}
-    const mediaNode=story.querySelector('img,video');
-    const preview=(record?.type==='image'&&typeof record.data==='string'?record.data:'')||
+    // The profile tile is only an entry point; the actual Spotlight media
+    // lives in the opened viewer. Prefer that rendered source, then the saved record.
+    const mediaNode=spotlightContent?.querySelector('img,video')||story.querySelector('img,video');
+    const preview=(mediaNode?.currentSrc||mediaNode?.src||mediaNode?.poster||'')||
+      (record?.type==='image'&&typeof record.data==='string'?record.data:'')||
+      (record?.type==='video'?(record.poster||record.thumbnail||''):'')||
       record?.poster||record?.thumbnail||record?.imageUrl||record?.mediaUrl||
-      story.dataset.previewUrl||story.dataset.imageUrl||mediaNode?.currentSrc||mediaNode?.src||mediaNode?.poster||'';
+      story.dataset.previewUrl||story.dataset.imageUrl||'';
     const thread=chats[owner]||(chats[owner]=[]);
     thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,spotlightOwner:owner,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
     if(window.__socialinkActiveThread===owner&&typeof window.__socialinkDrawThread==='function')window.__socialinkDrawThread();
