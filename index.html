@@ -2013,6 +2013,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
     const comments=spotlightStore(spotlightKey('comments'),[]);
     spotlightCommentCount.textContent=comments.length;
+    const floatingLayer=document.getElementById('spotlight-floating-comments');if(floatingLayer){floatingLayer.replaceChildren();comments.slice(-3).forEach(showSpotlightFloatingComment)}
     const avatarForComment=name=>({'Amara K.':'🌙','Nia W.':'🦋','Jayden M.':'🪐','Leo R.':'🌠','You':'✦'}[name]||String(name||'?').trim().slice(0,1).toUpperCase()||'✦');
     spotlightCommentList.innerHTML=comments.length?comments.map((item,index)=>'<div class="spotlight-comment-item"><span class="spotlight-comment-avatar">'+avatarForComment(item.name)+'</span><div class="spotlight-comment-body"><strong>'+escapeComment(item.name)+'</strong><span class="spotlight-comment-text">'+escapeComment(item.text)+'</span><button type="button" class="spotlight-comment-reply" data-comment-reply="'+index+'">Reply</button></div></div>').join(''):'<div class="spotlight-comment-item"><span class="spotlight-comment-avatar">✦</span><div class="spotlight-comment-body"><strong>No comments yet</strong><span class="spotlight-comment-text">Start the conversation ✨</span></div></div>';
     const sheetCount=document.getElementById('spotlight-sheet-comment-count');if(sheetCount)sheetCount.textContent=comments.length;
@@ -2037,7 +2038,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   });
   document.getElementById('spotlight-comment-form').addEventListener('submit',event=>{
     event.preventDefault();const input=document.getElementById('spotlight-comment-input'),value=input.value.trim();if(!value)return;
-    const key=spotlightKey('comments'),comments=spotlightStore(key,[]);const added={name:'You',text:value};comments.push(added);spotlightSave(key,comments);input.value='';renderSpotlightSocial();showSpotlightFloatingComment(added);spotlightCommentsPanel.classList.add('open');
+    const key=spotlightKey('comments'),comments=spotlightStore(key,[]);const added={name:'You',text:value};comments.push(added);spotlightSave(key,comments);input.value='';renderSpotlightSocial();spotlightCommentsPanel.classList.add('open');
     spotlightCommentList.scrollTop=spotlightCommentList.scrollHeight;
   });
   document.getElementById('spotlight-reply-form').addEventListener('submit',event=>{
