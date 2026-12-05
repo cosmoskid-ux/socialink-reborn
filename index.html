@@ -7855,6 +7855,34 @@ body{padding-bottom:88px!important}
     // Keep the Moments section visible, but render only Moments owned by this profile.
     page.classList.add('socialink-visitor-profile');
     window.__socialinkRenderMomentsForProfile?.();
+    // Show this visitor's active Spotlight directly on their profile.
+    page.querySelector('.visitor-spotlight-card')?.remove();
+    const visitorName=String(data.name||'').trim().toLowerCase().replace(/\\.$/,'');
+    let visitorSpotlights=[];
+    try{visitorSpotlights=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(_){}
+    const visitorSpotlight=visitorSpotlights.find(item=>item&&String(item.ownerName||'').trim().toLowerCase().replace(/\\.$/,'')===visitorName);
+    if(visitorSpotlight){
+      const spotlightCard=document.createElement('button');
+      spotlightCard.type='button';spotlightCard.className='profile-spotlight-card visitor-spotlight-card';
+      spotlightCard.setAttribute('aria-label','Open '+data.name+' Spotlight');
+      const thumb=document.createElement('span');thumb.className='profile-spotlight-icon';
+      thumb.style.overflow='hidden';thumb.style.flex='0 0 42px';
+      if(visitorSpotlight.type==='image'&&visitorSpotlight.data){
+        const image=document.createElement('img');image.src=visitorSpotlight.data;image.alt='Spotlight preview';
+        image.style.cssText='width:100%;height:100%;object-fit:cover';thumb.append(image);
+      }else thumb.textContent='✦';
+      const copy=document.createElement('span');copy.innerHTML='<strong>Spotlight</strong><small>View '+data.name+'’s latest Spotlight</small>';
+      const arrow=document.createElement('span');arrow.className='profile-card-arrow';arrow.textContent='›';
+      spotlightCard.append(thumb,copy,arrow);
+      spotlightCard.addEventListener('click',()=>{
+        const cards=[...document.querySelectorAll('.spotlights .story[data-moment-id]')];
+        const index=cards.findIndex(card=>card.dataset.momentId===visitorSpotlight.id);
+        if(index>=0)window.openSpotlight(index);
+        else toast('This Spotlight is no longer available');
+      });
+      const momentsSection=page.querySelector('.moments-section');
+      page.insertBefore(spotlightCard,momentsSection||page.querySelector('.profile-tabs'));
+    }
     let back=page.querySelector('.visitor-profile-back');
     if(!back){back=document.createElement('button');back.type='button';back.className='visitor-profile-back';back.textContent='‹';back.setAttribute('aria-label','Back');page.querySelector('.profile-cover').append(back);back.addEventListener('click',restoreScreen)}
     const actions=page.querySelector('.profile-actions');
@@ -7881,6 +7909,7 @@ body{padding-bottom:88px!important}
   function restoreScreen(skipNavigation=false){
     current=own();
     page.classList.remove('socialink-visitor-profile');
+    page.querySelector('.visitor-spotlight-card')?.remove();
     const ownMoments=page.querySelector('.moments-section');
     if(ownMoments){ownMoments.hidden=false;ownMoments.style.removeProperty('display')}
     page.querySelector('.visitor-follow-button')?.remove();page.querySelector('.visitor-message-button')?.remove();
