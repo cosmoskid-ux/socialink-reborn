@@ -6111,10 +6111,17 @@ if('serviceWorker' in navigator){
 <script id="socialink-galaxy-navigation-behaviour">
 (function(){
  const dock=document.querySelector('.bottom-nav.galaxy-navigation-dock');if(!dock)return;
- const profile=document.getElementById('profile-avatar'),target=document.getElementById('nav-profile-content');
- function syncProfile(){if(!profile||!target)return;target.replaceChildren(...Array.from(profile.childNodes).map(node=>node.cloneNode(true)));if(profile.getAttribute('style'))target.setAttribute('style',profile.getAttribute('style'));else target.removeAttribute('style')}
+ const target=document.getElementById('nav-profile-content');
+ function syncProfile(){
+   if(!target)return;
+   let saved={};try{saved=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
+   target.replaceChildren();
+   if(saved.photo){
+     const img=document.createElement('img');img.src=saved.photo;img.alt='Your profile';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';target.append(img);
+   }else target.textContent='✦';
+ }
  syncProfile();
- if(profile&&window.MutationObserver)new MutationObserver(syncProfile).observe(profile,{childList:true,subtree:true,attributes:true,characterData:true});
+ window.addEventListener('storage',event=>{if(event.key==='socialink-profile-v1')syncProfile()});
  let lastActive=[...dock.querySelectorAll('.nav-item')].find(button=>button.classList.contains('active'));
  new MutationObserver(()=>{const active=[...dock.querySelectorAll('.nav-item')].find(button=>button.classList.contains('active'));if(active&&active!==lastActive){lastActive=active;dock.classList.remove('torch-sweep');void dock.offsetWidth;dock.classList.add('torch-sweep');window.setTimeout(()=>dock.classList.remove('torch-sweep'),380)}}).observe(dock,{subtree:true,attributes:true,attributeFilter:['class']});
 })();
