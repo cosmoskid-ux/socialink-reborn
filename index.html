@@ -1957,9 +1957,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('spotlight-emoji-add').hidden=engagement.reactions===false;
     if(engagement.reactions===false)document.getElementById('spotlight-emoji-picker').hidden=true;
     syncSpotlightReplyLike();
-    spotlightViewer.classList.add('open');document.body.classList.add('spotlight-open');spotlightViewer.setAttribute('aria-hidden','false');renderSpotlightSocial();
+    spotlightViewer.classList.add('open');document.body.classList.add('spotlight-open');spotlightViewer.setAttribute('aria-hidden','false');renderSpotlightSocial();startSpotlightCommentCycle();
   }
-  function closeSpotlight(){spotlightViewer.classList.remove('open');document.body.classList.remove('spotlight-open');spotlightViewer.setAttribute('aria-hidden','true');const video=spotlightContent.querySelector('video');if(video)video.pause()}
+  function closeSpotlight(){stopSpotlightCommentCycle();spotlightViewer.classList.remove('open');document.body.classList.remove('spotlight-open');spotlightViewer.setAttribute('aria-hidden','true');const video=spotlightContent.querySelector('video');if(video)video.pause()}
   document.querySelectorAll('.spotlights .story .star').forEach(star=>{
     star.style.pointerEvents='auto';
     star.addEventListener('click',event=>{
@@ -1995,13 +1995,31 @@ body .thought-preview .note-public-stats b{display:none!important}
   const spotlightStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(e){return fallback}};
   const spotlightSave=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}};
   function spotlightKey(suffix){const item=spotlightItems()[spotlightIndex];const identity=item?.dataset.momentId||item?.dataset.spotlightId||item?.id||('index-'+spotlightIndex);return 'socialink-spotlight-'+identity+'-'+suffix}
+  let spotlightCommentCycleTimer=null;
+  function stopSpotlightCommentCycle(){
+    if(spotlightCommentCycleTimer!==null){window.clearInterval(spotlightCommentCycleTimer);spotlightCommentCycleTimer=null}
+  }
+  function startSpotlightCommentCycle(){
+    stopSpotlightCommentCycle();
+    let cycleIndex=0;
+    const showNextComment=()=>{
+      if(!spotlightViewer.classList.contains('open'))return;
+      const comments=spotlightStore(spotlightKey('comments'),[]);
+      if(!comments.length)return;
+      if(cycleIndex>=comments.length)cycleIndex=0;
+      showSpotlightFloatingComment(comments[cycleIndex]);
+      cycleIndex=(cycleIndex+1)%comments.length;
+    };
+    showNextComment();
+    spotlightCommentCycleTimer=window.setInterval(showNextComment,2100);
+  }
   function showSpotlightFloatingComment(comment){
     const layer=document.getElementById('spotlight-floating-comments');if(!layer||!comment)return;
     const row=document.createElement('div');row.className='spotlight-floating-comment';
     const avatar=document.createElement('span');avatar.className='spotlight-owner-avatar';avatar.textContent=({'Amara K.':'🌙','Nia W.':'🦋','Jayden M.':'🪐','Leo R.':'🌠','You':'✦'}[comment.name]||String(comment.name||'?').trim().slice(0,1).toUpperCase()||'✦');
     const text=document.createElement('span');text.className='spotlight-floating-comment-text';text.textContent=comment.text||'';
-    row.append(avatar,text);row.style.setProperty('--comment-shift',Math.round(Math.random()*58)+'px');row.style.setProperty('--comment-start',Math.round(Math.random()*24)+'px');layer.append(row);
-    while(layer.children.length>5)layer.firstElementChild.remove();
+    row.append(avatar,text);row.style.setProperty('--comment-shift','0px');row.style.setProperty('--comment-start','0px');layer.append(row);
+    while(layer.children.length>8)layer.firstElementChild.remove();
     row.addEventListener('animationend',()=>row.remove(),{once:true});
   }
   function renderSpotlightSocial(){
@@ -2039,7 +2057,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.getElementById('spotlight-comment-form').addEventListener('submit',event=>{
     event.preventDefault();const input=document.getElementById('spotlight-comment-input'),value=input.value.trim();if(!value)return;
     const key=spotlightKey('comments'),comments=spotlightStore(key,[]);const added={name:'You',text:value,createdAt:Date.now()};comments.push(added);spotlightSave(key,comments);input.value='';renderSpotlightSocial();spotlightCommentsPanel.classList.remove('open');
-    if(spotlightViewer.classList.contains('open'))showSpotlightFloatingComment(added);
+    // The live comment cycle will pick up this new comment in sequence.
   });
   document.getElementById('spotlight-reply-form').addEventListener('submit',event=>{
     event.preventDefault();const input=document.getElementById('spotlight-reply-input'),value=input.value.trim();if(!value)return;
@@ -2061,8 +2079,8 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(liker.avatarUrl){const image=document.createElement('img');image.src=liker.avatarUrl;image.alt=liker.name||'Profile';avatar.append(image)}
     else avatar.textContent=liker.avatarText||'✦';
     const heart=document.createElement('span');heart.className='spotlight-floating-like-heart';heart.textContent='♥';
-    row.append(avatar,heart);row.style.setProperty('--comment-shift',Math.round(Math.random()*34)+'px');layer.append(row);
-    while(layer.children.length>5)layer.firstElementChild.remove();
+    row.append(avatar,heart);row.style.setProperty('--comment-shift','0px');row.style.setProperty('--comment-start','0px');layer.append(row);
+    while(layer.children.length>8)layer.firstElementChild.remove();
     row.addEventListener('animationend',()=>row.remove(),{once:true});
   }
   function currentSpotlightLiker(){
@@ -8881,9 +8899,10 @@ body.socialink-profile-open #profile-screen{
 }
 #spotlight-reply-like:not(.liked){color:#F7FBFD}
 .spotlight-floating-like{
+  position:absolute;left:var(--comment-shift,0px);bottom:var(--comment-start,0px);
   display:flex;align-items:center;gap:7px;max-width:100%;min-height:25px;
   animation:spotlightLiveActivityRise 4.4s ease-out forwards;
-  filter:drop-shadow(0 1px 5px rgba(0,0,0,.8));
+  filter:drop-shadow(0 1px 5px rgba(0,0,0,.8));will-change:transform,opacity,filter;
 }
 .spotlight-floating-like .spotlight-owner-avatar{
   width:25px;height:25px;flex:0 0 25px;overflow:hidden;
