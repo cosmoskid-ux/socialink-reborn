@@ -1886,6 +1886,10 @@ body .thought-preview .note-public-stats b{display:none!important}
       }
       story.dataset.momentId=item.id;
     }
+    // Always bind the published Spotlight to the reused profile tile too.
+    // Existing Home-header profiles otherwise keep no media ID, so the
+    // viewer and private-chat preview cannot resolve the original Spotlight.
+    story.dataset.momentId=item.id;
     story.hidden=false;
     story.removeAttribute('aria-hidden');
     story.dataset.spotlightName=owner;
