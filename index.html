@@ -7857,10 +7857,10 @@ body{padding-bottom:88px!important}
     window.__socialinkRenderMomentsForProfile?.();
     // Show this visitor's active Spotlight directly on their profile.
     page.querySelector('.visitor-spotlight-card')?.remove();
-    const visitorName=String(data.name||'').trim().toLowerCase().replace(/\\.$/,'');
+    const visitorName=String(data.name||'').trim().toLowerCase().replace(/[.✦\\s]+$/g,'');
     let visitorSpotlights=[];
     try{visitorSpotlights=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(_){}
-    const visitorSpotlight=visitorSpotlights.find(item=>item&&String(item.ownerName||'').trim().toLowerCase().replace(/\\.$/,'')===visitorName);
+    const visitorSpotlight=visitorSpotlights.find(item=>item&&String(item.ownerName||'').trim().toLowerCase().replace(/[.✦\\s]+$/g,'')===visitorName);
     if(visitorSpotlight){
       const spotlightCard=document.createElement('button');
       spotlightCard.type='button';spotlightCard.className='profile-spotlight-card visitor-spotlight-card';
