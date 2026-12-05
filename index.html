@@ -1874,7 +1874,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       const first=key.split(' ')[0];
       // Reuse the profile already shown in the Home header instead of
       // creating a second, oversized Spotlight tile for the same person.
-      story=[...strip.querySelectorAll('.story:not([data-moment-id])')].find(candidate=>{
+      story=[...strip.querySelectorAll('.story')].find(candidate=>{
         const label=String(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent||'').trim().toLowerCase().replace(/[.\s]+$/g,'');
         return label===key||label===first;
       })||null;
