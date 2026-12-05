@@ -3224,7 +3224,13 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.addEventListener('click',event=>{if(messageActionMenu&&!messageActionMenu.contains(event.target))closeMessageActionMenu()});
   /* Smart reactions are opened explicitly from the reaction icon; no automatic double-tap reaction. */
   document.getElementById('cancel-reply').addEventListener('click',()=>{replyTarget=null;if(editingMessageIndex!==null){editingMessageIndex=null;messageInput.value='';resizeMessageInput()}meaningSelectionMode=false;syncReplyPreview()});
-  document.getElementById('thread-back').addEventListener('click',()=>window.__socialinkNavigateMessages?.('inbox-panel'));
+  document.getElementById('thread-back').addEventListener('click',()=>{
+    document.body.classList.remove('si-private-chat-open','socialink-search-open','socialink-profile-open');
+    const panel=document.getElementById('thread-panel');
+    if(panel){panel.style.removeProperty('display');panel.style.removeProperty('visibility');panel.style.removeProperty('position');panel.style.removeProperty('inset');panel.style.removeProperty('z-index')}
+    document.querySelector('.bottom-nav .nav-item[data-screen="Messages"]')?.click();
+    window.__socialinkNavigateMessages?.('inbox-panel');
+  });
   // Voice recording studio: record, pause, discard, preview, then send.
   const audioButton=document.getElementById('chat-audio-button');
   const composeForm=document.getElementById('message-compose');
@@ -6661,6 +6667,65 @@ body.si-private-chat-open .app,body.si-private-chat-open .bottom-nav{visibility:
 body.si-private-chat-open #socialink-search-screen{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-events:auto!important}
 </style>
+<script id="socialink-chat-recovery">
+/* Recovery path: if the main chat initializer fails, never leave Message opening a blank page. */
+(()=>{
+  if(typeof window.__socialinkOpenThread==='function')return;
+  const fallbackChats=window.__socialinkChats||(window.__socialinkChats={
+    'Amara K.':[{text:'Hey! How are you? ✨',mine:false}],
+    'Jayden M.':[{text:'Did you see my new Reel? 🪐',mine:false}],
+    'Nia W.':[{text:'Thanks for your message 💜',mine:false}],
+    'Leo R.':[{text:'Hey, are you around?',mine:false}]
+  });
+  const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠'};
+  const render=(name)=>{
+    const box=document.getElementById('thread-messages');
+    if(!box)return;
+    box.replaceChildren();
+    const items=fallbackChats[name]||(fallbackChats[name]=[{text:'Say hello and start your conversation ✨',mine:false}]);
+    if(items.length<20){
+      const intro=document.createElement('section');intro.className='chat-first-conversation';
+      const portrait=document.createElement('div');portrait.className='chat-first-conversation-avatar';portrait.textContent=avatars[name]||'✦';
+      const heading=document.createElement('strong');heading.textContent=name;
+      const bio=document.createElement('small');bio.textContent='Your Socialink connection';
+      intro.append(portrait,heading,bio);box.append(intro);
+    }
+    items.forEach(item=>{
+      const line=document.createElement('div');line.className='message-line'+(item.mine?' mine':'');
+      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');bubble.textContent=item.text||'';
+      line.append(bubble);box.append(line);
+    });
+    box.scrollTop=box.scrollHeight;
+  };
+  window.__socialinkOpenThread=(name)=>{
+    if(!name)return;
+    window.__socialinkActiveThread=name;
+    document.body.classList.remove('socialink-search-open','socialink-profile-open');
+    document.body.classList.add('si-private-chat-open');
+    const search=document.getElementById('socialink-search-screen');
+    if(search){search.classList.remove('open');search.setAttribute('aria-hidden','true')}
+    const panel=document.getElementById('thread-panel');
+    if(!panel)return;
+    if(panel.parentElement!==document.body)document.body.append(panel);
+    const title=document.getElementById('thread-title'),avatar=document.getElementById('thread-avatar');
+    if(title)title.textContent=name;
+    if(avatar)avatar.textContent=avatars[name]||'✦';
+    panel.hidden=false;panel.removeAttribute('hidden');panel.classList.add('active');panel.setAttribute('aria-hidden','false');
+    panel.style.setProperty('display','flex','important');panel.style.setProperty('visibility','visible','important');
+    panel.style.setProperty('position','fixed','important');panel.style.setProperty('inset','0','important');panel.style.setProperty('z-index','2147483647','important');
+    render(name);
+    const form=document.getElementById('message-compose'),input=document.getElementById('message-input');
+    if(form&&input&&!form.dataset.recoveryBound){
+      form.dataset.recoveryBound='true';
+      form.addEventListener('submit',event=>{
+        event.preventDefault();const value=input.value.trim();if(!value)return;
+        (fallbackChats[name]||(fallbackChats[name]=[])).push({text:value,mine:true});
+        input.value='';render(name);input.focus();
+      });
+    }
+  };
+})();
+</script>
 </body>
 </html>
 
