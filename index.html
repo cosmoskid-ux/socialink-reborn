@@ -6876,10 +6876,15 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 .spotlight-emoji-picker[hidden]{display:none!important}
 .spotlight-emoji-picker button{width:36px;height:36px;border:0!important;background:transparent!important;font-size:20px}
 .spotlight-floating-comments{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);width:min(62%,290px);height:36%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:9px;overflow:hidden;pointer-events:none;z-index:10001}
-.spotlight-floating-comment{display:flex;align-items:center;gap:7px;max-width:100%;font-size:12px;font-weight:650;color:#fff;text-shadow:0 1px 5px #000,0 0 8px #000;animation:spotlightCommentRise 4.9s ease-out 1s forwards}
+.spotlight-floating-comment{display:flex;align-items:center;gap:7px;max-width:100%;font-size:12px;font-weight:650;color:#fff;text-shadow:0 1px 5px #000,0 0 8px #000;animation:spotlightCommentMaterialize 4.9s ease-out 1s forwards}
 .spotlight-floating-comment .spotlight-owner-avatar{width:22px;height:22px;flex-basis:22px;font-size:12px;border-color:rgba(255,255,255,.75)}
 .spotlight-floating-comment-text{min-width:0;overflow-wrap:anywhere}
-@keyframes spotlightCommentRise{0%{opacity:0;transform:translate3d(var(--comment-shift,0px),0,0)}3%{opacity:1;transform:translate3d(var(--comment-shift,0px),0,0)}82%{opacity:1;transform:translate3d(var(--comment-shift,0px),0,0)}100%{opacity:0;transform:translate3d(var(--comment-shift,0px),-105px,0)}}
+@keyframes spotlightCommentMaterialize{
+  0%{opacity:0;filter:blur(9px);transform:translate3d(var(--comment-shift,0px),0,0) scale(.94)}
+  30%{opacity:.96;filter:blur(0);transform:translate3d(var(--comment-shift,0px),0,0) scale(1)}
+  82%{opacity:1;filter:blur(0);transform:translate3d(var(--comment-shift,0px),0,0) scale(1)}
+  100%{opacity:0;filter:blur(8px);transform:translate3d(var(--comment-shift,0px),0,0) scale(.985)}
+}
 .spotlight-comments{display:none!important;position:absolute!important;inset:0!important;z-index:10020!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;background:rgba(0,0,0,.42)!important;backdrop-filter:blur(2px)}
 .spotlight-comments.open{display:flex!important;animation:spotlightSheetFade .2s ease-out}
 @keyframes spotlightSheetFade{from{opacity:0}to{opacity:1}}
