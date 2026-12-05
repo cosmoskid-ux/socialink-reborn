@@ -2848,7 +2848,8 @@ body .thought-preview .note-public-stats b{display:none!important}
       searchScreen.classList.remove('open');
       searchScreen.setAttribute('aria-hidden','true');
     }
-    document.body.classList.remove('socialink-search-open');
+    document.body.classList.remove('socialink-search-open','socialink-profile-open');
+    document.body.classList.add('si-private-chat-open');
 
     const panel=document.getElementById('thread-panel');
     const title=document.getElementById('thread-title');
@@ -6601,6 +6602,9 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
+    document.body.classList.remove('si-private-chat-open');
+    const messagesNav=document.querySelector('.bottom-nav .nav-item[data-screen="Messages"]');
+    messagesNav?.click();
     const thread=document.getElementById('thread-panel');
     const inbox=document.getElementById('inbox-panel');
     if(typeof window.__socialinkNavigateMessages==='function'){
@@ -6650,6 +6654,12 @@ results.addEventListener('click',event=>{const row=event.target.closest('[data-s
 .profile-actions .visitor-follow-button.following{border-color:#8652c9;background:rgba(135,60,255,.2);color:#d9c3ff}
 .profile-actions .visitor-message-button{border:1px solid rgba(196,164,255,.4);background:linear-gradient(120deg,#34224e,#211832);color:#F7FBFD}
 .profile-actions .visitor-message-button[hidden]{display:none!important}
+</style>
+<style id="socialink-standalone-private-chat">
+body.si-private-chat-open{overflow:hidden!important;padding-bottom:0!important}
+body.si-private-chat-open .app,body.si-private-chat-open .bottom-nav{visibility:hidden!important;pointer-events:none!important}
+body.si-private-chat-open #socialink-search-screen{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-events:auto!important}
 </style>
 </body>
 </html>
@@ -7568,7 +7578,7 @@ body{padding-bottom:88px!important}
     })}
     let list=[];try{list=JSON.parse(localStorage.getItem('socialink-following')||'[]')}catch(_){}
     const following=list.includes(data.name.toLowerCase());follow.classList.toggle('following',following);follow.textContent=following?'Following':'Follow';
-    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen(true);const messagesNav=document.querySelector('.bottom-nav .nav-item[data-screen="Messages"]');messagesNav?.click();requestAnimationFrame(()=>{if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});});actions.append(message)}
+    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen(true);if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});actions.append(message)}
     function syncVisitorMessageButton(isFollowing){message.hidden=!isFollowing}
     syncVisitorMessageButton(following);
     $('profile-share').hidden=false;
