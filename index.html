@@ -1920,7 +1920,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       }
     }
   };
-  try{const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');saved.slice().reverse().forEach(window.socialinkAddPublishedSpotlightCard)}catch(e){}
+  try{const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]'),now=Date.now(),expired=saved.filter(entry=>entry&&entry.id&&entry.createdAt&&now-Number(entry.createdAt)>=86400000),active=saved.filter(entry=>!entry||!entry.createdAt||now-Number(entry.createdAt)<86400000);expired.forEach(entry=>['comments','reactions','replies'].forEach(kind=>localStorage.removeItem('socialink-spotlight-'+entry.id+'-'+kind)));if(active.length!==saved.length)localStorage.setItem('socialink-spotlights-v1',JSON.stringify(active));active.slice().reverse().forEach(window.socialinkAddPublishedSpotlightCard)}catch(e){}
   let spotlightIndex=0, spotlightLiked=new Set();
   function openSpotlight(index){
     const items=spotlightItems();if(!items.length)return;
@@ -2551,7 +2551,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     viewerMenu.addEventListener('click',event=>event.stopPropagation());
     document.addEventListener('click',event=>{if(!viewerMenu.hidden&&!event.target.closest('#moment-viewer-menu')&&!event.target.closest('#moment-viewer-menu-button'))closeViewerMenu()});
     document.getElementById('moment-edit-existing').addEventListener('click',()=>{closeViewerMenu();if(document.getElementById('profile-screen')?.classList.contains('socialink-visitor-profile')){toast('You can only edit Moments on your own profile');return}const item=moments.find(m=>m.id===viewingId);if(item)openEditor(item);else toast('Moment not found')});
-    document.getElementById('moment-delete-existing').addEventListener('click',()=>{closeViewerMenu();if(document.getElementById('profile-screen')?.classList.contains('socialink-visitor-profile')){toast('You can only delete Moments on your own profile');return}if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const next=moments.filter(m=>m.id!==viewingId);if(save(next)){moments=next;closeViewer();render();toast('Moment deleted')}});
+    document.getElementById('moment-delete-existing').addEventListener('click',()=>{closeViewerMenu();if(document.getElementById('profile-screen')?.classList.contains('socialink-visitor-profile')){toast('You can only delete Moments on your own profile');return}if(!viewingId)return;if(!confirm('Delete this Moment from your profile? This cannot be undone.'))return;const deletedId=viewingId,next=moments.filter(m=>m.id!==deletedId);if(save(next)){moments=next;['comments','reactions','replies'].forEach(kind=>localStorage.removeItem('socialink-spotlight-'+deletedId+'-'+kind));try{const published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');localStorage.setItem('socialink-spotlights-v1',JSON.stringify(published.filter(entry=>entry.id!==deletedId)))}catch(e){}closeViewer();render();toast('Moment deleted')}});
     async function shareCurrentMoment(forward=false){
       const item=moments.find(m=>m.id===viewingId);if(!item)return;
       const label=item.title||'Moment';
