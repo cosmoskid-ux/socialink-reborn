@@ -2230,7 +2230,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       const nextName=prompt('What name should appear on your profile?',current.name||'Your Name');
       if(nextName===null)return;
       const cleanName=nextName.trim();if(!cleanName){toast('Name cannot be empty');return}
-      const nextHandle=prompt('Choose your username (without @).',current.handle||'youruniverse');
+      const nextHandle=prompt('Choose your username (without @).',current.handle||'cosmoskid');
       if(nextHandle===null)return;
       const cleanHandle=nextHandle.trim().replace(/^@/,'').replace(/\s+/g,'');
       if(!cleanHandle){toast('Username cannot be empty');return}
@@ -2268,7 +2268,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const backgrounds=['#17142b','#253b68','#633c75','#8b405c','#27645f','#8a6330','#f0e6d2','#20252c','#000000'];
     const stickers=['✨','❤️','⭐','🦋','🌸','🔥','☁️','🌙','💫','🎉','🌈','🫶'];
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
-    const ownMomentOwner=()=>{try{const profile=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}');return String(profile.handle||'youruniverse').replace(/^@/,'').toLowerCase()}catch(_){return 'youruniverse'}};
+    const ownMomentOwner=()=>{try{const profile=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}');return String(profile.handle||'cosmoskid').replace(/^@/,'').toLowerCase()}catch(_){return 'cosmoskid'}};
     const profileMoments=()=>{const visitor=document.getElementById('profile-screen')?.classList.contains('socialink-visitor-profile');const handle=(document.getElementById('profile-handle')?.textContent||'').replace(/^@/,'').toLowerCase();return moments.filter(item=>visitor?String(item.ownerHandle||'').toLowerCase()===handle:!item.ownerHandle||String(item.ownerHandle).toLowerCase()===ownMomentOwner())};
     const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try a smaller photo or video.');return false}};
     const readEngagement=()=>({likes:true,comments:true,reactions:true});
@@ -7625,7 +7625,7 @@ body{padding-bottom:88px!important}
     // Never read the live profile DOM here: it may currently contain another user's visitor profile.
     return {
       name:saved.name||'Your Name',
-      handle:(saved.handle||'youruniverse').replace(/^@/,''),
+      handle:(saved.handle||'cosmoskid').replace(/^@/,''),
       bio:saved.bio||'Write a little something about yourself and let your universe speak. ✨',
       photo,
       isOwn:true
@@ -7675,6 +7675,7 @@ body{padding-bottom:88px!important}
   }
   window.__socialinkShowVisitorProfile=data=>showProfile(data);
   function restoreScreen(skipNavigation=false){
+    current=own();
     page.classList.remove('socialink-visitor-profile');
     const ownMoments=page.querySelector('.moments-section');
     if(ownMoments){ownMoments.hidden=false;ownMoments.style.removeProperty('display')}
