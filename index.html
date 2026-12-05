@@ -2054,8 +2054,34 @@ body .thought-preview .note-public-stats b{display:none!important}
   });
   const spotlightReplyInput=document.getElementById('spotlight-reply-input');
   const spotlightReplyLike=document.getElementById('spotlight-reply-like');
-  function syncSpotlightReplyLike(){const item=spotlightItems()[spotlightIndex],liked=!!item&&spotlightLiked.has(item);spotlightReplyLike.classList.toggle('liked',liked);spotlightReplyLike.textContent=liked?'♥':'♡';}
-  spotlightReplyLike.addEventListener('click',()=>{const item=spotlightItems()[spotlightIndex];if(!item)return;if(spotlightLiked.has(item))spotlightLiked.delete(item);else spotlightLiked.add(item);syncSpotlightReplyLike();});
+  function showSpotlightFloatingLike(liker){
+    const layer=document.getElementById('spotlight-floating-comments');if(!layer||!liker)return;
+    const row=document.createElement('div');row.className='spotlight-floating-like';
+    const avatar=document.createElement('span');avatar.className='spotlight-owner-avatar';
+    if(liker.avatarUrl){const image=document.createElement('img');image.src=liker.avatarUrl;image.alt=liker.name||'Profile';avatar.append(image)}
+    else avatar.textContent=liker.avatarText||'✦';
+    const heart=document.createElement('span');heart.className='spotlight-floating-like-heart';heart.textContent='♥';
+    row.append(avatar,heart);row.style.setProperty('--comment-shift',Math.round(Math.random()*34)+'px');layer.append(row);
+    while(layer.children.length>5)layer.firstElementChild.remove();
+    row.addEventListener('animationend',()=>row.remove(),{once:true});
+  }
+  function currentSpotlightLiker(){
+    const image=document.querySelector('#profile-screen .profile-avatar img,#profile-screen #profile-avatar img');
+    return {id:'local-viewer',name:'You',avatarUrl:image?.src||'',avatarText:'✦'};
+  }
+  function syncSpotlightReplyLike(){
+    const likes=spotlightStore(spotlightKey('likes'),[]),liked=likes.some(entry=>entry&&entry.id==='local-viewer');
+    spotlightReplyLike.classList.toggle('liked',liked);
+    spotlightReplyLike.setAttribute('aria-pressed',String(liked));
+    spotlightReplyLike.textContent=liked?'♥':'♡';
+  }
+  spotlightReplyLike.addEventListener('click',()=>{
+    const item=spotlightItems()[spotlightIndex];if(!item)return;
+    const key=spotlightKey('likes'),likes=spotlightStore(key,[]),existing=likes.some(entry=>entry&&entry.id==='local-viewer');
+    const next=existing?likes.filter(entry=>!entry||entry.id!=='local-viewer'):[...likes,currentSpotlightLiker()];
+    spotlightSave(key,next);syncSpotlightReplyLike();
+    if(!existing){const likedSpotlight=spotlightIndex,liker=currentSpotlightLiker();window.setTimeout(()=>{if(spotlightViewer.classList.contains('open')&&spotlightIndex===likedSpotlight)showSpotlightFloatingLike(liker)},1000)}
+  });
   const spotlightEmojiAdd=document.getElementById('spotlight-emoji-add');
   const spotlightEmojiPicker=document.getElementById('spotlight-emoji-picker');
   spotlightEmojiAdd.addEventListener('click',()=>{
@@ -8838,3 +8864,30 @@ body.socialink-profile-open #profile-screen{
 }
 </style>
 
+
+<style id="socialink-spotlight-liked-activity-v1">
+/* Polished gold-and-red liked state, plus liker activity beside floating comments. */
+#spotlight-reply-like.liked{
+  color:#a51f35!important;
+  background:linear-gradient(145deg,#fff0b6 0%,#f1cf70 38%,#c58a36 100%)!important;
+  border:1px solid rgba(255,226,157,.95)!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.65),0 3px 14px rgba(198,137,48,.28)!important;
+  text-shadow:0 1px 1px rgba(255,255,255,.45)!important;
+}
+#spotlight-reply-like:not(.liked){color:#F7FBFD}
+.spotlight-floating-like{
+  display:flex;align-items:center;gap:7px;max-width:100%;min-height:25px;
+  animation:spotlightCommentRise 4.9s ease-out 1s forwards;
+  filter:drop-shadow(0 1px 5px rgba(0,0,0,.8));
+}
+.spotlight-floating-like .spotlight-owner-avatar{
+  width:25px;height:25px;flex:0 0 25px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.82);border-radius:50%;
+  display:grid;place-items:center;background:#1b2340;font-size:13px;
+}
+.spotlight-floating-like .spotlight-owner-avatar img{width:100%;height:100%;object-fit:cover}
+.spotlight-floating-like-heart{
+  color:#e52b48;font-size:20px;line-height:1;
+  text-shadow:0 1px 2px #3b0712,0 0 9px rgba(232,38,68,.55);
+}
+</style>
