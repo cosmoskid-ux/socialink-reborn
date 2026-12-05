@@ -6608,16 +6608,26 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    document.body.classList.remove('si-private-chat-open');
+
+    // Fully close the standalone chat before restoring the Messages inbox.
+    document.body.classList.remove('si-private-chat-open','socialink-search-open','socialink-profile-open');
+    const thread=document.getElementById('thread-panel');
+    if(thread){
+      thread.classList.remove('active');
+      thread.hidden=true;
+      thread.setAttribute('aria-hidden','true');
+      ['display','visibility','position','inset','z-index'].forEach(property=>thread.style.removeProperty(property));
+    }
+
     const messagesNav=document.querySelector('.bottom-nav .nav-item[data-screen="Messages"]');
     messagesNav?.click();
-    const thread=document.getElementById('thread-panel');
     const inbox=document.getElementById('inbox-panel');
     if(typeof window.__socialinkNavigateMessages==='function'){
       window.__socialinkNavigateMessages('inbox-panel');
-    }else{
-      if(thread){thread.classList.remove('active');thread.hidden=true;thread.setAttribute('aria-hidden','true');}
-      if(inbox){inbox.classList.add('active');inbox.hidden=false;inbox.setAttribute('aria-hidden','false');}
+    }else if(inbox){
+      inbox.classList.add('active');
+      inbox.hidden=false;
+      inbox.setAttribute('aria-hidden','false');
     }
     const heading=document.querySelector('#messages-screen .inbox-title');
     if(heading)heading.hidden=false;
