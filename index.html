@@ -2268,6 +2268,8 @@ body .thought-preview .note-public-stats b{display:none!important}
     const backgrounds=['#17142b','#253b68','#633c75','#8b405c','#27645f','#8a6330','#f0e6d2','#20252c','#000000'];
     const stickers=['✨','❤️','⭐','🦋','🌸','🔥','☁️','🌙','💫','🎉','🌈','🫶'];
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')}catch(e){return []}};
+    const ownMomentOwner=()=>{try{const profile=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}');return String(profile.handle||'youruniverse').replace(/^@/,'').toLowerCase()}catch(_){return 'youruniverse'}};
+    const profileMoments=()=>{const visitor=document.getElementById('profile-screen')?.classList.contains('socialink-visitor-profile');const handle=(document.getElementById('profile-handle')?.textContent||'').replace(/^@/,'').toLowerCase();return moments.filter(item=>visitor?String(item.ownerHandle||'').toLowerCase()===handle:!item.ownerHandle||String(item.ownerHandle).toLowerCase()===ownMomentOwner())};
     const save=items=>{try{localStorage.setItem('socialink-moments-v1',JSON.stringify(items));return true}catch(e){toast('Storage is full. Try a smaller photo or video.');return false}};
     const readEngagement=()=>({likes:true,comments:true,reactions:true});
 
@@ -2364,15 +2366,17 @@ body .thought-preview .note-public-stats b{display:none!important}
     }
     function openViewer(item){
       const title=item.title||item.collection||'';
-      viewerItems=title?moments.filter(m=>(m.title||m.collection||'')===title):[item];
+      const visibleMoments=profileMoments();
+      viewerItems=title?visibleMoments.filter(m=>(m.title||m.collection||'')===title):[item];
       if(!viewerItems.some(m=>m.id===item.id))viewerItems=[item];
       viewerIndex=Math.max(0,viewerItems.findIndex(m=>m.id===item.id));
       showViewerItem(viewerItems[viewerIndex]);
     }
     function render(){
       grid.querySelectorAll('.moment-tile:not(.moment-add)').forEach(el=>el.remove());
+      const visibleMoments=profileMoments();
       const collections=new Map();
-      moments.forEach(item=>{const title=(item.title||item.collection||'').trim();const key=title?'title:'+title:'item:'+item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item)});
+      visibleMoments.forEach(item=>{const title=(item.title||item.collection||'').trim();const key=title?'title:'+title:'item:'+item.id;if(!collections.has(key))collections.set(key,[]);collections.get(key).push(item)});
       [...collections.values()].forEach((items,index)=>{
         const item=items[0],tile=document.createElement('button');tile.type='button';tile.className='moment-tile';tile.setAttribute('aria-label','Open Moment '+(item.title||index+1));
         const cover=items.find(entry=>entry.cover)?.cover||(item.type==='image'?item.data:'');
@@ -2386,6 +2390,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       total.textContent=collections.size+' saved';
       // One tile represents one named Moment collection; its entries are browsed together.
     }
+    window.__socialinkRenderMomentsForProfile=render;
     function showPanel(kind){
       panel.replaceChildren();panel.hidden=false;panel.dataset.kind=kind;
       const addChoice=(label,action,cls='')=>{const b=document.createElement('button');b.type='button';b.className='moment-panel-choice '+cls;b.textContent=label;b.addEventListener('click',action);panel.append(b)};
@@ -2497,7 +2502,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       const caption=textInput.value.trim(),title=titleInput.value.trim();
       if(!momentCoverData||!title){syncNewLaunch();toast(!momentCoverData?'Add a cover image first':'Give your Moment a name');return}
       syncActiveMomentText();
-      const item={id:editingId||'moment-'+Date.now(),type:mediaType||'text',data:mediaData,cover:momentCoverData,text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now(),engagement:readEngagement()};
+      const item={id:editingId||'moment-'+Date.now(),ownerHandle:editingItem?.ownerHandle||ownMomentOwner(),type:mediaType||'text',data:mediaData,cover:momentCoverData,text:caption,caption,title,collection:title,textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:editingItem?.createdAt||Date.now(),updatedAt:Date.now(),engagement:readEngagement()};
       const next=editingId?moments.map(m=>m.id===editingId?item:m):[item,...moments];
       if(!save(next))return;
       moments=next;render();closeModal();openViewer(item);toast(editingId?'Moment updated ✦':'Moment launched ✦');
@@ -2505,7 +2510,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.getElementById('moment-existing-launch').addEventListener('click',()=>{
       if(!selectedMomentTitles.size){syncExistingLaunch();return}
       syncActiveMomentText();const now=Date.now(),base={type:mediaType||'text',data:mediaData,cover:'',text:textInput.value.trim(),caption:textInput.value.trim(),textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:now,updatedAt:now};
-      const added=[];selectedMomentTitles.forEach(name=>{const existing=moments.find(m=>(m.title||m.collection)===name);if(existing)added.push({...base,id:'moment-'+now+'-'+Math.random().toString(36).slice(2,8),title:name,collection:name,cover:existing.cover||'',engagement:existing.engagement||readEngagement()})});
+      const added=[];selectedMomentTitles.forEach(name=>{const existing=moments.find(m=>(m.title||m.collection)===name);if(existing)added.push({...base,id:'moment-'+now+'-'+Math.random().toString(36).slice(2,8),ownerHandle:existing.ownerHandle||ownMomentOwner(),title:name,collection:name,cover:existing.cover||'',engagement:existing.engagement||readEngagement()})});
       if(!added.length){toast('Those Moments are no longer available');return}
       const next=[...moments,...added];if(!save(next))return;moments=next;render();closeModal();toast('Added to '+added.length+' Moment collection'+(added.length===1?'':'s')+' ✦');
     });
@@ -7636,10 +7641,9 @@ body{padding-bottom:88px!important}
     putPhoto($('profile-avatar'),data.photo,data.emoji);
     $('profile-post-count').textContent='0';
     $('profile-content').innerHTML='<div class="profile-empty"><span>✧</span><strong>No posts to show yet</strong><small>Shared posts from this profile will appear here.</small></div>';
-    // Visitor profiles must never inherit the signed-in user's Moments section.
-    const visitorMoments=page.querySelector('.moments-section');
-    if(visitorMoments){visitorMoments.hidden=true;visitorMoments.style.setProperty('display','none','important')}
+    // Keep the Moments section visible, but render only Moments owned by this profile.
     page.classList.add('socialink-visitor-profile');
+    window.__socialinkRenderMomentsForProfile?.();
     let back=page.querySelector('.visitor-profile-back');
     if(!back){back=document.createElement('button');back.type='button';back.className='visitor-profile-back';back.textContent='‹';back.setAttribute('aria-label','Back');page.querySelector('.profile-cover').append(back);back.addEventListener('click',restoreScreen)}
     const actions=page.querySelector('.profile-actions');
@@ -7672,6 +7676,7 @@ body{padding-bottom:88px!important}
     $('profile-name').textContent=data.name;$('profile-handle').textContent='@'+data.handle;$('profile-bio').textContent=data.bio;
     putPhoto($('profile-avatar'),data.photo);
     $('profile-content').innerHTML='<div class="profile-empty"><span>✧</span><strong>Your story starts here</strong><small>Your posts will appear here when you share them.</small></div>';
+    window.__socialinkRenderMomentsForProfile?.();
     document.body.classList.remove('socialink-profile-open');
     page.hidden=true;page.style.removeProperty('display');page.style.removeProperty('visibility');
     const name=returnScreen==='Messages'?'Messages':returnScreen==='Reels'?'Reels':'Home';
@@ -7688,6 +7693,7 @@ body{padding-bottom:88px!important}
     page.hidden=false;page.removeAttribute('hidden');
     page.style.setProperty('display','block','important');
     page.style.setProperty('visibility','visible','important');
+    window.__socialinkRenderMomentsForProfile?.();
     window.scrollTo(0,0);
   };
   function profileFrom(target){
