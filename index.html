@@ -1866,84 +1866,61 @@ body .thought-preview .note-public-stats b{display:none!important}
   const spotlightItems=()=>[...document.querySelectorAll('.spotlights .story[data-moment-id]')];
   window.socialinkAddPublishedSpotlightCard=function(item){
     const strip=document.querySelector('.spotlights');if(!strip||!item||!item.id)return;
+    const owner=String(item.ownerName||'').replace(/\\s+/g,' ').trim();
+    if(!owner)return;
     let story=strip.querySelector('[data-moment-id="'+item.id+'"]');
     if(!story){
-      story=document.createElement('div');story.className='story';story.hidden=true;
-      story.dataset.spotlightName=item.ownerName||'You';story.dataset.spotlightAvatar=item.ownerAvatar||'✦';story.dataset.momentId=item.id;
-      story.setAttribute('aria-hidden','true');strip.append(story);
+      const key=owner.toLowerCase().replace(/[.\\s]+$/g,'');
+      const first=key.split(' ')[0];
+      // Reuse the profile already shown in the Home header instead of
+      // creating a second, oversized Spotlight tile for the same person.
+      story=[...strip.querySelectorAll('.story:not([data-moment-id])')].find(candidate=>{
+        const label=String(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent||'').trim().toLowerCase().replace(/[.\\s]+$/g,'');
+        return label===key||label===first;
+      })||null;
+      if(!story){
+        story=document.createElement('div');
+        story.className='story';
+        story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name"></span>';
+        strip.append(story);
+      }
+      story.dataset.momentId=item.id;
     }
-    // Amara K and other visitor Spotlights belong in the shared Home Spotlight row.
-    // Keep the underlying item as the actual openable Spotlight record.
-    if(String(item.ownerName||'').trim().toLowerCase().replace(/[.\\s]+$/g,'')!=='you'){
-      story.hidden=false;
-      story.removeAttribute('aria-hidden');
-      story.dataset.spotlightName=item.ownerName||'Spotlight';
-      story.dataset.spotlightAvatar=item.ownerAvatar||'✦';
-      story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><i class="presence-dot" aria-label="Active now"></i></div><span class="story-name"></span>';
-      const portrait=story.querySelector('.portrait-inner');
-      const avatar=String(item.ownerAvatar||'✦');
+    story.hidden=false;
+    story.removeAttribute('aria-hidden');
+    story.dataset.spotlightName=owner;
+    story.dataset.spotlightAvatar=item.ownerAvatar||'✦';
+    // Preserve the existing profile portrait, name, oval frame and attached
+    // gold-star badge. Only fill a newly-created profile tile when necessary.
+    if(!story.querySelector('.portrait')){
+      story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name"></span>';
+    }
+    const portrait=story.querySelector('.portrait-inner');
+    if(portrait&&!portrait.hasChildNodes()&&!portrait.textContent.trim()){
       if(item.ownerPhoto){
-        const img=document.createElement('img');img.src=item.ownerPhoto;img.alt=item.ownerName||'Spotlight profile';
+        const img=document.createElement('img');img.src=item.ownerPhoto;img.alt=owner;
         img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';portrait.append(img);
-      }else portrait.textContent=avatar;
-      story.querySelector('.story-name').textContent=item.ownerName||'Spotlight';
-      story.setAttribute('role','button');story.setAttribute('tabindex','0');
-      story.setAttribute('aria-label','Open '+(item.ownerName||'user')+' Spotlight');
-      if(!story.dataset.openBound){
-        story.dataset.openBound='true';
-        const open=event=>{event.preventDefault();event.stopPropagation();const index=spotlightItems().findIndex(entry=>entry.dataset.momentId===item.id);if(index>=0)openSpotlight(index)};
-        story.addEventListener('click',open);
-        story.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event)}});
-      }
-      return;
+      }else portrait.textContent=item.ownerAvatar||'✦';
     }
-    // Show the creator's own active Spotlight as the first Home profile,
-    // while keeping the actual Spotlight record hidden from the profile grid.
-    let ownStory=strip.querySelector('.story[data-own-spotlight-preview]');
-    if(!ownStory){
-      ownStory=document.createElement('div');
-      ownStory.className='story';
-      ownStory.dataset.ownSpotlightPreview='true';
-      ownStory.innerHTML='<div class="portrait"><div class="portrait-inner">✦</div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open your Spotlight"></span></div><span class="story-name">You</span>';
-      strip.prepend(ownStory);
-    }
-    const profileAvatar=document.querySelector('#profile-screen #profile-avatar');
-    const ownPortrait=ownStory.querySelector('.portrait-inner');
-    if(profileAvatar&&ownPortrait){
-      const profileImage=profileAvatar.querySelector('img');
-      if(profileImage){
-        const image=document.createElement('img');
-        image.src=profileImage.src;image.alt='Your profile';
-        image.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';
-        ownPortrait.replaceChildren(image);
-      }else ownPortrait.textContent=profileAvatar.textContent.trim()||'✦';
-    }
-    const ownOpen=event=>{
-      event?.preventDefault?.();event?.stopPropagation?.();
-      const index=spotlightItems().findIndex(entry=>entry.dataset.momentId===item.id);
-      if(index>=0)openSpotlight(index);
-    };
-    const ownStar=ownStory.querySelector('.star');
-    if(ownStar){
-      ownStar.onclick=ownOpen;
-      if(!ownStar.dataset.bound){
-        ownStar.dataset.bound='true';
-        ownStar.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){ownStar.onclick?.(event)}});
+    const name=story.querySelector('.story-name');
+    if(name&&!name.textContent.trim())name.textContent=owner;
+    const star=story.querySelector('.star');
+    if(star){
+      star.style.display='grid';
+      star.setAttribute('role','button');star.setAttribute('tabindex','0');
+      star.setAttribute('aria-label','Open '+owner+' Spotlight');
+      const open=event=>{
+        event?.preventDefault?.();event?.stopPropagation?.();
+        const index=spotlightItems().findIndex(entry=>entry.dataset.momentId===item.id);
+        if(index>=0)openSpotlight(index);
+      };
+      star.onclick=open;
+      if(!star.dataset.spotlightOpenBound){
+        star.dataset.spotlightOpenBound='true';
+        star.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event)}});
       }
     }
-    const wrap=document.querySelector('#profile-screen .profile-avatar-wrap');
-    const badge=wrap?.querySelector('.profile-spotlight-star');
-    if(wrap&&badge){
-      wrap.classList.add('has-active-spotlight');
-      badge.textContent='★';badge.setAttribute('role','button');badge.setAttribute('tabindex','0');
-      badge.setAttribute('aria-label','Open your active Spotlight');badge.title='Open active Spotlight';
-      if(!badge.dataset.spotlightBound){
-        badge.dataset.spotlightBound='true';
-        const open=event=>{event?.preventDefault?.();event?.stopPropagation?.();openSpotlight(0)};
-        badge.addEventListener('click',open);
-        badge.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){open(event)}});
-      }
-    }
+    // Do not add a separate Spotlight card to visitor profiles or the nav dock.
   };
   try{const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]'),now=Date.now(),expired=saved.filter(entry=>entry&&entry.id&&entry.createdAt&&now-Number(entry.createdAt)>=86400000),active=saved.filter(entry=>!entry||!entry.createdAt||now-Number(entry.createdAt)<86400000);expired.forEach(entry=>['comments','reactions','replies','likes'].forEach(kind=>localStorage.removeItem('socialink-spotlight-'+entry.id+'-'+kind)));if(active.length!==saved.length)localStorage.setItem('socialink-spotlights-v1',JSON.stringify(active));active.slice().reverse().forEach(window.socialinkAddPublishedSpotlightCard)}catch(e){}
   // Seed a visible sample Spotlight for Amara K to test the chat handoff.
@@ -7000,9 +6977,10 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 #thread-panel .spotlight-chat-reply-text{font-size:13px;line-height:1.4;color:#F7FBFD;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <style id="socialink-home-visitor-spotlights-v1">
-/* Visitor Spotlights are visible alongside the other profile circles in Home. */
-.spotlights .story[data-moment-id]:not([data-spotlight-name="You"]){display:flex!important;visibility:visible!important;opacity:1!important}
-.spotlights .story[data-moment-id]:not([data-spotlight-name="You"])[hidden]{display:flex!important}
+/* Show the existing Home profile tile with its attached gold Spotlight star. */
+.spotlights .story[data-moment-id]{display:flex!important;visibility:visible!important;opacity:1!important}
+.spotlights .story[data-moment-id][hidden]{display:none!important}
+.spotlights .story[data-moment-id] .star{display:grid!important}
 </style>
 </body>
 </html>
@@ -7885,35 +7863,7 @@ body{padding-bottom:88px!important}
     // Keep the Moments section visible, but render only Moments owned by this profile.
     page.classList.add('socialink-visitor-profile');
     window.__socialinkRenderMomentsForProfile?.();
-    // Show this visitor's active Spotlight directly on their profile.
-    page.querySelector('.visitor-spotlight-card')?.remove();
-    const visitorName=String(data.name||'').trim().toLowerCase().replace(/[.✦\\s]+$/g,'');
-    let visitorSpotlights=[];
-    try{visitorSpotlights=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(_){}
-    const visitorSpotlight=visitorSpotlights.find(item=>item&&String(item.ownerName||'').trim().toLowerCase().replace(/[.✦\\s]+$/g,'')===visitorName);
-    if(visitorSpotlight){
-      const spotlightCard=document.createElement('button');
-      spotlightCard.type='button';spotlightCard.className='profile-spotlight-card visitor-spotlight-card';
-      spotlightCard.setAttribute('aria-label','Open '+data.name+' Spotlight');
-      const thumb=document.createElement('span');thumb.className='profile-spotlight-icon';
-      thumb.style.overflow='hidden';thumb.style.flex='0 0 42px';
-      if(visitorSpotlight.type==='image'&&visitorSpotlight.data){
-        const image=document.createElement('img');image.src=visitorSpotlight.data;image.alt='Spotlight preview';
-        image.style.cssText='width:100%;height:100%;object-fit:cover';thumb.append(image);
-      }else thumb.textContent='✦';
-      const copy=document.createElement('span');copy.innerHTML='<strong>Spotlight</strong><small>View '+data.name+'’s latest Spotlight</small>';
-      const arrow=document.createElement('span');arrow.className='profile-card-arrow';arrow.textContent='›';
-      spotlightCard.append(thumb,copy,arrow);
-      spotlightCard.addEventListener('click',()=>{
-        const cards=[...document.querySelectorAll('.spotlights .story[data-moment-id]')];
-        const index=cards.findIndex(card=>card.dataset.momentId===visitorSpotlight.id);
-        if(index>=0)window.openSpotlight(index);
-        else toast('This Spotlight is no longer available');
-      });
-      const momentsSection=page.querySelector('.moments-section');
-      page.insertBefore(spotlightCard,momentsSection||page.querySelector('.profile-tabs'));
-    }
-    let back=page.querySelector('.visitor-profile-back');
+    // Spotlight access stays on the gold star attached to the Home profile.\n    let back=page.querySelector('.visitor-profile-back');
     if(!back){back=document.createElement('button');back.type='button';back.className='visitor-profile-back';back.textContent='‹';back.setAttribute('aria-label','Back');page.querySelector('.profile-cover').append(back);back.addEventListener('click',restoreScreen)}
     const actions=page.querySelector('.profile-actions');
     let follow=page.querySelector('.visitor-follow-button');
