@@ -1954,6 +1954,15 @@ body .thought-preview .note-public-stats b{display:none!important}
         }
       }catch(e){}
     }
+    // Some profile tiles can retain a different/missing media ID after profile reuse.
+    // If the ID lookup misses, resolve this owner's newest published Spotlight.
+    if(!momentRecord){
+      try{
+        const ownerKey=String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+        const published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');
+        momentRecord=published.find(entry=>entry&&String(entry.ownerName||'').toLowerCase().replace(/[^a-z0-9]/g,'')===ownerKey)||null;
+      }catch(e){}
+    }
     // Keep the exact media record loaded by the viewer available to the chat reply preview.
     item.dataset.spotlightPreview=momentRecord?.type==='image'&&typeof momentRecord.data==='string'?momentRecord.data:(momentRecord?.poster||momentRecord?.thumbnail||momentRecord?.imageUrl||momentRecord?.mediaUrl||'');
     spotlightContent.replaceChildren();
@@ -2113,6 +2122,11 @@ body .thought-preview .note-public-stats b{display:none!important}
         const records=JSON.parse(localStorage.getItem(key)||'[]');
         record=records.find(entry=>entry&&[entry.id,entry.momentId,entry.spotlightId].some(value=>value&&ids.includes(String(value))))||null;
         if(record)break;
+      }
+      if(!record){
+        const ownerKey=String(ownerText||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+        const published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');
+        record=published.find(entry=>entry&&String(entry.ownerName||'').toLowerCase().replace(/[^a-z0-9]/g,'')===ownerKey)||null;
       }
     }catch(e){}
     // The profile tile is only an entry point; the actual Spotlight media
