@@ -2840,34 +2840,49 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!name)return;
     activeThread=name;
     window.__socialinkActiveThread=name;
+
+    // Close Search before opening the conversation so its full-screen layer
+    // cannot sit above and hide the private chat.
+    const searchScreen=document.getElementById('socialink-search-screen');
+    if(searchScreen){
+      searchScreen.classList.remove('open');
+      searchScreen.setAttribute('aria-hidden','true');
+    }
+    document.body.classList.remove('socialink-search-open');
+
     const panel=document.getElementById('thread-panel');
     const title=document.getElementById('thread-title');
     const avatar=document.getElementById('thread-avatar');
+    if(!panel)return;
     if(title)title.textContent=name;
     if(avatar)avatar.textContent=chatAvatars[name]||'✦';
-    // The private chat is a body-level portal so it can cover the app screens.
-    // Re-assert that placement and visibility every time a conversation opens.
-    if(panel&&panel.parentElement!==document.body)document.body.appendChild(panel);
+
+    // Keep the one existing chat panel as the topmost full-screen surface.
+    if(panel.parentElement!==document.body)document.body.appendChild(panel);
     showMessagePanel('thread-panel');
-    if(panel){
-      panel.hidden=false;
-      panel.removeAttribute('hidden');
-      panel.classList.add('active');
-      panel.setAttribute('aria-hidden','false');
-      panel.style.setProperty('display','flex','important');
-      panel.style.setProperty('visibility','visible','important');
-      panel.style.setProperty('position','fixed','important');
-      panel.style.setProperty('inset','0','important');
-      panel.style.setProperty('z-index','2147483000','important');
-    }
+    panel.hidden=false;
+    panel.removeAttribute('hidden');
+    panel.classList.add('active');
+    panel.setAttribute('aria-hidden','false');
+    panel.style.setProperty('display','flex','important');
+    panel.style.setProperty('visibility','visible','important');
+    panel.style.setProperty('position','fixed','important');
+    panel.style.setProperty('inset','0','important');
+    panel.style.setProperty('z-index','2147483647','important');
+
     try{drawThread();}
     catch(error){
       console.error('Socialink chat render failed:',error);
       const box=document.getElementById('thread-messages');
-      if(box){box.replaceChildren();const notice=document.createElement('p');notice.className='empty-state';notice.textContent='This conversation could not be loaded. Please go back and try again.';box.append(notice);}
+      if(box){
+        box.replaceChildren();
+        const notice=document.createElement('p');
+        notice.className='empty-state';
+        notice.textContent='This conversation could not be loaded. Please go back and try again.';
+        box.append(notice);
+      }
     }
   }
-
   window.__socialinkOpenThread=openThread;  let replyTarget=null;
   const reactionChoices=['❤️','😂','🔥','😍','👏','✨'];
   let editingMessageIndex=null,meaningSelectionMode=false;
@@ -6512,7 +6527,7 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 #thread-panel.active{
   position:fixed!important;
   inset:0!important;
-  z-index:2147483000!important;
+  z-index:2147483647!important;
   display:flex!important;
   flex-direction:column!important;
   width:100vw!important;
