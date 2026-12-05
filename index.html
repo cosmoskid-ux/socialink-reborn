@@ -6619,19 +6619,10 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
       ['display','visibility','position','inset','z-index'].forEach(property=>thread.style.removeProperty(property));
     }
 
-    const messagesNav=document.querySelector('.bottom-nav .nav-item[data-screen="Messages"]');
-    messagesNav?.click();
-    const inbox=document.getElementById('inbox-panel');
-    if(typeof window.__socialinkNavigateMessages==='function'){
-      window.__socialinkNavigateMessages('inbox-panel');
-    }else if(inbox){
-      inbox.classList.add('active');
-      inbox.hidden=false;
-      inbox.setAttribute('aria-hidden','false');
+    // Restore the visitor profile that launched this conversation.
+    if(typeof window.__socialinkReturnToVisitorProfile==='function'){
+      window.__socialinkReturnToVisitorProfile();
     }
-    const heading=document.querySelector('#messages-screen .inbox-title');
-    if(heading)heading.hidden=false;
-    try{history.replaceState({socialinkPanel:'inbox-panel'},'');}catch(error){}
   },true);
 })();
 </script>
@@ -7653,7 +7644,7 @@ body{padding-bottom:88px!important}
     })}
     let list=[];try{list=JSON.parse(localStorage.getItem('socialink-following')||'[]')}catch(_){}
     const following=list.includes(data.name.toLowerCase());follow.classList.toggle('following',following);follow.textContent=following?'Following':'Follow';
-    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen(true);if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});actions.append(message)}
+    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});actions.append(message)}
     function syncVisitorMessageButton(isFollowing){message.hidden=!isFollowing}
     syncVisitorMessageButton(following);
     $('profile-share').hidden=false;
@@ -7682,6 +7673,16 @@ body{padding-bottom:88px!important}
   }
   // Reset visitor details before My Page is opened from the navigation dock.
   window.__socialinkRestoreOwnProfile=()=>restoreScreen(true);
+  // Return from a private chat to the exact visitor profile that opened it.
+  window.__socialinkReturnToVisitorProfile=()=>{
+    document.body.classList.remove('si-private-chat-open','socialink-search-open');
+    document.body.classList.add('socialink-profile-open');
+    page.classList.add('socialink-visitor-profile');
+    page.hidden=false;page.removeAttribute('hidden');
+    page.style.setProperty('display','block','important');
+    page.style.setProperty('visibility','visible','important');
+    window.scrollTo(0,0);
+  };
   function profileFrom(target){
     let name='',emoji='',photo='',handle='',bio='';
     const post=target.closest('.post,.post-card');
