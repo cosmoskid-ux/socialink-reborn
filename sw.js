@@ -1,4 +1,4 @@
-const CACHE_NAME='socialink-shell-v35';
+const CACHE_NAME='socialink-shell-v36';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./creative-studios.js','./reel-studio.js'];
 
 self.addEventListener('install',event=>{
@@ -15,7 +15,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
   if(request.mode==='navigate'){
-    event.respondWith(fetch(request).then(response=>{
+    event.respondWith(fetch(request,{cache:'no-store'}).then(response=>{
       const copy=response.clone();
       caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy));
       return response;
