@@ -2090,7 +2090,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!owner||owner==='You'){spotlightReplyStatus.textContent='This is your own Spotlight';return}
     const id=story.dataset.momentId||story.dataset.spotlightId||story.id||('index-'+spotlightIndex);
     let record=null;try{record=(JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')).find(entry=>entry.id===id)||null;if(!record)record=(JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')).find(entry=>entry.id===id)||null}catch(e){}
-    const preview=record?.type==='image'?record.data:(story.dataset.previewUrl||'');
+    const preview=record?.type==='image'&&record.data?record.data:(record?.poster||record?.thumbnail||story.dataset.previewUrl||story.dataset.imageUrl||'');
     const chats=window.__socialinkChats||(window.__socialinkChats={});
     const thread=chats[owner]||(chats[owner]=[]);
     thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
@@ -3040,7 +3040,15 @@ body .thought-preview .note-public-stats b{display:none!important}
     else if(replyTarget)preview.querySelector('.reply-preview-copy').textContent='Replying to '+(replyTarget.mine?'yourself':activeThread)+': '+replyTarget.text;
   }
   function drawThread(){
-    const box=document.getElementById('thread-messages'),items=chats[activeThread]||[];
+    const box=document.getElementById('thread-messages'),items=chats[activeThread]||(chats[activeThread]=[]);
+    // Discard empty placeholder records left by earlier Spotlight/chat interactions.
+    // Keep every message that has text, media, or another visible message payload.
+    for(let i=items.length-1;i>=0;i--){
+      const item=items[i];
+      if(!item) { items.splice(i,1); continue; }
+      const hasPayload=!!(item.spotlightActivity||String(item.text||'').trim()||item.imageUrl||item.drawUrl||item.gifUrl||item.audioUrl||item.videoUrl||item.mediaUrl||item.fileUrl||item.translation||item.meaningResult||item.reaction||item.sharedPost||item.forwarded||item.sticker||item.contact||item.location||item.link);
+      if(!hasPayload)items.splice(i,1);
+    }
     let pinnedBar=document.getElementById('pinned-message-banner');
     if(!pinnedBar){pinnedBar=document.createElement('div');pinnedBar.id='pinned-message-banner';pinnedBar.className='pinned-message-banner';box.parentElement.insertBefore(pinnedBar,box)}
     const pinned=items.find(message=>message.pinned);
