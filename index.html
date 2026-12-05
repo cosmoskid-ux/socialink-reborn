@@ -6775,10 +6775,24 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 }
 </style>
 
-<style id="socialink-search-tab-refinement-v1">
-/* Keep the active category clear without the gold rectangular accent. */
-#socialink-search-screen .si-search-tab[aria-selected="true"]:after{display:none!important}
-#socialink-search-screen .si-search-tab[aria-selected="true"]{color:#F7FBFD!important}
+
+<style id="socialink-search-field-cleanup-v1">
+/* Remove the rectangular outline around the Search input while keeping its dark field. */
+#socialink-search-screen .si-search-field{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:#151020!important;
+}
+#socialink-search-screen .si-search-field:focus-within{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#socialink-search-screen .si-search-field input:focus{
+  outline:0!important;
+  box-shadow:none!important;
+}
 </style>
 </body>
 </html>
