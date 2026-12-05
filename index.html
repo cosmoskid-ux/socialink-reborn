@@ -2833,6 +2833,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(backdrop&&!backdrop.hidden){if(typeof closeModals==='function')closeModals();else{backdrop.hidden=true;if(preview)preview.hidden=true;if(compose)compose.hidden=true;}return;}
     const destination=event.state&&messagePanels.includes(event.state.socialinkPanel)?event.state.socialinkPanel:'inbox-panel';showMessagePanel(destination,true);
   });
+  const chatAvatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
   const chats={'Amara K.':[{text:'Hey! How are you? ✨',mine:false}],'Jayden M.':[{text:'Did you see my new Reel? 🪐',mine:false}],'Nia W.':[{text:'Thanks for your message 💜',mine:false}],'Leo R.':[{text:'Hey, are you around?',mine:false}],'Zuri A.':[{text:'Hello! ✨',mine:false}]};
   window.__socialinkChats=chats;
   function openThread(name){
@@ -2843,8 +2844,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const title=document.getElementById('thread-title');
     const avatar=document.getElementById('thread-avatar');
     if(title)title.textContent=name;
-    const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
-    if(avatar)avatar.textContent=avatars[name]||'✦';
+    if(avatar)avatar.textContent=chatAvatars[name]||'✦';
     // Reveal the original conversation panel before rendering its contents.
     // This keeps the chat navigation usable even if a message renderer hits an error.
     showMessagePanel('thread-panel');
@@ -2940,7 +2940,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       'Zuri A.':{avatar:'✨',bio:'Socialink connection'}
     };
     if(items.length<20){
-      const profile=firstConversationProfiles[activeThread]||{avatar:avatars[activeThread]||'✦',bio:'Socialink connection'};
+      const profile=firstConversationProfiles[activeThread]||{avatar:chatAvatars[activeThread]||'✦',bio:'Socialink connection'};
       const intro=document.createElement('section');
       intro.className='chat-first-conversation';
       intro.setAttribute('aria-label','First conversation profile');
@@ -2960,7 +2960,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!items.length){const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Start a conversation with '+activeThread+' ✨';box.append(empty)}
     items.forEach((item,index)=>{
       const line=document.createElement('div');line.className='message-line'+(item.mine?' mine':'');line.dataset.messageIndex=index;
-      if(!item.mine){const avatar=document.createElement('span');avatar.className='message-mini-avatar';avatar.textContent=avatars[activeThread]||'✦';avatar.setAttribute('aria-label',activeThread+' profile');line.append(avatar)}
+      if(!item.mine){const avatar=document.createElement('span');avatar.className='message-mini-avatar';avatar.textContent=chatAvatars[activeThread]||'✦';avatar.setAttribute('aria-label',activeThread+' profile');line.append(avatar)}
       const content=document.createElement('div');content.className='message-content';
       if(item.replyTo){const quote=document.createElement('div');quote.className='message-reply-quote';quote.textContent='↩ '+item.replyTo;content.append(quote)}
       const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}if(item.imageUrl||item.drawUrl){bubble.classList.add('gif-message');const media=document.createElement('img');media.src=item.imageUrl||item.drawUrl;media.alt=item.drawUrl?'Drawing':'Photo cut-out';bubble.append(media)}else if(item.gifUrl){bubble.classList.add('gif-message');const gif=document.createElement('img');gif.src=item.gifUrl;gif.alt='Sent GIF';gif.loading='lazy';bubble.append(gif);const label=document.createElement('small');label.textContent='GIF';bubble.append(label)}else if(item.audioUrl){
@@ -3948,6 +3948,7 @@ body.socialink-profile-open #profile-screen{
       ?event.target.closest('.nav-item[data-screen="Your Page"]'):null;
     if(!button)return;
     event.preventDefault();
+    window.__socialinkRestoreOwnProfile?.();
     document.body.classList.add('socialink-profile-open');
     document.querySelectorAll('.nav-item').forEach(item=>{
       item.classList.toggle('active',item===button);
@@ -7568,6 +7569,8 @@ body{padding-bottom:88px!important}
     const nav=document.querySelector('.bottom-nav .nav-item[data-screen="'+(name==='Home'?'Home':name)+'"]');
     if(!skipNavigation)nav?.click();
   }
+  // Reset visitor details before My Page is opened from the navigation dock.
+  window.__socialinkRestoreOwnProfile=()=>restoreScreen(true);
   function profileFrom(target){
     let name='',emoji='',photo='',handle='',bio='';
     const post=target.closest('.post,.post-card');
