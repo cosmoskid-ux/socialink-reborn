@@ -1946,6 +1946,8 @@ body .thought-preview .note-public-stats b{display:none!important}
     const item=items[spotlightIndex],name=item.dataset.spotlightName||item.querySelector('.story-name')?.textContent||'You',avatar=item.dataset.spotlightAvatar||item.querySelector('.portrait-inner')?.textContent||'✦';
     let momentRecord=null;
     if(item.dataset.momentId){try{momentRecord=(JSON.parse(localStorage.getItem('socialink-moments-v1')||'[]')).find(entry=>entry.id===item.dataset.momentId)||null;if(!momentRecord)momentRecord=(JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')).find(entry=>entry.id===item.dataset.momentId)||null}catch(e){}}
+    // Keep the exact media record loaded by the viewer available to the chat reply preview.
+    story.dataset.spotlightPreview=momentRecord?.type==='image'&&typeof momentRecord.data==='string'?momentRecord.data:(momentRecord?.poster||momentRecord?.thumbnail||'');
     spotlightContent.replaceChildren();
     if(momentRecord?.type==='image'&&momentRecord.data){
       const img=document.createElement('img');img.src=momentRecord.data;img.alt=momentRecord.title||'Moment';img.style.cssText='width:100%;height:100%;object-fit:contain';spotlightContent.append(img);
@@ -2108,7 +2110,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     // The profile tile is only an entry point; the actual Spotlight media
     // lives in the opened viewer. Prefer that rendered source, then the saved record.
     const mediaNode=spotlightContent?.querySelector('img,video')||story.querySelector('img,video');
-    const preview=(mediaNode?.currentSrc||mediaNode?.src||mediaNode?.poster||'')||
+    const preview=(story.dataset.spotlightPreview||mediaNode?.currentSrc||mediaNode?.src||mediaNode?.poster||'')||
       (record?.type==='image'&&typeof record.data==='string'?record.data:'')||
       (record?.type==='video'?(record.poster||record.thumbnail||''):'')||
       record?.poster||record?.thumbnail||record?.imageUrl||record?.mediaUrl||
