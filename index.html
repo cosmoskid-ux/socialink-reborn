@@ -7610,7 +7610,14 @@ body{padding-bottom:88px!important}
   const own=()=>{
     let saved={};try{saved=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
     const photo=isMomentCoverPhoto(saved.photo)?'':(saved.photo||'');
-    return {name:saved.name||$('profile-name').textContent||'Your Name',handle:saved.handle||$('profile-handle').textContent.replace(/^@/,''),bio:saved.bio||$('profile-bio').textContent,photo,isOwn:true};
+    // Never read the live profile DOM here: it may currently contain another user's visitor profile.
+    return {
+      name:saved.name||'Your Name',
+      handle:(saved.handle||'youruniverse').replace(/^@/,''),
+      bio:saved.bio||'Write a little something about yourself and let your universe speak. ✨',
+      photo,
+      isOwn:true
+    };
   };
   let current=own(),returnScreen='Home';
   const clean=v=>(v||'').replace(/\s+/g,' ').trim();
