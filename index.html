@@ -1829,17 +1829,28 @@ body .thought-preview .note-public-stats b{display:none!important}
 <div class="spotlight-viewer" id="spotlight-viewer" aria-hidden="true">
   <button class="spotlight-close" id="spotlight-close" aria-label="Exit Spotlight">←</button>
   <div class="spotlight-progress"><span></span></div>
-  <div class="spotlight-viewer-content" id="spotlight-viewer-content"></div>
   <div class="spotlight-viewer-bottom"><div id="spotlight-viewer-user"></div></div>
+  <div class="spotlight-viewer-content" id="spotlight-viewer-content"></div>
+  <div class="spotlight-floating-comments" id="spotlight-floating-comments" aria-live="polite"></div>
   <div class="spotlight-social">
-    
-    <button type="button" class="spotlight-comments-toggle" id="spotlight-comments-toggle">💬 Comments <span id="spotlight-comment-count">0</span></button>
-    <div class="spotlight-comments" id="spotlight-comments">
-      <div class="spotlight-comment-list" id="spotlight-comment-list"></div>
-      <form class="spotlight-compose" id="spotlight-comment-form"><input id="spotlight-comment-input" maxlength="240" placeholder="Add a comment..." aria-label="Add a Spotlight comment"><button type="submit">Post</button></form>
+    <div class="spotlight-control-row">
+      <button type="button" class="spotlight-comments-toggle" id="spotlight-comments-toggle" aria-label="Open comments">▤ <span id="spotlight-comment-count">0</span></button>
+      <button type="button" class="spotlight-emoji-add" id="spotlight-emoji-add" aria-label="Open emoji reactions" aria-expanded="false">☺</button>
+      <form class="spotlight-reply-compose" id="spotlight-reply-form">
+        <input id="spotlight-reply-input" type="text" inputmode="text" maxlength="240" placeholder="Reply to Spotlight..." aria-label="Reply to this Spotlight">
+        <button type="submit" aria-label="Send reply">➤</button>
+      </form>
+      <button class="spotlight-reply-like" id="spotlight-reply-like" type="button" aria-label="Like this Spotlight">♡</button>
     </div>
-    <form class="spotlight-compose spotlight-reply-compose" id="spotlight-reply-form"><button class="spotlight-reply-like" id="spotlight-reply-like" type="button" aria-label="Like this Spotlight">♥</button><input id="spotlight-reply-input" type="text" inputmode="text" maxlength="240" placeholder="Reply to this Spotlight..." aria-label="Reply to this Spotlight"><button class="spotlight-emoji-add" id="spotlight-emoji-add" type="button" aria-label="Open emoji reactions" aria-expanded="false">+</button><button type="submit">Send</button></form><div class="spotlight-emoji-picker" id="spotlight-emoji-picker" aria-label="Choose a reaction" hidden><button type="button">❤️</button><button type="button">😍</button><button type="button">🥰</button><button type="button">😂</button><button type="button">🤣</button><button type="button">😭</button><button type="button">🥹</button><button type="button">😮</button><button type="button">😎</button><button type="button">🤔</button><button type="button">👏</button><button type="button">🙌</button><button type="button">🔥</button><button type="button">💯</button><button type="button">✨</button><button type="button">⭐</button><button type="button">💖</button><button type="button">💕</button><button type="button">💗</button><button type="button">😘</button><button type="button">🤩</button><button type="button">😋</button><button type="button">🤗</button><button type="button">🙏</button><button type="button">👍</button><button type="button">👎</button><button type="button">💀</button><button type="button">🎉</button><button type="button">🥳</button><button type="button">🤝</button><button type="button">💔</button><button type="button">❤️‍🔥</button><button type="button">🌹</button><button type="button">🫶</button><button type="button">😡</button><button type="button">🥱</button></div>
+    <div class="spotlight-emoji-picker" id="spotlight-emoji-picker" aria-label="Choose a reaction" hidden><button type="button">❤️</button><button type="button">😍</button><button type="button">🥰</button><button type="button">😂</button><button type="button">🤣</button><button type="button">😭</button><button type="button">🥹</button><button type="button">😮</button><button type="button">😎</button><button type="button">🤔</button><button type="button">👏</button><button type="button">🙌</button><button type="button">🔥</button><button type="button">💯</button><button type="button">✨</button><button type="button">⭐</button><button type="button">💖</button><button type="button">💕</button><button type="button">💗</button><button type="button">😘</button><button type="button">🤩</button><button type="button">😋</button><button type="button">🤗</button><button type="button">🙏</button><button type="button">👍</button><button type="button">👎</button><button type="button">💀</button><button type="button">🎉</button><button type="button">🥳</button><button type="button">🤝</button><button type="button">💔</button><button type="button">❤️‍🔥</button><button type="button">🌹</button><button type="button">🫶</button><button type="button">😡</button><button type="button">🥱</button></div>
     <div class="spotlight-reply-status" id="spotlight-reply-status" aria-live="polite"></div>
+  </div>
+  <div class="spotlight-comments" id="spotlight-comments" aria-label="Spotlight comments">
+    <div class="spotlight-comments-sheet">
+      <div class="spotlight-comments-sheet-head"><span class="spotlight-sheet-handle"></span><strong>Comments <span id="spotlight-sheet-comment-count">0</span></strong><button type="button" id="spotlight-comments-close" aria-label="Close comments">×</button></div>
+      <div class="spotlight-comment-list" id="spotlight-comment-list"></div>
+      <form class="spotlight-compose" id="spotlight-comment-form"><input id="spotlight-comment-input" maxlength="240" placeholder="Add a comment..." aria-label="Add a Spotlight comment"><button type="submit" aria-label="Post comment">➤</button></form>
+    </div>
   </div>
   <button class="spotlight-prev" id="spotlight-prev" aria-label="Previous Spotlight">‹</button>
   <button class="spotlight-next" id="spotlight-next" aria-label="Next Spotlight">›</button>
@@ -1938,7 +1949,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       });
       (momentRecord.stickerLayers||[]).forEach(layer=>{const sticker=document.createElement('div');sticker.textContent=layer.emoji||'';sticker.style.cssText='position:absolute;left:'+(layer.x??50)+'%;top:'+(layer.y??50)+'%;transform:translate(-50%,-50%) scale('+(Number(layer.scale)||1)+') rotate('+(Number(layer.rotation)||0)+'deg);z-index:4;font-size:42px;pointer-events:none';spotlightContent.append(sticker)});
     }
-    spotlightUser.replaceChildren();const owner=document.createElement('strong');owner.className='spotlight-owner-name';owner.textContent=name;spotlightUser.append(owner);
+    spotlightUser.replaceChildren();const ownerAvatar=document.createElement('span');ownerAvatar.className='spotlight-owner-avatar';ownerAvatar.textContent=avatar||'✦';const owner=document.createElement('strong');owner.className='spotlight-owner-name';owner.textContent=name;spotlightUser.append(ownerAvatar,owner);
     const engagement=momentRecord?.engagement||{likes:true,comments:true,reactions:true};
     document.getElementById('spotlight-comments-toggle').hidden=engagement.comments===false;
     document.getElementById('spotlight-comment-form').hidden=engagement.comments===false;
@@ -1984,6 +1995,15 @@ body .thought-preview .note-public-stats b{display:none!important}
   const spotlightStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(e){return fallback}};
   const spotlightSave=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}};
   function spotlightKey(suffix){const item=spotlightItems()[spotlightIndex];return 'socialink-spotlight-'+spotlightIndex+'-'+suffix}
+  function showSpotlightFloatingComment(comment){
+    const layer=document.getElementById('spotlight-floating-comments');if(!layer||!comment)return;
+    const row=document.createElement('div');row.className='spotlight-floating-comment';
+    const avatar=document.createElement('span');avatar.className='spotlight-owner-avatar';avatar.textContent=({'Amara K.':'🌙','Nia W.':'🦋','Jayden M.':'🪐','Leo R.':'🌠','You':'✦'}[comment.name]||String(comment.name||'?').trim().slice(0,1).toUpperCase()||'✦');
+    const text=document.createElement('span');text.className='spotlight-floating-comment-text';text.textContent=comment.text||'';
+    row.append(avatar,text);row.style.setProperty('--comment-shift',Math.round(Math.random()*34)+'px');layer.append(row);
+    while(layer.children.length>5)layer.firstElementChild.remove();
+    row.addEventListener('animationend',()=>row.remove(),{once:true});
+  }
   function renderSpotlightSocial(){
     const reactions=spotlightStore(spotlightKey('reactions'),{});
     document.querySelectorAll('#spotlight-reactions button').forEach(btn=>{
@@ -1993,7 +2013,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
     const comments=spotlightStore(spotlightKey('comments'),[]);
     spotlightCommentCount.textContent=comments.length;
-    spotlightCommentList.innerHTML=comments.length?comments.map(item=>'<div class="spotlight-comment-item"><strong>'+escapeComment(item.name)+'</strong>'+escapeComment(item.text)+'</div>').join(''):'<div class="spotlight-comment-item">No comments yet. Start the conversation ✨</div>';
+    const avatarForComment=name=>({'Amara K.':'🌙','Nia W.':'🦋','Jayden M.':'🪐','Leo R.':'🌠','You':'✦'}[name]||String(name||'?').trim().slice(0,1).toUpperCase()||'✦');
+    spotlightCommentList.innerHTML=comments.length?comments.map((item,index)=>'<div class="spotlight-comment-item"><span class="spotlight-comment-avatar">'+avatarForComment(item.name)+'</span><div class="spotlight-comment-body"><strong>'+escapeComment(item.name)+'</strong><span class="spotlight-comment-text">'+escapeComment(item.text)+'</span><button type="button" class="spotlight-comment-reply" data-comment-reply="'+index+'">Reply</button></div></div>').join(''):'<div class="spotlight-comment-item"><span class="spotlight-comment-avatar">✦</span><div class="spotlight-comment-body"><strong>No comments yet</strong><span class="spotlight-comment-text">Start the conversation ✨</span></div></div>';
+    const sheetCount=document.getElementById('spotlight-sheet-comment-count');if(sheetCount)sheetCount.textContent=comments.length;
     spotlightReplyStatus.textContent='';
     spotlightCommentsPanel.classList.remove('open');
   }
@@ -2002,13 +2024,20 @@ body .thought-preview .note-public-stats b{display:none!important}
     const entry=data[emoji]||{count:0,selected:false};
     entry.count=Math.max(0,entry.count+(entry.selected?-1:1));entry.selected=!entry.selected;data[emoji]=entry;spotlightSave(key,data);renderSpotlightSocial();
   }));
+  document.getElementById('spotlight-comments-close').addEventListener('click',()=>spotlightCommentsPanel.classList.remove('open'));
+  spotlightCommentList.addEventListener('click',event=>{
+    const button=event.target.closest('[data-comment-reply]');if(!button)return;
+    const comments=spotlightStore(spotlightKey('comments'),[]),item=comments[Number(button.dataset.commentReply)];
+    if(!item)return;
+    const input=document.getElementById('spotlight-comment-input');input.value='@'+item.name+' ';input.focus();
+  });
   document.getElementById('spotlight-comments-toggle').addEventListener('click',()=>{
     spotlightCommentsPanel.classList.toggle('open');
     if(spotlightCommentsPanel.classList.contains('open'))document.getElementById('spotlight-comment-input').focus();
   });
   document.getElementById('spotlight-comment-form').addEventListener('submit',event=>{
     event.preventDefault();const input=document.getElementById('spotlight-comment-input'),value=input.value.trim();if(!value)return;
-    const key=spotlightKey('comments'),comments=spotlightStore(key,[]);comments.push({name:'You',text:value});spotlightSave(key,comments);input.value='';renderSpotlightSocial();spotlightCommentsPanel.classList.add('open');
+    const key=spotlightKey('comments'),comments=spotlightStore(key,[]);const added={name:'You',text:value};comments.push(added);spotlightSave(key,comments);input.value='';renderSpotlightSocial();showSpotlightFloatingComment(added);spotlightCommentsPanel.classList.add('open');
     spotlightCommentList.scrollTop=spotlightCommentList.scrollHeight;
   });
   document.getElementById('spotlight-reply-form').addEventListener('submit',event=>{
@@ -6794,6 +6823,60 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
   box-shadow:none!important;
 }
 </style>
+
+<style id="socialink-spotlight-approved-layout-v1">
+.spotlight-viewer{padding:0!important;justify-content:flex-start!important;align-items:stretch!important;overflow:hidden!important;background:#050b24!important}
+.spotlight-close{top:calc(env(safe-area-inset-top,0px) + 8px)!important;right:12px!important;left:auto!important;z-index:10005!important;width:38px;height:38px;font-size:30px!important;background:rgba(7,12,31,.42)!important;border-radius:50%!important}
+.spotlight-progress{top:env(safe-area-inset-top,0px)!important;left:0!important;right:0!important;height:2px!important;z-index:10004!important}
+.spotlight-viewer-bottom{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 13px)!important;left:14px!important;right:58px!important;width:auto!important;padding:0!important;z-index:10003!important;justify-content:flex-start!important;pointer-events:none}
+#spotlight-viewer-user{display:flex;align-items:center;gap:9px;min-height:38px}
+.spotlight-owner-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#5b477f,#171b35);border:1px solid rgba(255,255,255,.65);font-size:17px;box-shadow:0 2px 10px #0008}
+.spotlight-owner-name{font-size:13px;font-weight:850;text-shadow:0 1px 8px #000!important}
+.spotlight-viewer-content{position:relative!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;flex:1 1 auto!important;margin:0!important;border-radius:0!important;overflow:hidden!important;background:#07112b!important}
+.spotlight-viewer-content>img,.spotlight-viewer-content>video{width:100%!important;height:100%!important;object-fit:cover!important}
+.spotlight-placeholder{width:100%;height:100%;background:radial-gradient(ellipse at 50% 35%,#152448 0%,#0b1734 56%,#050b24 100%)}
+.spotlight-social{position:absolute!important;left:0!important;right:0!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;width:100%!important;max-height:none!important;overflow:visible!important;padding:8px 12px!important;z-index:10002!important;background:linear-gradient(180deg,transparent,rgba(5,11,36,.58) 20%,rgba(5,11,36,.9))!important}
+.spotlight-control-row{display:grid;grid-template-columns:42px 42px minmax(80px,1fr) 42px;gap:10px;align-items:center;width:100%}
+.spotlight-comments-toggle,.spotlight-emoji-add,.spotlight-reply-like{height:42px;width:42px;min-width:42px;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.10)!important;color:#F7FBFD!important;display:grid;place-items:center;font-size:22px;padding:0!important}
+.spotlight-reply-like{font-size:25px!important}
+.spotlight-reply-like.liked{color:#ff78b5!important}
+.spotlight-reply-compose{min-width:0!important;width:100%;height:42px;display:flex;align-items:center;gap:5px;margin:0!important;padding:0 5px 0 14px!important;border:1px solid rgba(235,241,255,.35)!important;border-radius:999px!important;background:rgba(220,231,255,.13)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 5px 18px rgba(0,0,0,.16)}
+.spotlight-reply-compose input{min-width:0!important;flex:1!important;width:100%!important;height:38px!important;border:0!important;outline:0!important;background:transparent!important;color:#F7FBFD!important;padding:0 4px!important;font-size:12px!important}
+.spotlight-reply-compose input::placeholder{color:rgba(247,251,253,.72)!important}
+.spotlight-reply-compose>button{width:32px;height:32px;flex:0 0 32px;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.13)!important;color:#F7FBFD!important;font-size:17px!important;padding:0!important}
+.spotlight-reply-status{min-height:0!important;font-size:10px!important;text-align:center}
+.spotlight-emoji-picker{position:absolute!important;left:58px;bottom:58px;z-index:10010!important;max-width:calc(100vw - 76px);max-height:34vh;overflow:auto;padding:10px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:18px!important;background:rgba(15,19,42,.97)!important;box-shadow:0 12px 35px #0009!important}
+.spotlight-emoji-picker[hidden]{display:none!important}
+.spotlight-emoji-picker button{width:36px;height:36px;border:0!important;background:transparent!important;font-size:20px}
+.spotlight-floating-comments{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);width:min(62%,290px);height:36%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:9px;overflow:hidden;pointer-events:none;z-index:10001}
+.spotlight-floating-comment{display:flex;align-items:center;gap:7px;max-width:100%;font-size:12px;font-weight:650;color:#fff;text-shadow:0 1px 5px #000,0 0 8px #000;animation:spotlightCommentRise 5.2s ease-out forwards}
+.spotlight-floating-comment .spotlight-owner-avatar{width:22px;height:22px;flex-basis:22px;font-size:12px;border-color:rgba(255,255,255,.75)}
+.spotlight-floating-comment-text{min-width:0;overflow-wrap:anywhere}
+@keyframes spotlightCommentRise{0%{opacity:0;transform:translate3d(var(--comment-shift,0px),18px,0)}12%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translate3d(var(--comment-shift,0px),-130px,0)}}
+.spotlight-comments{display:none!important;position:absolute!important;inset:0!important;z-index:10020!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;background:rgba(0,0,0,.42)!important;backdrop-filter:blur(2px)}
+.spotlight-comments.open{display:flex!important;animation:spotlightSheetFade .2s ease-out}
+@keyframes spotlightSheetFade{from{opacity:0}to{opacity:1}}
+.spotlight-comments-sheet{width:100%;max-width:480px;height:min(72dvh,650px);display:flex;flex-direction:column;gap:12px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,.12);border-bottom:0;background:rgba(12,18,42,.98);box-shadow:0 -12px 45px rgba(0,0,0,.36);animation:spotlightSheetUp .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes spotlightSheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.spotlight-comments-sheet-head{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;font-size:14px}
+.spotlight-sheet-handle{position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:9px;background:rgba(255,255,255,.35)}
+.spotlight-comments-sheet-head strong{font-size:14px}
+#spotlight-comments-close{position:absolute;right:0;top:1px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);font-size:24px}
+.spotlight-comment-list{display:flex!important;flex:1;flex-direction:column;gap:15px!important;max-height:none!important;overflow:auto!important;padding:8px 2px 12px!important}
+.spotlight-comment-item{display:flex;align-items:flex-start;gap:10px;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;font-size:12px!important}
+.spotlight-comment-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#544478,#1a2442);border:1px solid rgba(255,255,255,.16);font-size:17px}
+.spotlight-comment-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.spotlight-comment-item strong{display:block;font-size:12px;margin:0!important}
+.spotlight-comment-item .spotlight-comment-text{font-size:12px;line-height:1.4;color:#e8edf8}
+.spotlight-comment-item .spotlight-comment-reply{align-self:flex-start;border:0;background:transparent;color:#aebbd7;font-size:10px;padding:3px 0}
+.spotlight-compose{display:flex;gap:8px;margin:0!important;align-items:center}
+.spotlight-compose input{min-width:0;flex:1;height:42px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.07);color:#fff;padding:0 14px;font-size:12px}
+.spotlight-compose>button{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#F7FBFD;font-size:18px}
+.spotlight-prev,.spotlight-next{z-index:10001!important;top:50%!important;background:rgba(5,11,36,.25)!important}
+@media(max-width:370px){.spotlight-control-row{grid-template-columns:36px 36px minmax(70px,1fr) 36px;gap:7px}.spotlight-comments-toggle,.spotlight-emoji-add,.spotlight-reply-like{width:36px;min-width:36px;height:36px}.spotlight-reply-compose{height:38px}.spotlight-reply-compose input{height:34px!important}}
+@media(prefers-reduced-motion:reduce){.spotlight-floating-comment,.spotlight-comments,.spotlight-comments-sheet{animation:none!important}}
+</style>
+
 </body>
 </html>
 
