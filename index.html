@@ -1869,7 +1869,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     let story=strip.querySelector('[data-moment-id="'+item.id+'"]');
     if(!story){
       story=document.createElement('div');story.className='story';story.hidden=true;
-      story.dataset.spotlightName='You';story.dataset.spotlightAvatar='✦';story.dataset.momentId=item.id;
+      story.dataset.spotlightName=item.ownerName||'You';story.dataset.spotlightAvatar=item.ownerAvatar||'✦';story.dataset.momentId=item.id;
       story.setAttribute('aria-hidden','true');strip.append(story);
     }
     // Show the creator's own active Spotlight as the first Home profile,
@@ -1921,6 +1921,18 @@ body .thought-preview .note-public-stats b{display:none!important}
     }
   };
   try{const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]'),now=Date.now(),expired=saved.filter(entry=>entry&&entry.id&&entry.createdAt&&now-Number(entry.createdAt)>=86400000),active=saved.filter(entry=>!entry||!entry.createdAt||now-Number(entry.createdAt)<86400000);expired.forEach(entry=>['comments','reactions','replies','likes'].forEach(kind=>localStorage.removeItem('socialink-spotlight-'+entry.id+'-'+kind)));if(active.length!==saved.length)localStorage.setItem('socialink-spotlights-v1',JSON.stringify(active));active.slice().reverse().forEach(window.socialinkAddPublishedSpotlightCard)}catch(e){}
+  // Seed a visible sample Spotlight for Amara K to test the chat handoff.
+  try{
+    const demoId='amara-k-spotlight-demo-v1';
+    let published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');
+    let demo=published.find(entry=>entry&&entry.id===demoId);
+    if(!demo){
+      const artwork='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1080"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#111b39"/><stop offset=".55" stop-color="#33204e"/><stop offset="1" stop-color="#101329"/></linearGradient><radialGradient id="r"><stop stop-color="#b59be8" stop-opacity=".55"/><stop offset="1" stop-color="#b59be8" stop-opacity="0"/></radialGradient></defs><rect width="720" height="1080" fill="url(#g)"/><circle cx="520" cy="330" r="340" fill="url(#r)"/><circle cx="150" cy="770" r="250" fill="url(#r)"/><g fill="#f7fbfd" opacity=".8"><circle cx="110" cy="160" r="3"/><circle cx="600" cy="180" r="4"/><circle cx="550" cy="740" r="3"/><circle cx="190" cy="520" r="2"/></g><text x="64" y="470" fill="#f7fbfd" font-family="Arial,sans-serif" font-size="48" font-weight="700">MAKE ROOM FOR</text><text x="64" y="535" fill="#f7fbfd" font-family="Arial,sans-serif" font-size="56" font-weight="700">YOUR OWN</text><text x="64" y="600" fill="#f0d28b" font-family="Arial,sans-serif" font-size="62" font-weight="700">UNIVERSE.</text><text x="66" y="675" fill="#d6d4e5" font-family="Arial,sans-serif" font-size="25">Little steps. Big galaxies.</text><text x="66" y="980" fill="#d6d4e5" font-family="Arial,sans-serif" font-size="22">AMARA K · SPOTLIGHT</text></svg>';
+      demo={id:demoId,type:'image',data:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artwork),title:'Make room for your own universe',ownerName:'Amara K.',ownerAvatar:'🌙',createdAt:Date.now(),engagement:{likes:true,comments:true,reactions:true}};
+      published=[demo,...published];localStorage.setItem('socialink-spotlights-v1',JSON.stringify(published));
+    }
+    window.socialinkAddPublishedSpotlightCard(demo);
+  }catch(e){}
   let spotlightIndex=0, spotlightLiked=new Set();
   function openSpotlight(index){
     const items=spotlightItems();if(!items.length)return;
