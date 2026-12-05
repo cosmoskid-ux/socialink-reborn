@@ -1866,16 +1866,16 @@ body .thought-preview .note-public-stats b{display:none!important}
   const spotlightItems=()=>[...document.querySelectorAll('.spotlights .story[data-moment-id]')];
   window.socialinkAddPublishedSpotlightCard=function(item){
     const strip=document.querySelector('.spotlights');if(!strip||!item||!item.id)return;
-    const owner=String(item.ownerName||'').replace(/\\s+/g,' ').trim();
+    const owner=String(item.ownerName||'').replace(/\s+/g,' ').trim();
     if(!owner)return;
     let story=strip.querySelector('[data-moment-id="'+item.id+'"]');
     if(!story){
-      const key=owner.toLowerCase().replace(/[.\\s]+$/g,'');
+      const key=owner.toLowerCase().replace(/[.\s]+$/g,'');
       const first=key.split(' ')[0];
       // Reuse the profile already shown in the Home header instead of
       // creating a second, oversized Spotlight tile for the same person.
       story=[...strip.querySelectorAll('.story:not([data-moment-id])')].find(candidate=>{
-        const label=String(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent||'').trim().toLowerCase().replace(/[.\\s]+$/g,'');
+        const label=String(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent||'').trim().toLowerCase().replace(/[.\s]+$/g,'');
         return label===key||label===first;
       })||null;
       if(!story){
@@ -1974,24 +1974,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     spotlightViewer.classList.add('open');document.body.classList.add('spotlight-open');spotlightViewer.setAttribute('aria-hidden','false');renderSpotlightSocial();startSpotlightCommentCycle();
   }
   function closeSpotlight(){stopSpotlightCommentCycle();spotlightViewer.classList.remove('open');document.body.classList.remove('spotlight-open');spotlightViewer.setAttribute('aria-hidden','true');const video=spotlightContent.querySelector('video');if(video)video.pause()}
-  document.querySelectorAll('.spotlights .story .star').forEach(star=>{
-    star.style.pointerEvents='auto';
-    star.addEventListener('click',event=>{
-      event.preventDefault();
-      event.stopPropagation();
-      const item=star.closest('.story');
-      const items=spotlightItems();
-      if(item)openSpotlight(items.indexOf(item));
-    });
-    star.addEventListener('keydown',event=>{
-      if(event.key==='Enter'||event.key===' '){
-        event.preventDefault();
-        const item=star.closest('.story');
-        const items=spotlightItems();
-        if(item)openSpotlight(items.indexOf(item));
-      }
-    });
-  });
+  // Each active Spotlight is opened only by the gold star attached to its profile.
   document.getElementById('spotlight-close').addEventListener('click',closeSpotlight);
   document.getElementById('spotlight-prev').addEventListener('click',()=>openSpotlight(spotlightIndex-1));
   document.getElementById('spotlight-next').addEventListener('click',()=>openSpotlight(spotlightIndex+1));
