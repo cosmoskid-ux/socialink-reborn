@@ -7568,7 +7568,7 @@ body{padding-bottom:88px!important}
     })}
     let list=[];try{list=JSON.parse(localStorage.getItem('socialink-following')||'[]')}catch(_){}
     const following=list.includes(data.name.toLowerCase());follow.classList.toggle('following',following);follow.textContent=following?'Following':'Follow';
-    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen(true);requestAnimationFrame(()=>{if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});});actions.append(message)}
+    let message=page.querySelector('.visitor-message-button');if(!message){message=document.createElement('button');message.type='button';message.className='visitor-message-button';message.textContent='Message';message.addEventListener('click',()=>{const names={amara:'Amara K.',jayden:'Jayden M.',nia:'Nia W.',leo:'Leo R.'};const chatName=names[current.name.toLowerCase()]||current.name;restoreScreen(true);const messagesNav=document.querySelector('.bottom-nav .nav-item[data-screen="Messages"]');messagesNav?.click();requestAnimationFrame(()=>{if(typeof window.__socialinkOpenThread==='function')window.__socialinkOpenThread(chatName);});});actions.append(message)}
     function syncVisitorMessageButton(isFollowing){message.hidden=!isFollowing}
     syncVisitorMessageButton(following);
     $('profile-share').hidden=false;
