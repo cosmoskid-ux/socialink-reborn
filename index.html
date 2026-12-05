@@ -6739,6 +6739,42 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
   };
 })();
 </script>
+
+<style id="socialink-profile-spotlight-star-home-match-v1">
+/* Match the Home Spotlight star: a small gold star attached to the avatar's bottom-left. */
+#profile-screen .profile-avatar-wrap.has-active-spotlight .profile-spotlight-star{
+  display:grid!important;
+  position:absolute!important;
+  left:-7px!important;
+  right:auto!important;
+  bottom:5px!important;
+  width:27px!important;
+  height:27px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:transparent!important;
+  font-size:0!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.75))!important;
+  z-index:10002!important;
+  animation:socialinkSpotlightStarPulse 1.8s ease-in-out infinite!important;
+}
+#profile-screen .profile-avatar-wrap.has-active-spotlight .profile-spotlight-star::after{
+  content:"";
+  display:block;
+  width:22px;
+  height:22px;
+  background:linear-gradient(155deg,#fff3b0 0%,#f6d36c 24%,#e6ad36 58%,#b87516 100%);
+  clip-path:polygon(50% 0%,61.8% 35.5%,100% 38.2%,71.2% 61.8%,80.9% 100%,50% 78%,19.1% 100%,28.8% 61.8%,0% 38.2%,38.2% 35.5%);
+  filter:drop-shadow(0 0 2px rgba(255,210,91,.55));
+}
+@media(prefers-reduced-motion:reduce){
+  #profile-screen .profile-avatar-wrap.has-active-spotlight .profile-spotlight-star{animation:none!important}
+}
+</style>
+
 </body>
 </html>
 
