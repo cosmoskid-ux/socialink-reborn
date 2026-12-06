@@ -47,11 +47,22 @@ async function socialinkSyncProfile(profile) {
   const handle = String(profile?.handle || '').trim().replace(/^@/, '');
   const displayName = String(profile?.name || '').trim();
   if (!handle || !displayName) return null;
+  let avatarUrl = profile.photo || null;
+  if (typeof avatarUrl === 'string' && avatarUrl.startsWith('data:')) {
+    const blob = await (await fetch(avatarUrl)).blob();
+    const mime = blob.type || 'image/jpeg';
+    const extension = mime.includes('svg') ? 'svg' : mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+    const path = user.id + '/avatar.' + extension;
+    const { error: uploadError } = await supabase.storage.from('socialink-avatars')
+      .upload(path, blob, { upsert: true, contentType: mime, cacheControl: '3600' });
+    if (uploadError) throw uploadError;
+    avatarUrl = supabase.storage.from('socialink-avatars').getPublicUrl(path).data.publicUrl;
+  }
   const row = {
     id: user.id,
     handle,
     display_name: displayName,
-    avatar_url: profile.photo || null,
+    avatar_url: avatarUrl,
     bio: String(profile.bio || ''),
     updated_at: new Date().toISOString()
   };
@@ -179,7 +190,12 @@ window.socialinkSessionReady.then(() => {
   try {
     const profile = JSON.parse(localStorage.getItem('socialink-profile-v1') || '{}');
     if (profile.handle && profile.name) {
-      return window.socialinkCloud.syncProfile(profile);
+      return window.socialinkCloud.syncProfile(profile).then(row => {
+        if (row?.avatar_url && row.avatar_url !== profile.photo) {
+          localStorage.setItem('socialink-profile-v1', JSON.stringify({ ...profile, photo: row.avatar_url }));
+        }
+        return row;
+      });
     }
   } catch (error) {
     console.warn('Socialink profile bootstrap sync:', error.message);
