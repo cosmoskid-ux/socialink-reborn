@@ -3461,7 +3461,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     actions.forEach(([action,icon,label])=>{
       const button=document.createElement('button');button.type='button';button.className='message-action '+(action==='delete'?'danger':'');button.dataset.action=action;button.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';menu.append(button);
     });
-    document.getElementById('thread-panel').append(menu);messageActionMenu=menu;
+    ensureMessageActionPortalStyles();document.body.append(menu);messageActionMenu=menu;
     const rect=bubble.getBoundingClientRect(),width=Math.min(220,window.innerWidth-24);
     const left=Math.max(12,Math.min(rect.left+(rect.width-width)/2,window.innerWidth-width-12));
     menu.style.width=width+'px';menu.style.left=left+'px';
@@ -3570,43 +3570,66 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.body.append(panel);
   }
 
-  // Restore the older, proven delegated touch handling on the message list.
-  // One listener covers every message bubble, including messages re-rendered by drawThread.
-  // Reuse the long-press state declared above; duplicate let declarations break this script.
-  threadMessages.addEventListener('touchstart',event=>{
-    const bubble=event.target.closest('.message-bubble');if(!bubble)return;
-    const touch=event.touches[0];if(!touch)return;
-    longPressTriggered=false;clearTimeout(longPressTimer);
-    longPressStartX=touch.clientX;longPressStartY=touch.clientY;
+  // Robust delegated long-press handling: listen at document level so it
+  // survives chat-list redraws and mobile touch event retargeting.
+  let longPressPointerId=null;
+  let longPressTarget=null;
+  let longPressStartX=0,longPressStartY=0;
+  let longPressTriggered=false,longPressTimer=null;
+  let suppressMessageOutsideClickUntil=0;
+  const ensureMessageActionPortalStyles=()=>{
+    if(document.getElementById('si-message-action-portal-styles'))return;
+    const style=document.createElement('style');
+    style.id='si-message-action-portal-styles';
+    style.textContent=`
+      body > .message-action-menu{position:fixed!important;z-index:2147483647!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;border:1px solid rgba(243,201,107,.42);border-radius:16px;background:linear-gradient(145deg,#261a39,#100d1c);box-shadow:0 14px 40px #000c;max-width:calc(100vw - 24px);box-sizing:border-box}
+      body > .message-action-menu .message-action{display:flex;align-items:center;gap:8px;min-height:39px;padding:8px 10px;border:1px solid rgba(247,251,253,.1);border-radius:10px;background:rgba(135,60,255,.13);color:#F7FBFD;font-family:inherit;font-size:12px;font-weight:700;text-align:left}
+      body > .message-action-menu .message-action span:first-child{color:#e8c16a;font-size:16px}
+      body > .message-action-menu .message-action.danger{color:#ff9eb5}
+      body > .message-action-menu .message-action.danger span:first-child{color:#ff829b}
+      body > .message-action-menu .message-action-reactions{display:flex;grid-column:1/-1;justify-content:space-between;gap:4px}
+      body > .message-action-menu .message-action-reaction{flex:1;min-width:0;min-height:36px;border:1px solid rgba(247,251,253,.12);border-radius:9px;background:rgba(135,60,255,.16);font-size:18px}
+    `;
+    document.head.append(style);
+  };
+  const cancelMessageLongPress=()=>{
+    if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null}
+    longPressPointerId=null;longPressTarget=null;
+  };
+  document.addEventListener('pointerdown',event=>{
+    const target=event.target instanceof Element?event.target:null;
+    const bubble=target?.closest('#thread-panel .message-bubble');
+    if(!bubble||event.button!==0)return;
+    cancelMessageLongPress();
+    longPressTriggered=false;
+    longPressPointerId=event.pointerId;
+    longPressTarget=bubble;
+    longPressStartX=event.clientX;longPressStartY=event.clientY;
     longPressTimer=setTimeout(()=>{
-      if(!bubble.isConnected)return;
+      if(!longPressTarget?.isConnected)return;
       longPressTriggered=true;
-      showMessageActionMenu(bubble);
-    },320);
-  },{passive:true});
-  threadMessages.addEventListener('touchmove',event=>{
-    if(!longPressTimer)return;
-    const touch=event.touches[0];if(!touch)return;
-    if(Math.abs(touch.clientX-longPressStartX)>12||Math.abs(touch.clientY-longPressStartY)>12){
-      clearTimeout(longPressTimer);longPressTimer=null;
-    }
-  },{passive:true});
-  threadMessages.addEventListener('touchcancel',()=>{
-    clearTimeout(longPressTimer);longPressTimer=null;
-  },{passive:true});
-  threadMessages.addEventListener('contextmenu',event=>{
-    const bubble=event.target.closest('.message-bubble');if(!bubble)return;
+      showMessageActionMenu(longPressTarget);
+    },450);
+  },{capture:true,passive:true});
+  document.addEventListener('pointermove',event=>{
+    if(longPressPointerId!==event.pointerId||!longPressTimer)return;
+    if(Math.abs(event.clientX-longPressStartX)>14||Math.abs(event.clientY-longPressStartY)>14)cancelMessageLongPress();
+  },{capture:true,passive:true});
+  document.addEventListener('pointerup',event=>{
+    if(longPressPointerId!==event.pointerId)return;
+    if(longPressTriggered)suppressMessageOutsideClickUntil=Date.now()+900;
+    cancelMessageLongPress();
+  },{capture:true,passive:true});
+  document.addEventListener('pointercancel',event=>{
+    if(longPressPointerId===event.pointerId)cancelMessageLongPress();
+  },{capture:true,passive:true});
+  document.addEventListener('contextmenu',event=>{
+    const target=event.target instanceof Element?event.target:null;
+    const bubble=target?.closest('#thread-panel .message-bubble');
+    if(!bubble)return;
     event.preventDefault();
     if(!longPressTriggered){longPressTriggered=true;showMessageActionMenu(bubble)}
-  });
-  threadMessages.addEventListener('touchend',()=>{
-    clearTimeout(longPressTimer);longPressTimer=null;
-    if(longPressTriggered){
-      // Mobile browsers synthesize a click after touchend; don't let it dismiss the menu.
-      suppressMessageOutsideClickUntil=Date.now()+750;
-      longPressTriggered=false;lastTouchAt=0;lastTouchBubble=null;
-    }
-  },{passive:true});
+  },true);
   document.addEventListener('click',event=>{
     if(Date.now()<suppressMessageOutsideClickUntil){
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
