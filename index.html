@@ -3569,6 +3569,35 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.body.append(panel);
   }
 
+  // Reliable long-press handling across Android Chrome and desktop pointer devices.
+  // Pointer events are the primary path; touch events below remain as a compatibility fallback.
+  let pointerPressTimer=null,pointerPressTarget=null,pointerPressX=0,pointerPressY=0,pointerMenuOpened=false;
+  const clearPointerPress=()=>{
+    if(pointerPressTimer){clearTimeout(pointerPressTimer);pointerPressTimer=null}
+    pointerPressTarget=null;
+  };
+  threadMessages.addEventListener('pointerdown',event=>{
+    const bubble=event.target?.closest?.('.message-bubble');
+    if(!bubble||event.button!==0)return;
+    clearPointerPress();pointerMenuOpened=false;pointerPressTarget=bubble;
+    pointerPressX=event.clientX;pointerPressY=event.clientY;
+    pointerPressTimer=setTimeout(()=>{
+      if(!pointerPressTarget||!pointerPressTarget.isConnected)return;
+      pointerMenuOpened=true;longPressTriggered=true;
+      showMessageActionMenu(pointerPressTarget);
+    },480);
+  },{passive:true});
+  threadMessages.addEventListener('pointermove',event=>{
+    if(!pointerPressTimer)return;
+    if(Math.abs(event.clientX-pointerPressX)>14||Math.abs(event.clientY-pointerPressY)>14)clearPointerPress();
+  },{passive:true});
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>{
+    threadMessages.addEventListener(type,clearPointerPress,{passive:true});
+  });
+  threadMessages.addEventListener('click',event=>{
+    if(pointerMenuOpened){event.preventDefault();event.stopPropagation();pointerMenuOpened=false;}
+  },true);
+
   threadMessages.addEventListener('touchstart',event=>{
     const bubble=event.target.closest('.message-bubble');if(!bubble)return;
     const touch=event.touches[0];if(!touch)return;
@@ -9398,4 +9427,10 @@ body.socialink-profile-open #profile-screen{
 #thread-panel .message-line.message-action-selected .message-bubble,
 #thread-panel .message-line:has(.message-action-menu) .message-bubble{box-shadow:0 0 0 1px rgba(180,133,235,.5),0 0 18px rgba(145,91,211,.12)}
 @media(prefers-reduced-motion:reduce){#thread-panel .message-action-reaction{transition:none!important}}
+</style>
+
+<style id="socialink-galaxy-message-action-menu-pointer-fix-v1">
+#thread-panel #thread-messages .message-bubble{touch-action:pan-y!important;-webkit-touch-callout:none!important}
+#thread-panel .message-action-menu{pointer-events:auto!important;z-index:10080!important}
+#thread-panel .message-action-menu button{touch-action:manipulation!important;pointer-events:auto!important}
 </style>
