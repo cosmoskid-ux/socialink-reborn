@@ -2164,26 +2164,37 @@ body .thought-preview .note-public-stats b{display:none!important}
       story.dataset.previewUrl||story.dataset.imageUrl||'';
     if(!usableMedia(preview))preview='';
     if(typeof preview==='string'&&preview.trim())story.dataset.spotlightPreview=preview;
-    // Amara K is an intentional local demo contact. Keep her test conversation
-    // usable without inventing a Supabase account or blocking the thumbnail preview.
-    const isAmaraDemo=normalize(ownerText)==='amarak'&&
-      (id==='amara-k-spotlight-demo-v1'||!!record&&record.id==='amara-k-spotlight-demo-v1');
-    let recipient=null,cloudSpotlightId=null,previewPath=null,cloudDelivered=false;
+    // Amara K is a built-in local test contact, not a Supabase account.
+    // Resolve her seeded Spotlight directly and keep this test path local-only.
+    const demoId='amara-k-spotlight-demo-v1';
+    let demoRecord=null;
     try{
-      if(!window.socialinkCloud)throw new Error('Cloud messaging is not ready.');
-      recipient=await window.socialinkCloud.findProfile(ownerText);
-      if(!recipient)throw new Error(ownerText+' has not connected a Socialink account yet.');
-      const client=window.supabaseClient;
-      if(id&&client){
-        const {data:spotlightRecord,error:spotlightError}=await client.from('socialink_spotlights').select('id,media_path').eq('id',id).maybeSingle();
-        if(spotlightError)throw spotlightError;
-        if(spotlightRecord){cloudSpotlightId=spotlightRecord.id;previewPath=spotlightRecord.media_path;}
-      }
-      await window.socialinkCloud.sendPrivateMessage(recipient.id,{text:details.text||'',emoji:details.emoji||'',spotlightId:cloudSpotlightId,spotlightPreviewPath:previewPath});
-      cloudDelivered=true;
-    }catch(error){
-      console.error('Spotlight reply cloud delivery unavailable:',error);
-      if(!isAmaraDemo){
+      const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');
+      demoRecord=Array.isArray(saved)?saved.find(entry=>entry&&entry.id===demoId)||null:null;
+    }catch(_){}
+    const isAmaraDemo=normalize(ownerText)==='amarak'&&
+      (ids.includes(demoId)||record?.id===demoId||story.dataset.momentId===demoId);
+    if(isAmaraDemo&&demoRecord){
+      preview=mediaFrom(demoRecord)||preview;
+      if(usableMedia(preview))story.dataset.spotlightPreview=preview;
+    }
+    let cloudDelivered=false;
+    if(!isAmaraDemo){
+      try{
+        if(!window.socialinkCloud)throw new Error('Cloud messaging is not ready.');
+        const recipient=await window.socialinkCloud.findProfile(ownerText);
+        if(!recipient)throw new Error(ownerText+' has not connected a Socialink account yet.');
+        let cloudSpotlightId=null,previewPath=null;
+        const client=window.supabaseClient;
+        if(id&&client){
+          const {data:spotlightRecord,error:spotlightError}=await client.from('socialink_spotlights').select('id,media_path').eq('id',id).maybeSingle();
+          if(spotlightError)throw spotlightError;
+          if(spotlightRecord){cloudSpotlightId=spotlightRecord.id;previewPath=spotlightRecord.media_path;}
+        }
+        await window.socialinkCloud.sendPrivateMessage(recipient.id,{text:details.text||'',emoji:details.emoji||'',spotlightId:cloudSpotlightId,spotlightPreviewPath:previewPath});
+        cloudDelivered=true;
+      }catch(error){
+        console.error('Spotlight reply cloud delivery failed:',error);
         spotlightReplyStatus.textContent=error.message||'Could not deliver this reply. Please try again.';
         return;
       }
@@ -3091,11 +3102,15 @@ body .thought-preview .note-public-stats b{display:none!important}
       const rows=await window.socialinkCloud.loadPrivateThread(recipient.id);
       const session=await window.socialinkSessionReady,uid=session?.user?.id;
       const client=window.supabaseClient;
-      chats[name]=rows.map(row=>{
+      const cloudItems=rows.map(row=>{
         const previewPath=row.spotlight_preview_path||'';
         const preview=previewPath&&client?client.storage.from('socialink-spotlights').getPublicUrl(previewPath).data.publicUrl:'';
         return {mine:row.sender_id===uid,text:row.message_text||'',emoji:row.reaction_emoji||'',spotlightActivity:row.spotlight_id?(row.reaction_emoji?'reaction':'reply'):undefined,spotlightId:row.spotlight_id||'',spotlightPreview:preview,createdAt:new Date(row.created_at).getTime()};
       });
+      const localItems=chats[name]||[];
+      const cloudKeys=new Set(cloudItems.map(item=>[item.text,item.emoji,item.spotlightId,item.createdAt].join('|')));
+      const localOnly=localItems.filter(item=>!cloudKeys.has([item.text||'',item.emoji||'',item.spotlightId||'',item.createdAt||0].join('|')));
+      chats[name]=[...cloudItems,...localOnly].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
       if(activeThread===name)drawThread();
     }catch(error){console.error('Cloud chat load failed:',error);}
   }
