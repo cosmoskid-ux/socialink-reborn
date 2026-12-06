@@ -3147,7 +3147,7 @@ body .thought-preview .note-public-stats b{display:none!important}
         if(hasPreview){
           bubble.classList.add('spotlight-chat-activity');
           const preview=document.createElement('button');preview.type='button';preview.className='spotlight-chat-preview';preview.setAttribute('aria-label','Open referenced Spotlight');
-          const thumb=document.createElement('img');thumb.src=item.spotlightPreview;thumb.alt='Spotlight preview';thumb.loading='eager';thumb.decoding='async';thumb.style.cssText='display:block;width:43px;height:48px;min-width:43px;object-fit:cover;border-radius:7px';preview.append(thumb);
+          const thumb=document.createElement('img');thumb.src=item.spotlightPreview;thumb.alt='Spotlight preview';thumb.loading='eager';thumb.decoding='async';thumb.style.cssText='display:block;width:43px;height:48px;min-width:43px;object-fit:cover;border-radius:7px';thumb.onerror=()=>{preview.remove();bubble.classList.remove('spotlight-chat-activity');const reply=bubble.querySelector('.spotlight-chat-reply-text');if(reply)reply.className='message-text'};preview.append(thumb);
           const caption=document.createElement('span');caption.className='spotlight-chat-preview-label';caption.textContent='Spotlight';
           preview.append(caption);
           preview.addEventListener('click',()=>{const target=spotlightItems().findIndex(story=>(story.dataset.momentId||story.dataset.spotlightId||story.id)===item.spotlightId);if(target>=0)openSpotlight(target);else toast('This Spotlight is no longer available')});
