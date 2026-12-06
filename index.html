@@ -1963,6 +1963,15 @@ body .thought-preview .note-public-stats b{display:none!important}
         }
       }catch(e){}
     }
+    // Amara's chat preview must reopen the exact seeded rose image, not a
+    // similarly named or stale Moments record.
+    if(item.dataset.momentId==='amara-k-spotlight-demo-v1'){
+      try{
+        const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');
+        const exact=Array.isArray(saved)?saved.find(entry=>entry&&entry.id==='amara-k-spotlight-demo-v1'&&typeof entry.data==='string'&&entry.data.startsWith('data:image/')):null;
+        if(exact)momentRecord=exact;
+      }catch(e){}
+    }
     // Some profile tiles can retain a different/missing media ID after profile reuse.
     // If the ID lookup misses, resolve this owner's newest published Spotlight.
     if(!momentRecord){
@@ -2172,12 +2181,19 @@ body .thought-preview .note-public-stats b{display:none!important}
       const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');
       demoRecord=Array.isArray(saved)?saved.find(entry=>entry&&entry.id===demoId)||null:null;
     }catch(_){}
-    const isAmaraDemo=normalize(ownerText)==='amarak'&&
-      (ids.includes(demoId)||record?.id===demoId||story.dataset.momentId===demoId);
+    const isAmaraDemo=normalize(ownerText)==='amarak';
     if(isAmaraDemo&&demoRecord){
-      preview=mediaFrom(demoRecord)||preview;
-      if(usableMedia(preview))story.dataset.spotlightPreview=preview;
+      // Amara's demo is a fixed local Spotlight: attach its exact image directly,
+      // regardless of any stale/mismatched profile-tile media ID.
+      preview=mediaFrom(demoRecord);
+      if(!usableMedia(preview)){
+        spotlightReplyStatus.textContent='Amara’s Spotlight image is unavailable; the reply was not sent.';
+        return;
+      }
+      story.dataset.momentId=demoId;
+      story.dataset.spotlightPreview=preview;
     }
+    const messageSpotlightId=isAmaraDemo&&demoRecord?demoId:id;
     let cloudDelivered=false;
     if(!isAmaraDemo){
       try{
@@ -2200,7 +2216,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       }
     }
     const thread=chats[owner]||(chats[owner]=[]);
-    thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,spotlightOwner:owner,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
+    thread.push({mine:true,spotlightActivity:kind,spotlightId:messageSpotlightId,spotlightPreview:preview,spotlightOwner:owner,spotlightMediaType:isAmaraDemo?'image/svg+xml':undefined,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
     if(window.__socialinkActiveThread===owner&&typeof window.__socialinkDrawThread==='function')window.__socialinkDrawThread();
     else if(window.__socialinkActiveThread===owner&&typeof drawThread==='function')drawThread();
     spotlightReplyStatus.textContent=cloudDelivered
@@ -3233,20 +3249,27 @@ body .thought-preview .note-public-stats b{display:none!important}
       const content=document.createElement('div');content.className='message-content';
       if(item.replyTo){const quote=document.createElement('div');quote.className='message-reply-quote';quote.textContent='↩ '+item.replyTo;content.append(quote)}
       const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}if(item.spotlightActivity){
-        // Only use Spotlight activity styling when a real preview exists.
-        // Without media, render a normal chat reply instead of an empty purple tile.
+        // Spotlight replies remain a distinct, linked activity message even if
+        // an image fails to load. Never silently downgrade to a plain purple bubble.
         const hasPreview=typeof item.spotlightPreview==='string'&&item.spotlightPreview.trim().length>0;
+        bubble.classList.add('spotlight-chat-activity');
+        const preview=document.createElement('button');preview.type='button';preview.className='spotlight-chat-preview';preview.setAttribute('aria-label','Open referenced Spotlight');
+        preview.dataset.spotlightId=String(item.spotlightId||'');
         if(hasPreview){
-          bubble.classList.add('spotlight-chat-activity');
-          const preview=document.createElement('button');preview.type='button';preview.className='spotlight-chat-preview';preview.setAttribute('aria-label','Open referenced Spotlight');
-          const thumb=document.createElement('img');thumb.src=item.spotlightPreview;thumb.alt='Spotlight preview';thumb.loading='eager';thumb.decoding='async';thumb.style.cssText='display:block;width:43px;height:48px;min-width:43px;object-fit:cover;border-radius:7px';thumb.onerror=()=>{preview.remove();bubble.classList.remove('spotlight-chat-activity');const reply=bubble.querySelector('.spotlight-chat-reply-text');if(reply)reply.className='message-text'};preview.append(thumb);
-          const caption=document.createElement('span');caption.className='spotlight-chat-preview-label';caption.textContent='Spotlight';
-          preview.append(caption);
-          preview.addEventListener('click',()=>{const target=spotlightItems().findIndex(story=>(story.dataset.momentId||story.dataset.spotlightId||story.id)===item.spotlightId);if(target>=0)openSpotlight(target);else toast('This Spotlight is no longer available')});
-          bubble.append(preview);
+          const thumb=document.createElement('img');thumb.src=item.spotlightPreview;thumb.alt='Spotlight preview';thumb.loading='eager';thumb.decoding='async';thumb.style.cssText='display:block;width:43px;height:48px;min-width:43px;object-fit:cover;border-radius:7px';
+          thumb.onload=()=>{preview.dataset.imageLoaded='true';};
+          thumb.onerror=()=>{preview.dataset.imageLoaded='false';preview.classList.add('spotlight-chat-preview-unavailable');thumb.remove();const unavailable=document.createElement('span');unavailable.className='spotlight-chat-preview-fallback';unavailable.textContent='Preview unavailable';preview.append(unavailable);};
+          preview.append(thumb);
+        }else{
+          preview.classList.add('spotlight-chat-preview-unavailable');
+          const unavailable=document.createElement('span');unavailable.className='spotlight-chat-preview-fallback';unavailable.textContent='Spotlight image unavailable';preview.append(unavailable);
         }
+        const caption=document.createElement('span');caption.className='spotlight-chat-preview-label';caption.textContent='Spotlight';
+        preview.append(caption);
+        preview.addEventListener('click',()=>{const wanted=String(item.spotlightId||'');const target=spotlightItems().findIndex(story=>[story.dataset.momentId,story.dataset.spotlightId,story.id].some(value=>value&&String(value)===wanted));if(target>=0)openSpotlight(target);else toast('This Spotlight is no longer available')});
+        bubble.append(preview);
         if(item.spotlightActivity==='reaction'){const emoji=document.createElement('span');emoji.className='spotlight-chat-emoji';emoji.textContent=item.emoji||'❤️';bubble.append(emoji)}
-        else{const replyText=document.createElement('span');replyText.className=hasPreview?'spotlight-chat-reply-text':'message-text';replyText.textContent=item.text||'';bubble.append(replyText)}
+        else{const replyText=document.createElement('span');replyText.className='spotlight-chat-reply-text';replyText.textContent=item.text||'';bubble.append(replyText)}
       }else if(item.imageUrl||item.drawUrl){bubble.classList.add('gif-message');const media=document.createElement('img');media.src=item.imageUrl||item.drawUrl;media.alt=item.drawUrl?'Drawing':'Photo cut-out';bubble.append(media)}else if(item.gifUrl){bubble.classList.add('gif-message');const gif=document.createElement('img');gif.src=item.gifUrl;gif.alt='Sent GIF';gif.loading='lazy';bubble.append(gif);const label=document.createElement('small');label.textContent='GIF';bubble.append(label)}else if(item.audioUrl){
         bubble.classList.add('voice-audio-bubble');
         const player=document.createElement('div');player.className='voice-message-player';
