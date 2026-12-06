@@ -9138,3 +9138,70 @@ body.socialink-profile-open #profile-screen{
   text-shadow:0 1px 2px #3b0712,0 0 9px rgba(232,38,68,.55);
 }
 </style>
+
+
+<!-- Socialink inbox latest-message sync v1 -->
+<script id="socialink-inbox-latest-message-sync-v1">
+(()=> {
+  const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
+  const list=()=>document.querySelector('#messages-screen .inbox-conversation-list');
+  const displayText=item=>{
+    if(!item)return '';
+    if(item.spotlightActivity)return item.text|| (item.spotlightActivity==='reaction'?'Reacted to your Spotlight':'Replied to your Spotlight');
+    const text=String(item.text||'').trim();
+    if(item.audioUrl)return 'Voice message';
+    if(item.imageUrl||item.mediaUrl)return text||'Photo';
+    if(item.fileUrl)return text||'File';
+    return text||'Message';
+  };
+  function refreshInbox(){
+    const root=list(),chats=window.__socialinkChats;
+    if(!root||!chats)return;
+    const rows=[...root.querySelectorAll('.conversation-row[data-chat]')];
+    rows.forEach(row=>{
+      const name=row.dataset.chat,items=chats[name]||[];
+      const latest=[...items].reverse().find(item=>displayText(item));
+      if(!latest)return;
+      const copy=row.querySelector('.conversation-copy small');
+      if(copy)copy.textContent=(latest.mine?'You: ':'')+displayText(latest);
+      const time=row.querySelector('.conversation-meta time');
+      if(time&&latest.createdAt){
+        const date=new Date(latest.createdAt);
+        time.textContent=date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+      }
+      if(latest.createdAt)row.dataset.lastActivity=String(latest.createdAt);
+      const avatar=row.querySelector('.message-person-avatar');
+      if(avatar&&!avatar.textContent.trim())avatar.textContent=avatars[name]||'✦';
+    });
+    rows.sort((a,b)=>(Number(b.dataset.lastActivity)||0)-(Number(a.dataset.lastActivity)||0));
+    rows.forEach(row=>root.appendChild(row));
+  }
+  window.__socialinkRefreshInbox=refreshInbox;
+  const original=window.__socialinkSendChatMessage;
+  if(typeof original==='function'&&!original.__inboxSyncWrapped){
+    const wrapped=function(...args){
+      const result=original.apply(this,args);
+      const finish=()=>{
+        const name=window.__socialinkActiveThread||document.getElementById('thread-title')?.textContent?.trim();
+        const items=window.__socialinkChats?.[name]||[];
+        const latest=items[items.length-1];
+        if(latest&&!latest.createdAt)latest.createdAt=Date.now();
+        refreshInbox();
+      };
+      if(result&&typeof result.then==='function')result.then(finish,finish);
+      else finish();
+      return result;
+    };
+    wrapped.__inboxSyncWrapped=true;
+    window.__socialinkSendChatMessage=wrapped;
+  }
+  document.addEventListener('click',event=>{
+    if(event.target?.closest?.('#thread-back'))refreshInbox();
+  },true);
+  const threadMessages=document.getElementById('thread-messages');
+  if(threadMessages&&typeof MutationObserver!=='undefined'){
+    new MutationObserver(()=>refreshInbox()).observe(threadMessages,{childList:true,subtree:true});
+  }
+  refreshInbox();
+})();
+</script>
