@@ -7234,6 +7234,70 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 .message-person-avatar>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important;display:block!important}
 #thread-panel .chat-first-conversation-avatar img{width:100%;height:100%;object-fit:cover}
 </style>
+
+<!-- Socialink navigation recovery: one delegated handler owns dock destinations. -->
+<script>
+(function(){
+  if(window.__socialinkUnifiedDockNavigation)return;
+  window.__socialinkUnifiedDockNavigation=true;
+  document.addEventListener('click',function(event){
+    const button=event.target&&event.target.closest
+      ?event.target.closest('.bottom-nav .nav-item[data-screen]'):null;
+    if(!button)return;
+    const name=button.dataset.screen;
+    if(!['Home','Reels','Messages','Your Page'].includes(name))return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const home=name==='Home',reels=name==='Reels',messages=name==='Messages',profile=name==='Your Page';
+    document.querySelectorAll('.bottom-nav .nav-item[data-screen]').forEach(item=>{
+      item.classList.toggle('active',item===button);
+    });
+    document.body.classList.toggle('socialink-profile-open',profile);
+    const spotlightSection=document.querySelector('.spotlights')?.parentElement;
+    const discoverySection=document.querySelector('.discover')?.parentElement;
+    const feed=document.querySelector('.feed');
+    [spotlightSection,discoverySection,feed].forEach(section=>{
+      if(section)section.style.display=home?'':'none';
+    });
+    const profileScreen=document.getElementById('profile-screen');
+    if(profileScreen){
+      profileScreen.hidden=!profile;
+      if(profile){
+        profileScreen.removeAttribute('hidden');
+        profileScreen.scrollTop=0;
+        profileScreen.style.setProperty('display','block','important');
+        profileScreen.style.setProperty('visibility','visible','important');
+      }else{
+        ['display','visibility','position','top','bottom','left','transform','width','overflow-y','background','padding'].forEach(prop=>profileScreen.style.removeProperty(prop));
+      }
+    }
+    const reelsScreen=document.getElementById('reels-screen');
+    if(reelsScreen)reelsScreen.classList.toggle('active',reels);
+    const messagesScreen=document.getElementById('messages-screen');
+    if(messagesScreen){
+      messagesScreen.classList.toggle('active',messages);
+      messagesScreen.hidden=!messages;
+    }
+    const otherScreen=document.getElementById('other-screen');
+    if(otherScreen)otherScreen.classList.toggle('show',false);
+    if(messages){
+      const inbox=document.getElementById('inbox-panel');
+      document.querySelectorAll('#messages-screen .messages-panel').forEach(panel=>{
+        const active=panel===inbox;
+        panel.classList.toggle('active',active);
+        panel.hidden=!active;
+        panel.setAttribute('aria-hidden',String(!active));
+      });
+      const inboxTitle=document.querySelector('#messages-screen .inbox-title');
+      if(inboxTitle)inboxTitle.hidden=false;
+      if(typeof window.__socialinkNavigateMessages==='function')window.__socialinkNavigateMessages('inbox-panel');
+    }
+    const title=document.getElementById('screen-title');
+    if(title)title.textContent=name;
+    window.scrollTo(0,0);
+  },true);
+})();
+</script>
 </body>
 </html>
 
