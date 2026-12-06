@@ -3606,33 +3606,33 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(wasTriggered){suppressMessageOutsideClickUntil=Date.now()+900;longPressSuppressedBubble=bubble}
     activeLongPressBubble=null;activeLongPressTriggered=false;
   };
-  if(threadMessages){
-    threadMessages.addEventListener('touchstart',event=>{
-      if(!event.touches||event.touches.length!==1)return;
-      const bubble=messageBubbleFromEvent(event);if(!bubble)return;
-      const touch=event.touches[0];startDelegatedLongPress(bubble,touch.clientX,touch.clientY);
-    },{capture:true,passive:true});
-    threadMessages.addEventListener('touchmove',event=>{
-      if(!activeLongPressTimer||!event.touches?.length)return;
-      const touch=event.touches[0];moveDelegatedLongPress(touch.clientX,touch.clientY);
-    },{capture:true,passive:true});
-    threadMessages.addEventListener('touchend',finishDelegatedLongPress,{capture:true,passive:true});
-    threadMessages.addEventListener('touchcancel',cancelDelegatedLongPress,{capture:true,passive:true});
-    threadMessages.addEventListener('pointerdown',event=>{
-      if(event.pointerType==='touch'||event.button!==0)return;
-      const bubble=messageBubbleFromEvent(event);if(!bubble)return;
-      startDelegatedLongPress(bubble,event.clientX,event.clientY);
-    },true);
-    threadMessages.addEventListener('pointermove',event=>{
-      if(event.pointerType==='touch'||!activeLongPressTimer)return;
-      moveDelegatedLongPress(event.clientX,event.clientY);
-    },true);
-    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>
-      threadMessages.addEventListener(type,event=>{
-        if(event.pointerType==='touch')return;
-        finishDelegatedLongPress();
-      },true));
-  }
+  // Capture gestures at document level because openThread() moves the
+  // conversation panel to document.body when it opens.
+  document.addEventListener('touchstart',event=>{
+    if(!event.touches||event.touches.length!==1)return;
+    const bubble=messageBubbleFromEvent(event);if(!bubble)return;
+    const touch=event.touches[0];startDelegatedLongPress(bubble,touch.clientX,touch.clientY);
+  },{capture:true,passive:true});
+  document.addEventListener('touchmove',event=>{
+    if(!activeLongPressTimer||!event.touches?.length)return;
+    const touch=event.touches[0];moveDelegatedLongPress(touch.clientX,touch.clientY);
+  },{capture:true,passive:true});
+  document.addEventListener('touchend',finishDelegatedLongPress,{capture:true,passive:true});
+  document.addEventListener('touchcancel',cancelDelegatedLongPress,{capture:true,passive:true});
+  document.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='touch'||event.button!==0)return;
+    const bubble=messageBubbleFromEvent(event);if(!bubble)return;
+    startDelegatedLongPress(bubble,event.clientX,event.clientY);
+  },true);
+  document.addEventListener('pointermove',event=>{
+    if(event.pointerType==='touch'||!activeLongPressTimer)return;
+    moveDelegatedLongPress(event.clientX,event.clientY);
+  },true);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>
+    document.addEventListener(type,event=>{
+      if(event.pointerType==='touch')return;
+      finishDelegatedLongPress();
+    },true));
   const messagePressStyle=document.createElement('style');
   messagePressStyle.id='si-message-bubble-press-feedback';
   messagePressStyle.textContent=`
