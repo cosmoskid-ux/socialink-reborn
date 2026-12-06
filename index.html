@@ -3059,6 +3059,14 @@ body .thought-preview .note-public-stats b{display:none!important}
     const destination=event.state&&messagePanels.includes(event.state.socialinkPanel)?event.state.socialinkPanel:'inbox-panel';showMessagePanel(destination,true);
   });
   const chatAvatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
+  const chatProfilePhotos={};
+  function makeChatMiniAvatar(label,photoUrl,kind=''){
+    const avatar=document.createElement('span');avatar.className='message-mini-avatar'+(kind?' '+kind:'');avatar.setAttribute('aria-label',label+' profile');
+    if(photoUrl){const image=document.createElement('img');image.src=photoUrl;image.alt=label+' profile';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>{image.remove();avatar.textContent=label==='You'?'✦':(chatAvatars[label]||'✦')};avatar.append(image)}
+    else avatar.textContent=label==='You'?'✦':(chatAvatars[label]||'✦');
+    return avatar;
+  }
+  function currentChatProfilePhoto(){try{return JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}').photo||''}catch{return ''}}
   const chats={'Amara K.':[{text:'Hey! How are you? ✨',mine:false}],'Jayden M.':[{text:'Did you see my new Reel? 🪐',mine:false}],'Nia W.':[{text:'Thanks for your message 💜',mine:false}],'Leo R.':[{text:'Hey, are you around?',mine:false}],'Zuri A.':[{text:'Hello! ✨',mine:false}]};
   window.__socialinkChats=chats;
   function openThread(name){
@@ -3115,6 +3123,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(!window.socialinkCloud)return;
       const recipient=await window.socialinkCloud.findProfile(name);
       if(!recipient)return;
+      chatProfilePhotos[name]=recipient.photo||recipient.avatar_url||recipient.avatarUrl||recipient.profile_photo||'';
       const rows=await window.socialinkCloud.loadPrivateThread(recipient.id);
       const session=await window.socialinkSessionReady,uid=session?.user?.id;
       const client=window.supabaseClient;
@@ -3245,7 +3254,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!items.length){const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Start a conversation with '+activeThread+' ✨';box.append(empty)}
     items.forEach((item,index)=>{
       const line=document.createElement('div');line.className='message-line'+(item.mine?' mine':'');line.dataset.messageIndex=index;
-      if(!item.mine){const avatar=document.createElement('span');avatar.className='message-mini-avatar';avatar.textContent=chatAvatars[activeThread]||'✦';avatar.setAttribute('aria-label',activeThread+' profile');line.append(avatar)}
+      if(!item.mine){line.append(makeChatMiniAvatar(activeThread,chatProfilePhotos[activeThread]||''))}
       const content=document.createElement('div');content.className='message-content';
       if(item.replyTo){const quote=document.createElement('div');quote.className='message-reply-quote';quote.textContent='↩ '+item.replyTo;content.append(quote)}
       const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}if(item.spotlightActivity){
@@ -3307,7 +3316,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       tools.append(reply);content.append(tools);
       if(item.reaction){const reaction=document.createElement('span');reaction.className='message-reaction';reaction.textContent=item.reaction;bubble.append(reaction)}
       line.append(content);
-      if(item.mine){const avatar=document.createElement('span');avatar.className='message-mini-avatar message-own-avatar';avatar.textContent='♙';avatar.setAttribute('aria-label','Your profile');line.append(avatar)}
+      if(item.mine){line.append(makeChatMiniAvatar('You',currentChatProfilePhoto(),'message-own-avatar'))}
       box.append(line);
     });
     syncReplyPreview();
@@ -9251,4 +9260,9 @@ body.socialink-profile-open #profile-screen{
   #thread-panel.active > #thread-messages{padding:7px 8px 10px!important;gap:3px!important}
   #thread-panel #thread-messages .message-content{max-width:87%!important}
 }
+</style>
+
+<style id="socialink-real-mini-chat-profile-photos">
+#thread-panel #thread-messages .message-mini-avatar{overflow:hidden!important;display:block!important;position:relative!important;border-radius:50%!important;}
+#thread-panel #thread-messages .message-mini-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;}
 </style>
