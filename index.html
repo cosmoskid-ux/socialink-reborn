@@ -2122,8 +2122,11 @@ body .thought-preview .note-public-stats b{display:none!important}
     // Resolve the actual image-bearing Spotlight record. A matching text/video
     // entry in the Moments store must not hide the published image record.
     let record=null,preview='';
-    const usableMedia=value=>typeof value==='string'&&
-      (/^(data:image\\/|https?:\\/\\/|blob:)/i.test(value.trim()));
+    const usableMedia=value=>{
+      if(typeof value!=='string')return false;
+      const media=value.trim();
+      return media.startsWith('data:image/')||/^https?:/i.test(media)||/^blob:/i.test(media);
+    };
     const mediaFrom=entry=>{
       if(!entry)return '';
       const candidates=[entry.data,entry.imageUrl,entry.mediaUrl,entry.thumbnail,entry.poster,entry.url,entry.src];
