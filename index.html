@@ -3320,7 +3320,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(!item.mine){line.append(makeChatMiniAvatar(activeThread,chatProfilePhotos[activeThread]||''))}
       const content=document.createElement('div');content.className='message-content';
       if(item.replyTo){const quote=document.createElement('div');quote.className='message-reply-quote';quote.textContent='↩ '+item.replyTo;content.append(quote)}
-      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}if(item.spotlightActivity){
+      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}bindMessageLongPress(bubble);if(item.spotlightActivity){
         // Spotlight replies remain a distinct, linked activity message even if
         // an image fails to load. Never silently downgrade to a plain purple bubble.
         const hasPreview=typeof item.spotlightPreview==='string'&&item.spotlightPreview.trim().length>0;
@@ -3589,11 +3589,30 @@ body .thought-preview .note-public-stats b{display:none!important}
       showMessageActionMenu(target);
     },550);
   };
-  document.addEventListener('pointerdown',event=>{
-    const bubble=event.target?.closest?.('#thread-panel #thread-messages .message-bubble');
-    if(!bubble||!event.isPrimary||(event.pointerType==='mouse'&&event.button!==0))return;
-    startMessagePress(bubble,event.clientX,event.clientY);
-  },{capture:true,passive:true});
+  // Bind directly to each rendered message bubble. This avoids relying on
+  // document-level delegation when the chat panel is reparented or layered.
+  function bindMessageLongPress(bubble){
+    if(!bubble||bubble.dataset.longPressBound==='true')return;
+    bubble.dataset.longPressBound='true';
+    const begin=(x,y)=>startMessagePress(bubble,x,y);
+    bubble.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary||(event.pointerType==='mouse'&&event.button!==0))return;
+      if(event.target.closest('button,a,input,video,audio'))return;
+      begin(event.clientX,event.clientY);
+    },{passive:true});
+    bubble.addEventListener('touchstart',event=>{
+      if(event.touches.length!==1||event.target.closest('button,a,input,video,audio'))return;
+      const touch=event.touches[0];begin(touch.clientX,touch.clientY);
+    },{passive:true});
+    bubble.addEventListener('contextmenu',event=>{
+      event.preventDefault();
+      if(!messageActionMenu){
+        pressOpened=true;longPressTriggered=true;
+        suppressMessageOutsideClickUntil=Date.now()+900;
+        showMessageActionMenu(bubble);
+      }
+    });
+  }
   document.addEventListener('pointermove',event=>{
     if(!pressTimer||!pressBubble)return;
     if(Math.abs(event.clientX-pressX)>18||Math.abs(event.clientY-pressY)>18)cancelMessagePress();
