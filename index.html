@@ -3059,10 +3059,34 @@ body .thought-preview .note-public-stats b{display:none!important}
     const destination=event.state&&messagePanels.includes(event.state.socialinkPanel)?event.state.socialinkPanel:'inbox-panel';showMessagePanel(destination,true);
   });
   const chatAvatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
+  // Amara is a local demo contact, so give her a consistent bundled portrait
+  // until a real connected profile supplies its own avatar_url.
+  const demoAvatarSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#594078"/><stop offset="1" stop-color="#17263e"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#a96748"/><stop offset="1" stop-color="#75402f"/></linearGradient></defs><rect width="120" height="120" rx="60" fill="url(#bg)"/><path d="M23 111c3-24 18-37 37-37s34 13 37 37" fill="#d6b66c"/><path d="M28 63c-8-31 7-53 32-53 28 0 39 22 32 55l-8 17H37z" fill="#211725"/><ellipse cx="60" cy="54" rx="25" ry="31" fill="url(#skin)"/><path d="M35 48c-3-23 10-35 27-35 19 0 30 15 24 37-6-9-14-14-25-15-8 8-16 12-26 13" fill="#211725"/><circle cx="51" cy="55" r="2" fill="#211725"/><circle cx="69" cy="55" r="2" fill="#211725"/><path d="M53 68q7 5 14 0" fill="none" stroke="#4d2524" stroke-width="2" stroke-linecap="round"/></svg>';
+  const demoAvatarPhotos={'Amara K.':'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(demoAvatarSvg)};
   const chatProfilePhotos={};
+  function chatAvatarPhoto(label,photoUrl=''){return photoUrl||demoAvatarPhotos[label]||''}
+  function setChatAvatarImage(node,label,photoUrl=''){
+    if(!node)return;
+    const src=chatAvatarPhoto(label,photoUrl);if(!src)return;
+    let img=node.querySelector(':scope > img');
+    if(!img){img=document.createElement('img');img.alt=label+' profile';img.loading='eager';img.decoding='async';node.prepend(img)}
+    img.src=src;
+    [...node.childNodes].forEach(child=>{if(child!==img&&child.nodeType===Node.TEXT_NODE)child.remove()});
+  }
+  function applyChatAvatarImages(name){
+    document.querySelectorAll('[data-chat]').forEach(row=>{
+      if(row.getAttribute('data-chat')!==name)return;
+      setChatAvatarImage(row.querySelector('.message-person-avatar'),name,chatProfilePhotos[name]||'');
+    });
+    if(name==='Amara K.')document.querySelectorAll('.message-person-avatar').forEach(node=>{
+      if(node.closest('[data-chat]'))return;
+      if(node.textContent.includes('🌙'))setChatAvatarImage(node,name,chatProfilePhotos[name]||'');
+    });
+  }
   function makeChatMiniAvatar(label,photoUrl,kind=''){
     const avatar=document.createElement('span');avatar.className='message-mini-avatar'+(kind?' '+kind:'');avatar.setAttribute('aria-label',label+' profile');
-    if(photoUrl){const image=document.createElement('img');image.src=photoUrl;image.alt=label+' profile';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>{image.remove();avatar.textContent=label==='You'?'✦':(chatAvatars[label]||'✦')};avatar.append(image)}
+    const src=chatAvatarPhoto(label,photoUrl);
+    if(src){const image=document.createElement('img');image.src=src;image.alt=label+' profile';image.loading='eager';image.decoding='async';image.referrerPolicy='no-referrer';avatar.append(image)}
     else avatar.textContent=label==='You'?'✦':(chatAvatars[label]||'✦');
     return avatar;
   }
@@ -3089,7 +3113,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const avatar=document.getElementById('thread-avatar');
     if(!panel)return;
     if(title)title.textContent=name;
-    if(avatar)avatar.textContent=chatAvatars[name]||'✦';
+    if(avatar){avatar.textContent=chatAvatars[name]||'✦';setChatAvatarImage(avatar,name,chatProfilePhotos[name]||'');}applyChatAvatarImages(name);
 
     // Keep the one existing chat panel as the topmost full-screen surface.
     if(panel.parentElement!==document.body)document.body.appendChild(panel);
@@ -3122,8 +3146,10 @@ body .thought-preview .note-public-stats b{display:none!important}
     try{
       if(!window.socialinkCloud)return;
       const recipient=await window.socialinkCloud.findProfile(name);
-      if(!recipient)return;
-      chatProfilePhotos[name]=recipient.photo||recipient.avatar_url||recipient.avatarUrl||recipient.profile_photo||'';
+      if(!recipient){chatProfilePhotos[name]=demoAvatarPhotos[name]||'';if(activeThread===name){applyChatAvatarImages(name);drawThread();}return;}
+      chatProfilePhotos[name]=recipient.photo||recipient.avatar_url||recipient.avatarUrl||recipient.profile_photo||demoAvatarPhotos[name]||'';
+      applyChatAvatarImages(name);
+      const threadAvatar=document.getElementById('thread-avatar');if(activeThread===name&&threadAvatar)setChatAvatarImage(threadAvatar,name,chatProfilePhotos[name]);
       const rows=await window.socialinkCloud.loadPrivateThread(recipient.id);
       const session=await window.socialinkSessionReady,uid=session?.user?.id;
       const client=window.supabaseClient;
@@ -3240,7 +3266,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       intro.setAttribute('aria-label','First conversation profile');
       const portrait=document.createElement('div');
       portrait.className='chat-first-conversation-avatar';
-      portrait.textContent=profile.avatar;
+      if(chatAvatarPhoto(activeThread,chatProfilePhotos[activeThread]||'')){const portraitImage=document.createElement('img');portraitImage.src=chatAvatarPhoto(activeThread,chatProfilePhotos[activeThread]||'');portraitImage.alt=activeThread+' profile';portraitImage.loading='eager';portraitImage.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';portrait.append(portraitImage)}else portrait.textContent=profile.avatar;
       const label=document.createElement('span');
       label.className='chat-first-conversation-label';
       label.textContent='GET TO KNOW EACH OTHER';
@@ -7160,6 +7186,14 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 .spotlights .story[data-moment-id]{display:flex!important;visibility:visible!important;opacity:1!important}
 .spotlights .story[data-moment-id][hidden]{display:none!important}
 .spotlights .story[data-moment-id] .star{display:grid!important}
+</style>
+
+<style id="socialink-demo-contact-avatar-photo-v1">
+#thread-panel .chat-screen-avatar{overflow:hidden!important;display:grid!important;place-items:center!important}
+#thread-panel .chat-screen-avatar>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important;display:block!important}
+.message-person-avatar{overflow:hidden!important;position:relative!important}
+.message-person-avatar>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important;display:block!important}
+#thread-panel .chat-first-conversation-avatar img{width:100%;height:100%;object-fit:cover}
 </style>
 </body>
 </html>
