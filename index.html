@@ -1964,7 +1964,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       }catch(e){}
     }
     // Keep the exact media record loaded by the viewer available to the chat reply preview.
-    item.dataset.spotlightPreview=momentRecord?.type==='image'&&typeof momentRecord.data==='string'?momentRecord.data:(momentRecord?.poster||momentRecord?.thumbnail||momentRecord?.imageUrl||momentRecord?.mediaUrl||'');
+    item.dataset.spotlightPreview=typeof momentRecord?.data==='string'&&momentRecord.data.startsWith('data:image/')?momentRecord.data:(momentRecord?.poster||momentRecord?.thumbnail||momentRecord?.imageUrl||momentRecord?.mediaUrl||'');
     spotlightContent.replaceChildren();
     if(momentRecord?.type==='image'&&momentRecord.data){
       const img=document.createElement('img');img.src=momentRecord.data;img.alt=momentRecord.title||'Moment';img.style.cssText='width:100%;height:100%;object-fit:contain';spotlightContent.append(img);
@@ -2133,7 +2133,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     // lives in the opened viewer. Prefer that rendered source, then the saved record.
     const mediaNode=spotlightContent?.querySelector('img,video')||story.querySelector('img,video');
     const preview=(story.dataset.spotlightPreview||mediaNode?.currentSrc||mediaNode?.src||mediaNode?.poster||'')||
-      (record?.type==='image'&&typeof record.data==='string'?record.data:'')||
+      (typeof record?.data==='string'&&record.data.startsWith('data:image/')?record.data:'')||
       (record?.type==='video'?(record.poster||record.thumbnail||''):'')||
       record?.poster||record?.thumbnail||record?.imageUrl||record?.mediaUrl||
       story.dataset.previewUrl||story.dataset.imageUrl||'';
