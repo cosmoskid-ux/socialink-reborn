@@ -2132,16 +2132,19 @@ body .thought-preview .note-public-stats b{display:none!important}
         record=published.find(entry=>entry&&String(entry.ownerName||'').toLowerCase().replace(/[^a-z0-9]/g,'')===ownerKey)||null;
       }
     }catch(e){}
-    // The open viewer is the source of truth: capture the exact media currently
-    // on screen before falling back to any saved profile-tile or record preview.
+    // Build the chat thumbnail from the published Spotlight record first.
+    // The viewer's <img> is a fallback, not the only source: the browser may
+    // expose currentSrc before src, or the viewer may currently show a video.
+    const recordImage=typeof record?.data==='string'&&record.data.startsWith('data:image/')?record.data:'';
     const mediaNode=spotlightContent?.querySelector('img,video')||story.querySelector('img,video');
-    const viewerPreview=mediaNode?.tagName==='IMG'?(mediaNode.currentSrc||mediaNode.src||''):(mediaNode?.poster||'');
-    const preview=viewerPreview||story.dataset.spotlightPreview||
-      (typeof record?.data==='string'&&record.data.startsWith('data:image/')?record.data:'')||
-      (record?.type==='video'?(record.poster||record.thumbnail||''):'')||
+    const viewerImage=mediaNode?.tagName==='IMG'
+      ?(mediaNode.getAttribute('src')||mediaNode.currentSrc||mediaNode.src||'')
+      :'';
+    const viewerPoster=mediaNode?.tagName==='VIDEO'?(mediaNode.poster||''):'';
+    const preview=recordImage||story.dataset.spotlightPreview||viewerImage||viewerPoster||
       record?.poster||record?.thumbnail||record?.imageUrl||record?.mediaUrl||
       story.dataset.previewUrl||story.dataset.imageUrl||'';
-    if(preview)story.dataset.spotlightPreview=preview;
+    if(typeof preview==='string'&&preview.trim())story.dataset.spotlightPreview=preview;
     const thread=chats[owner]||(chats[owner]=[]);
     thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,spotlightOwner:owner,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
     if(window.__socialinkActiveThread===owner&&typeof window.__socialinkDrawThread==='function')window.__socialinkDrawThread();
