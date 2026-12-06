@@ -3631,6 +3631,22 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
     bubble.addEventListener('pointercancel',cancel);
   };
+  // Attach the long-press handler to every message bubble, including bubbles
+  // recreated by drawThread(). The observer avoids relying on render timing.
+  const bindRenderedMessageBubbles=root=>{
+    if(!root)return;
+    root.querySelectorAll('.message-bubble').forEach(bubble=>{
+      if(bubble.dataset.siLongPressBound==='1')return;
+      bubble.dataset.siLongPressBound='1';
+      bindMessageLongPress(bubble);
+    });
+  };
+  bindRenderedMessageBubbles(threadMessages);
+  if(threadMessages&&typeof MutationObserver!=='undefined'){
+    new MutationObserver(()=>bindRenderedMessageBubbles(threadMessages))
+      .observe(threadMessages,{childList:true,subtree:true});
+  }
+
   document.addEventListener('contextmenu',event=>{
     const target=event.target instanceof Element?event.target:null;
     const bubble=target?.closest('#thread-panel .message-bubble');
