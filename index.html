@@ -2119,31 +2119,41 @@ body .thought-preview .note-public-stats b{display:none!important}
     const owner=Object.keys(chats).find(name=>normalize(name)===normalize(ownerText))||ownerText;
     const ids=[story.dataset.momentId,story.dataset.spotlightId,story.id].filter(Boolean).map(String);
     const id=ids[0]||('index-'+spotlightIndex);
-    let record=null;
+    // Resolve the actual image-bearing Spotlight record. A matching text/video
+    // entry in the Moments store must not hide the published image record.
+    let record=null,preview='';
+    const usableMedia=value=>typeof value==='string'&&
+      (/^(data:image\\/|https?:\\/\\/|blob:)/i.test(value.trim()));
+    const mediaFrom=entry=>{
+      if(!entry)return '';
+      const candidates=[entry.data,entry.imageUrl,entry.mediaUrl,entry.thumbnail,entry.poster,entry.url,entry.src];
+      return candidates.find(usableMedia)||'';
+    };
     try{
-      for(const key of ['socialink-moments-v1','socialink-spotlights-v1']){
+      const ownerKey=String(ownerText||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      for(const key of ['socialink-spotlights-v1','socialink-moments-v1']){
         const records=JSON.parse(localStorage.getItem(key)||'[]');
-        record=records.find(entry=>entry&&[entry.id,entry.momentId,entry.spotlightId].some(value=>value&&ids.includes(String(value))))||null;
-        if(record)break;
+        if(!Array.isArray(records))continue;
+        const match=records.find(entry=>entry&&[entry.id,entry.momentId,entry.spotlightId].some(value=>value&&ids.includes(String(value)))&&mediaFrom(entry));
+        if(match){record=match;preview=mediaFrom(match);break;}
       }
-      if(!record){
-        const ownerKey=String(ownerText||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      if(!preview){
         const published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]');
-        record=published.find(entry=>entry&&String(entry.ownerName||'').toLowerCase().replace(/[^a-z0-9]/g,'')===ownerKey)||null;
+        if(Array.isArray(published)){
+          const match=published.find(entry=>entry&&String(entry.ownerName||'').toLowerCase().replace(/[^a-z0-9]/g,'')===ownerKey&&mediaFrom(entry));
+          if(match){record=match;preview=mediaFrom(match);}
+        }
       }
     }catch(e){}
-    // Build the chat thumbnail from the published Spotlight record first.
-    // The viewer's <img> is a fallback, not the only source: the browser may
-    // expose currentSrc before src, or the viewer may currently show a video.
-    const recordImage=typeof record?.data==='string'&&record.data.startsWith('data:image/')?record.data:'';
+    // Prefer the exact media currently displayed when the stored record has no image.
     const mediaNode=spotlightContent?.querySelector('img,video')||story.querySelector('img,video');
     const viewerImage=mediaNode?.tagName==='IMG'
-      ?(mediaNode.getAttribute('src')||mediaNode.currentSrc||mediaNode.src||'')
+      ?(mediaNode.currentSrc||mediaNode.src||mediaNode.getAttribute('src')||'')
       :'';
     const viewerPoster=mediaNode?.tagName==='VIDEO'?(mediaNode.poster||''):'';
-    const preview=recordImage||story.dataset.spotlightPreview||viewerImage||viewerPoster||
-      record?.poster||record?.thumbnail||record?.imageUrl||record?.mediaUrl||
+    preview=preview||story.dataset.spotlightPreview||viewerImage||viewerPoster||
       story.dataset.previewUrl||story.dataset.imageUrl||'';
+    if(!usableMedia(preview))preview='';
     if(typeof preview==='string'&&preview.trim())story.dataset.spotlightPreview=preview;
     const thread=chats[owner]||(chats[owner]=[]);
     thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,spotlightOwner:owner,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
