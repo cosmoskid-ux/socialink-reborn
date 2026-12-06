@@ -1894,6 +1894,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     story.removeAttribute('aria-hidden');
     story.dataset.spotlightName=owner;
     story.dataset.spotlightAvatar=item.ownerAvatar||'✦';
+    // Keep the published media attached to its Home profile tile from the moment it is created.
+    // This makes the private-chat reply preview independent of viewer media lookup.
+    if(typeof item.data==='string'&&item.data.startsWith('data:image/'))story.dataset.spotlightPreview=item.data;
     // Preserve the existing profile portrait, name, oval frame and attached
     // gold-star badge. Only fill a newly-created profile tile when necessary.
     if(!story.querySelector('.portrait')){
@@ -1964,7 +1967,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       }catch(e){}
     }
     // Keep the exact media record loaded by the viewer available to the chat reply preview.
-    item.dataset.spotlightPreview=typeof momentRecord?.data==='string'&&momentRecord.data.startsWith('data:image/')?momentRecord.data:(momentRecord?.poster||momentRecord?.thumbnail||momentRecord?.imageUrl||momentRecord?.mediaUrl||'');
+    item.dataset.spotlightPreview=(typeof momentRecord?.data==='string'&&momentRecord.data.startsWith('data:image/')?momentRecord.data:(momentRecord?.poster||momentRecord?.thumbnail||momentRecord?.imageUrl||momentRecord?.mediaUrl||''))||item.dataset.spotlightPreview||'';
     spotlightContent.replaceChildren();
     if(momentRecord?.type==='image'&&momentRecord.data){
       const img=document.createElement('img');img.src=momentRecord.data;img.alt=momentRecord.title||'Moment';img.style.cssText='width:100%;height:100%;object-fit:contain';spotlightContent.append(img);
