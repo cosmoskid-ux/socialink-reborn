@@ -1483,6 +1483,18 @@ body .thought-preview .note-public-stats b{display:none!important}
 #thread-panel .chat-first-conversation p{margin:0;color:#bcb3ca;font-size:12px;line-height:1.45}
 
 </style>
+
+<style id="socialink-private-chat-sender-layout-fix">
+/* Standard sender/message layout for every Socialink private conversation. */
+#thread-panel #thread-messages .message-line{display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-width:0!important;overflow:visible!important;}
+#thread-panel #thread-messages .message-line:not(.mine) .message-mini-avatar{display:grid!important;visibility:visible!important;opacity:1!important;flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;border-radius:50%!important;overflow:hidden!important;align-self:flex-end!important;margin:0 0 2px!important;}
+#thread-panel #thread-messages .message-mini-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;}
+#thread-panel #thread-messages .message-line:not(.mine) .message-content{display:flex!important;flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 40px)!important;align-items:flex-start!important;}
+#thread-panel #thread-messages .message-line:not(.mine) .message-bubble{max-width:100%!important;}
+#thread-panel #thread-messages .message-line.mine{justify-content:flex-end!important;}
+#thread-panel #thread-messages .message-line.mine .message-content{flex:0 1 auto!important;max-width:calc(100% - 40px)!important;align-items:flex-end!important;}
+#thread-panel #thread-messages .message-line.mine .message-mini-avatar{display:grid!important;flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;border-radius:50%!important;overflow:hidden!important;}
+</style>
 </head>
 <body>
 <div class="app">
@@ -3128,7 +3140,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     panel.style.setProperty('inset','0','important');
     panel.style.setProperty('z-index','2147483647','important');
 
-    try{drawThread();syncSocialinkCloudThread(name);}
+    try{drawThread();if(name!=='Amara K.')syncSocialinkCloudThread(name);}
     catch(error){
       console.error('Socialink chat render failed:',error);
       const box=document.getElementById('thread-messages');
