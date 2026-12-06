@@ -3589,7 +3589,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   const startDelegatedLongPress=(bubble,x,y)=>{
     cancelDelegatedLongPress();
     activeLongPressBubble=bubble;activeLongPressStartX=x;activeLongPressStartY=y;
-    activeLongPressTriggered=false;bubble.classList.add('si-message-pressed');
+    activeLongPressTriggered=false;longPressTriggered=false;bubble.classList.add('si-message-pressed');
     activeLongPressTimer=setTimeout(()=>{
       activeLongPressTimer=null;activeLongPressTriggered=true;longPressTriggered=true;
       longPressSuppressedBubble=bubble;
