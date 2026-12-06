@@ -6757,30 +6757,30 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 }
 </style>
 <!-- Removed the unreliable pointerup handler; swatches use native button click events. -->
-<!-- Independent inbox conversation click binding: preserve the single main private-chat renderer. -->
-<script id="socialink-inbox-row-click-fix-v1">
+<!-- Inbox conversation clicks use the existing single private-chat renderer. -->
+<script id="socialink-inbox-row-click-fix-v2">
 (()=>{
-  if(window.__socialinkInboxRowClickFixV2)return;
-  window.__socialinkInboxRowClickFixV2=true;
+  if(window.__socialinkInboxRowClickFixV3)return;
+  window.__socialinkInboxRowClickFixV3=true;
   document.addEventListener('click',event=>{
     const target=event.target instanceof Element?event.target:event.target?.parentElement;
     const row=target?.closest('#messages-screen .inbox-conversation-list .conversation-row[data-chat]');
     if(!row)return;
     event.preventDefault();
-    event.stopPropagation();
     const name=String(row.dataset.chat||'').trim();
+    if(!name)return;
     const open=window.__socialinkOpenThread;
-    if(!name||typeof open!=='function'){
-      console.error('Socialink private-chat renderer is not ready; inbox navigation remains available.');
+    if(typeof open!=='function'){
+      console.error('Socialink private-chat renderer is not available yet.');
       return;
     }
     try{
-      // Use the one existing renderer; do not construct a second chat screen.
+      // Do not stop event propagation: keep the existing button and app listeners intact.
       open(name);
     }catch(error){
       console.error('Socialink could not open this private conversation:',error);
     }
-  },true);
+  },false);
 })();
 </script>
 
