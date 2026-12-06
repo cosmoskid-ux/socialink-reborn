@@ -3574,9 +3574,6 @@ body .thought-preview .note-public-stats b{display:none!important}
   // survives chat-list redraws and mobile touch event retargeting.
   let longPressPointerId=null;
   let longPressTarget=null;
-  let longPressStartX=0,longPressStartY=0;
-  let longPressTriggered=false,longPressTimer=null;
-  let suppressMessageOutsideClickUntil=0;
   const ensureMessageActionPortalStyles=()=>{
     if(document.getElementById('si-message-action-portal-styles'))return;
     const style=document.createElement('style');
