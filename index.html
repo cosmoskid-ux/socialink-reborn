@@ -6772,22 +6772,8 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
       window.__socialinkOpenThread(name);
       return;
     }
-    // Last-resort navigation if the main chat initializer failed before
-    // exposing its renderer: still open the correct private-chat panel.
-    const inbox=document.getElementById('inbox-panel');
-    const thread=document.getElementById('thread-panel');
-    const title=document.getElementById('thread-title');
-    const avatar=document.getElementById('thread-avatar');
-    if(!thread)return;
-    if(title)title.textContent=name;
-    const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠','Zuri A.':'✨'};
-    if(avatar)avatar.textContent=avatars[name]||'✦';
-    if(inbox){inbox.classList.remove('active');inbox.hidden=true;inbox.setAttribute('aria-hidden','true');}
-    thread.hidden=false;
-    thread.classList.add('active');
-    thread.setAttribute('aria-hidden','false');
-    const heading=document.querySelector('#messages-screen .inbox-title');
-    if(heading)heading.hidden=true;
+    // Do not create a second chat path. The main renderer must own this screen.
+    console.error('Socialink private-chat renderer is unavailable; refusing to open a partial chat.');
   },true);
 })();
 </script>
@@ -7011,74 +6997,8 @@ body.si-private-chat-open .app,body.si-private-chat-open .bottom-nav{visibility:
 body.si-private-chat-open #socialink-search-screen{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-events:auto!important}
 </style>
-<script id="socialink-chat-recovery">
-/* Recovery path: if the main chat initializer fails, never leave Message opening a blank page. */
-(()=>{
-  if(typeof window.__socialinkOpenThread==='function')return;
-  const fallbackChats=window.__socialinkChats||(window.__socialinkChats={
-    'Amara K.':[{text:'Hey! How are you? ✨',mine:false}],
-    'Jayden M.':[{text:'Did you see my new Reel? 🪐',mine:false}],
-    'Nia W.':[{text:'Thanks for your message 💜',mine:false}],
-    'Leo R.':[{text:'Hey, are you around?',mine:false}]
-  });
-  const avatars={'Amara K.':'🌙','Jayden M.':'🪐','Nia W.':'🦋','Leo R.':'🌠'};
-  const render=(name)=>{
-    const box=document.getElementById('thread-messages');
-    if(!box)return;
-    box.replaceChildren();
-    const items=fallbackChats[name]||(fallbackChats[name]=[{text:'Say hello and start your conversation ✨',mine:false}]);
-    if(items.length<20){
-      const intro=document.createElement('section');intro.className='chat-first-conversation';
-      const portrait=document.createElement('div');portrait.className='chat-first-conversation-avatar';portrait.textContent=avatars[name]||'✦';
-      const heading=document.createElement('strong');heading.textContent=name;
-      const bio=document.createElement('small');bio.textContent='Your Socialink connection';
-      intro.append(portrait,heading,bio);box.append(intro);
-    }
-    items.forEach(item=>{
-      const line=document.createElement('div');line.className='message-line'+(item.mine?' mine':'');
-      if(!item.mine){
-        const sender=document.createElement('span');sender.className='message-mini-avatar';sender.setAttribute('aria-label',name+' profile');
-        sender.textContent=avatars[name]||'✦';line.append(sender);
-      }
-      const content=document.createElement('div');content.className='message-content';
-      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');bubble.textContent=item.text||'';
-      content.append(bubble);line.append(content);
-      if(item.mine){
-        const own=document.createElement('span');own.className='message-mini-avatar message-own-avatar';own.setAttribute('aria-label','Your profile');own.textContent='✦';line.append(own);
-      }
-      box.append(line);
-    });
-    box.scrollTop=box.scrollHeight;
-  };
-  window.__socialinkOpenThread=(name)=>{
-    if(!name)return;
-    window.__socialinkActiveThread=name;
-    document.body.classList.remove('socialink-search-open','socialink-profile-open');
-    document.body.classList.add('si-private-chat-open');
-    const search=document.getElementById('socialink-search-screen');
-    if(search){search.classList.remove('open');search.setAttribute('aria-hidden','true')}
-    const panel=document.getElementById('thread-panel');
-    if(!panel)return;
-    if(panel.parentElement!==document.body)document.body.append(panel);
-    const title=document.getElementById('thread-title'),avatar=document.getElementById('thread-avatar');
-    if(title)title.textContent=name;
-    if(avatar)avatar.textContent=avatars[name]||'✦';
-    panel.hidden=false;panel.removeAttribute('hidden');panel.classList.add('active');panel.setAttribute('aria-hidden','false');
-    panel.style.setProperty('display','flex','important');panel.style.setProperty('visibility','visible','important');
-    panel.style.setProperty('position','fixed','important');panel.style.setProperty('inset','0','important');panel.style.setProperty('z-index','2147483647','important');
-    render(name);
-    const form=document.getElementById('message-compose'),input=document.getElementById('message-input');
-    if(form&&input&&!form.dataset.recoveryBound){
-      form.dataset.recoveryBound='true';
-      form.addEventListener('submit',event=>{
-        event.preventDefault();const value=input.value.trim();if(!value)return;
-        (fallbackChats[name]||(fallbackChats[name]=[])).push({text:value,mine:true});
-        input.value='';render(name);input.focus();
-      });
-    }
-  };
-})();
-</script>
+<!-- Removed duplicate recovery chat renderer: all private chats use the main renderer. -->
+
 
 <style id="socialink-profile-spotlight-star-home-match-v1">
 /* Match the Home Spotlight star: a small gold star attached to the avatar's bottom-left. */
