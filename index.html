@@ -3320,7 +3320,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(!item.mine){line.append(makeChatMiniAvatar(activeThread,chatProfilePhotos[activeThread]||''))}
       const content=document.createElement('div');content.className='message-content';
       if(item.replyTo){const quote=document.createElement('div');quote.className='message-reply-quote';quote.textContent='↩ '+item.replyTo;content.append(quote)}
-      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}bindMessageLongPress(bubble);if(item.spotlightActivity){
+      const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');if(item.textStyle){bubble.style.fontFamily=item.textStyle.fontFamily||'inherit';bubble.style.color=item.textStyle.color||'inherit';}window.__socialinkBindMessageLongPress?.(bubble);if(item.spotlightActivity){
         // Spotlight replies remain a distinct, linked activity message even if
         // an image fails to load. Never silently downgrade to a plain purple bubble.
         const hasPreview=typeof item.spotlightPreview==='string'&&item.spotlightPreview.trim().length>0;
@@ -3631,6 +3631,9 @@ body .thought-preview .note-public-stats b{display:none!important}
       }
     });
   }
+  // drawThread lives in a separate script scope; expose this binder for it.
+  window.__socialinkBindMessageLongPress=bindMessageLongPress;
+
   document.addEventListener('pointermove',event=>{
     if(!pressTimer||!pressBubble)return;
     if(Math.abs(event.clientX-pressX)>18||Math.abs(event.clientY-pressY)>18)cancelMessagePress();
