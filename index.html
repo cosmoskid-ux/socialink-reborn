@@ -3096,10 +3096,29 @@ body .thought-preview .note-public-stats b{display:none!important}
     });
   }
   function makeChatMiniAvatar(label,photoUrl,kind=''){
-    const avatar=document.createElement('span');avatar.className='message-mini-avatar'+(kind?' '+kind:'');avatar.setAttribute('aria-label',label+' profile');
+    const avatar=document.createElement('span');
+    avatar.className='message-mini-avatar'+(kind?' '+kind:'');
+    avatar.setAttribute('aria-label',label+' profile');
+    avatar.setAttribute('role','img');
+    avatar.title=label;
+    // Set critical geometry directly on the node so older chat styles cannot
+    // collapse, hide, or reshape the sender portrait.
+    [['display','grid'],['place-items','center'],['visibility','visible'],['opacity','1'],
+     ['flex','0 0 30px'],['width','30px'],['min-width','30px'],['max-width','30px'],
+     ['height','30px'],['min-height','30px'],['border-radius','50%'],['overflow','hidden'],
+     ['box-sizing','border-box'],['position','relative'],['z-index','2'],
+     ['background','#29223a'],['border','1px solid rgba(214,180,93,.72)'],
+     ['color','#F7FBFD'],['font-size','15px'],['line-height','1']]
+      .forEach(([property,value])=>avatar.style.setProperty(property,value,'important'));
     const src=chatAvatarPhoto(label,photoUrl);
-    if(src){const image=document.createElement('img');image.src=src;image.alt=label+' profile';image.loading='eager';image.decoding='async';image.referrerPolicy='no-referrer';avatar.append(image)}
-    else avatar.textContent=label==='You'?'✦':(chatAvatars[label]||'✦');
+    if(src){
+      const image=document.createElement('img');
+      image.src=src;image.alt=label+' profile';image.loading='eager';image.decoding='async';image.referrerPolicy='no-referrer';
+      image.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;';
+      avatar.append(image);
+    }else{
+      avatar.textContent=label==='You'?'✦':(chatAvatars[label]||'✦');
+    }
     return avatar;
   }
   function currentChatProfilePhoto(){try{return JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}').photo||''}catch{return ''}}
@@ -3292,6 +3311,12 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!items.length){const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Start a conversation with '+activeThread+' ✨';box.append(empty)}
     items.forEach((item,index)=>{
       const line=document.createElement('div');line.className='message-line'+(item.mine?' mine':'');line.dataset.messageIndex=index;
+      line.style.setProperty('display','flex','important');
+      line.style.setProperty('flex-direction','row','important');
+      line.style.setProperty('align-items','flex-start','important');
+      line.style.setProperty('width','100%','important');
+      line.style.setProperty('gap','8px','important');
+      line.style.setProperty('overflow','visible','important');
       if(!item.mine){line.append(makeChatMiniAvatar(activeThread,chatProfilePhotos[activeThread]||''))}
       const content=document.createElement('div');content.className='message-content';
       if(item.replyTo){const quote=document.createElement('div');quote.className='message-reply-quote';quote.textContent='↩ '+item.replyTo;content.append(quote)}
