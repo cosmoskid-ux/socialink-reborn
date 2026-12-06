@@ -3629,7 +3629,10 @@ body .thought-preview .note-public-stats b{display:none!important}
       moveDelegatedLongPress(event.clientX,event.clientY);
     },true);
     ['pointerup','pointercancel','lostpointercapture'].forEach(type=>
-      threadMessages.addEventListener(type,finishDelegatedLongPress,true));
+      threadMessages.addEventListener(type,event=>{
+        if(event.pointerType==='touch')return;
+        finishDelegatedLongPress();
+      },true));
   }
   const messagePressStyle=document.createElement('style');
   messagePressStyle.id='si-message-bubble-press-feedback';
