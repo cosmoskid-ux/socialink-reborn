@@ -6912,9 +6912,12 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
       ['display','visibility','position','inset','z-index'].forEach(property=>thread.style.removeProperty(property));
     }
 
-    // Restore the visitor profile that launched this conversation.
-    if(typeof window.__socialinkReturnToVisitorProfile==='function'){
-      window.__socialinkReturnToVisitorProfile();
+    // Always return to the Messages inbox after leaving a private chat.
+    // The capture listener stops older back handlers, so perform their
+    // intended Messages navigation here explicitly.
+    document.querySelector('.bottom-nav .nav-item[data-screen="Messages"]')?.click();
+    if(typeof window.__socialinkNavigateMessages==='function'){
+      window.__socialinkNavigateMessages('inbox-panel');
     }
   },true);
 })();
