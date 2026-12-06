@@ -9208,3 +9208,47 @@ body.socialink-profile-open #profile-screen{
   refreshInbox();
 })();
 </script>
+
+<style id="socialink-private-chat-compact-history-v1">
+/* Compact every rendered message in the private conversation without shrinking text or media previews. */
+#thread-panel.active > #thread-messages{
+  padding:8px 10px 12px!important;
+  gap:3px!important;
+}
+#thread-panel #thread-messages > .message-line{
+  gap:5px!important;
+  margin:0!important;
+  min-height:0!important;
+}
+#thread-panel #thread-messages .message-content{
+  gap:2px!important;
+  max-width:84%!important;
+}
+#thread-panel #thread-messages .message-bubble{
+  padding:7px 10px!important;
+  font-size:13px!important;
+  line-height:1.32!important;
+  max-width:100%!important;
+}
+#thread-panel #thread-messages .message-mini-avatar{
+  width:23px!important;
+  height:23px!important;
+  flex:0 0 23px!important;
+  font-size:13px!important;
+  margin-top:1px!important;
+}
+#thread-panel #thread-messages .message-reply-quote{
+  padding:4px 7px!important;
+  font-size:10px!important;
+}
+#thread-panel #thread-messages .socialink-reaction-summary{
+  margin-top:2px!important;
+}
+#thread-panel #thread-messages .message-tools{
+  gap:7px!important;
+}
+@media (max-width:480px){
+  #thread-panel.active > #thread-messages{padding:7px 8px 10px!important;gap:3px!important}
+  #thread-panel #thread-messages .message-content{max-width:87%!important}
+}
+</style>
