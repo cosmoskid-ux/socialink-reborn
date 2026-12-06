@@ -3432,6 +3432,7 @@ body .thought-preview .note-public-stats b{display:none!important}
   let lastTouchAt=0,lastTouchBubble=null;
   let longPressTimer=null,longPressTriggered=false,longPressStartX=0,longPressStartY=0;
   let messageActionMenu=null;
+  let suppressMessageOutsideClickUntil=0;
   function closeMessageActionMenu(){if(messageActionMenu){messageActionMenu.remove();messageActionMenu=null}}
   function showMessageActionMenu(bubble){
     closeMessageActionMenu();
@@ -3583,6 +3584,7 @@ body .thought-preview .note-public-stats b{display:none!important}
       const target=pressBubble;
       if(!target||!target.isConnected)return;
       pressOpened=true;longPressTriggered=true;
+      suppressMessageOutsideClickUntil=Date.now()+900;
       showMessageActionMenu(target);
     },500);
   };
@@ -3615,9 +3617,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     const bubble=event.target?.closest?.('#thread-panel .message-bubble');
     if(!bubble||!document.body.classList.contains('si-private-chat-open'))return;
     event.preventDefault();
-    if(!pressOpened){pressOpened=true;longPressTriggered=true;showMessageActionMenu(bubble)}
+    if(!pressOpened){pressOpened=true;longPressTriggered=true;suppressMessageOutsideClickUntil=Date.now()+900;showMessageActionMenu(bubble)}
   },true);
-  document.addEventListener('click',event=>{if(messageActionMenu&&!messageActionMenu.contains(event.target))closeMessageActionMenu()});
+  document.addEventListener('click',event=>{if(!messageActionMenu||messageActionMenu.contains(event.target))return;if(Date.now()<suppressMessageOutsideClickUntil)return;closeMessageActionMenu()});
   /* Smart reactions are opened explicitly from the reaction icon; no automatic double-tap reaction. */
   document.getElementById('cancel-reply').addEventListener('click',()=>{replyTarget=null;if(editingMessageIndex!==null){editingMessageIndex=null;messageInput.value='';resizeMessageInput()}meaningSelectionMode=false;syncReplyPreview()});
   document.getElementById('thread-back').addEventListener('click',()=>{
