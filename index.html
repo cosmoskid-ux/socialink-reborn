@@ -2164,11 +2164,15 @@ body .thought-preview .note-public-stats b{display:none!important}
       story.dataset.previewUrl||story.dataset.imageUrl||'';
     if(!usableMedia(preview))preview='';
     if(typeof preview==='string'&&preview.trim())story.dataset.spotlightPreview=preview;
-    let recipient=null,cloudSpotlightId=null,previewPath=null;
+    // Amara K is an intentional local demo contact. Keep her test conversation
+    // usable without inventing a Supabase account or blocking the thumbnail preview.
+    const isAmaraDemo=normalize(ownerText)==='amarak'&&
+      (id==='amara-k-spotlight-demo-v1'||!!record&&record.id==='amara-k-spotlight-demo-v1');
+    let recipient=null,cloudSpotlightId=null,previewPath=null,cloudDelivered=false;
     try{
       if(!window.socialinkCloud)throw new Error('Cloud messaging is not ready.');
       recipient=await window.socialinkCloud.findProfile(ownerText);
-      if(!recipient)throw new Error(ownerText+' has not connected a Socialink account yet. Their Spotlight reply cannot be delivered across devices until they create a profile.');
+      if(!recipient)throw new Error(ownerText+' has not connected a Socialink account yet.');
       const client=window.supabaseClient;
       if(id&&client){
         const {data:spotlightRecord,error:spotlightError}=await client.from('socialink_spotlights').select('id,media_path').eq('id',id).maybeSingle();
@@ -2176,12 +2180,21 @@ body .thought-preview .note-public-stats b{display:none!important}
         if(spotlightRecord){cloudSpotlightId=spotlightRecord.id;previewPath=spotlightRecord.media_path;}
       }
       await window.socialinkCloud.sendPrivateMessage(recipient.id,{text:details.text||'',emoji:details.emoji||'',spotlightId:cloudSpotlightId,spotlightPreviewPath:previewPath});
-    }catch(error){console.error('Spotlight reply delivery failed:',error);spotlightReplyStatus.textContent=error.message||'Could not deliver this reply. Please try again.';return}
+      cloudDelivered=true;
+    }catch(error){
+      console.error('Spotlight reply cloud delivery unavailable:',error);
+      if(!isAmaraDemo){
+        spotlightReplyStatus.textContent=error.message||'Could not deliver this reply. Please try again.';
+        return;
+      }
+    }
     const thread=chats[owner]||(chats[owner]=[]);
     thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,spotlightOwner:owner,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
     if(window.__socialinkActiveThread===owner&&typeof window.__socialinkDrawThread==='function')window.__socialinkDrawThread();
     else if(window.__socialinkActiveThread===owner&&typeof drawThread==='function')drawThread();
-    spotlightReplyStatus.textContent=kind==='reply'?'Reply delivered to private chat ✦':'Reaction delivered to private chat ✦';
+    spotlightReplyStatus.textContent=cloudDelivered
+      ?(kind==='reply'?'Reply delivered to private chat ✦':'Reaction delivered to private chat ✦')
+      :'Amara demo: reply saved in this device for thumbnail testing ✦';
   }
   function syncSpotlightReplyLike(){
     const likes=spotlightStore(spotlightKey('likes'),[]),liked=likes.some(entry=>entry&&entry.id==='local-viewer');
