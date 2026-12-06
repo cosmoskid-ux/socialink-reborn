@@ -3570,8 +3570,9 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.body.append(panel);
   }
 
-  // Capture long presses at document level so chat panel reparenting or nested
-  // message layers cannot prevent the gesture from reaching the action menu.
+  // Use Pointer Events for both touchscreens and mouse. Android dispatches
+  // pointerdown for a finger; handling it directly avoids relying on touch
+  // event ordering or the private-chat body class being toggled correctly.
   let pressTimer=null,pressBubble=null,pressX=0,pressY=0,pressOpened=false;
   const cancelMessagePress=()=>{
     if(pressTimer){clearTimeout(pressTimer);pressTimer=null}
@@ -3586,38 +3587,30 @@ body .thought-preview .note-public-stats b{display:none!important}
       pressOpened=true;longPressTriggered=true;
       suppressMessageOutsideClickUntil=Date.now()+900;
       showMessageActionMenu(target);
-    },500);
+    },550);
   };
-  document.addEventListener('touchstart',event=>{
-    if(!document.body.classList.contains('si-private-chat-open'))return;
-    const bubble=event.target?.closest?.('#thread-panel .message-bubble');
-    const touch=event.touches?.[0];
-    if(bubble&&touch)startMessagePress(bubble,touch.clientX,touch.clientY);
+  document.addEventListener('pointerdown',event=>{
+    const bubble=event.target?.closest?.('#thread-panel #thread-messages .message-bubble');
+    if(!bubble||!event.isPrimary||(event.pointerType==='mouse'&&event.button!==0))return;
+    startMessagePress(bubble,event.clientX,event.clientY);
   },{capture:true,passive:true});
-  document.addEventListener('touchmove',event=>{
-    if(!pressTimer)return;
-    const touch=event.touches?.[0];if(!touch)return;
-    if(Math.abs(touch.clientX-pressX)>14||Math.abs(touch.clientY-pressY)>14)cancelMessagePress();
+  document.addEventListener('pointermove',event=>{
+    if(!pressTimer||!pressBubble)return;
+    if(Math.abs(event.clientX-pressX)>18||Math.abs(event.clientY-pressY)>18)cancelMessagePress();
   },{capture:true,passive:true});
-  ['touchend','touchcancel'].forEach(type=>document.addEventListener(type,()=>{
+  ['pointerup','pointercancel'].forEach(type=>document.addEventListener(type,()=>{
     cancelMessagePress();
     if(pressOpened){pressOpened=false;longPressTriggered=false}
   },{capture:true,passive:true}));
-  document.addEventListener('pointerdown',event=>{
-    if(!document.body.classList.contains('si-private-chat-open')||event.pointerType==='touch')return;
-    const bubble=event.target?.closest?.('#thread-panel .message-bubble');
-    if(bubble&&event.button===0)startMessagePress(bubble,event.clientX,event.clientY);
-  },true);
-  document.addEventListener('pointermove',event=>{
-    if(!pressTimer||event.pointerType==='touch')return;
-    if(Math.abs(event.clientX-pressX)>14||Math.abs(event.clientY-pressY)>14)cancelMessagePress();
-  },true);
-  ['pointerup','pointercancel'].forEach(type=>document.addEventListener(type,cancelMessagePress,true));
   document.addEventListener('contextmenu',event=>{
-    const bubble=event.target?.closest?.('#thread-panel .message-bubble');
-    if(!bubble||!document.body.classList.contains('si-private-chat-open'))return;
+    const bubble=event.target?.closest?.('#thread-panel #thread-messages .message-bubble');
+    if(!bubble)return;
     event.preventDefault();
-    if(!pressOpened){pressOpened=true;longPressTriggered=true;suppressMessageOutsideClickUntil=Date.now()+900;showMessageActionMenu(bubble)}
+    if(!messageActionMenu){
+      pressOpened=true;longPressTriggered=true;
+      suppressMessageOutsideClickUntil=Date.now()+900;
+      showMessageActionMenu(bubble);
+    }
   },true);
   document.addEventListener('click',event=>{if(!messageActionMenu||messageActionMenu.contains(event.target))return;if(Date.now()<suppressMessageOutsideClickUntil)return;closeMessageActionMenu()});
   /* Smart reactions are opened explicitly from the reaction icon; no automatic double-tap reaction. */
