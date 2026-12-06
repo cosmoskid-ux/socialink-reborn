@@ -3572,8 +3572,7 @@ body .thought-preview .note-public-stats b{display:none!important}
 
   // Restore the older, proven delegated touch handling on the message list.
   // One listener covers every message bubble, including messages re-rendered by drawThread.
-  let lastTouchAt=0,lastTouchBubble=null;
-  let longPressTimer=null,longPressTriggered=false,longPressStartX=0,longPressStartY=0;
+  // Reuse the long-press state declared above; duplicate let declarations break this script.
   threadMessages.addEventListener('touchstart',event=>{
     const bubble=event.target.closest('.message-bubble');if(!bubble)return;
     const touch=event.touches[0];if(!touch)return;
