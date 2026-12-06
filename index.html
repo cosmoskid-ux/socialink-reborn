@@ -6757,30 +6757,67 @@ html body .post-actions .action.save.saved .home-save svg path:last-child{stroke
 }
 </style>
 <!-- Removed the unreliable pointerup handler; swatches use native button click events. -->
-<!-- Inbox conversation clicks use the existing single private-chat renderer. -->
-<script id="socialink-inbox-row-click-fix-v2">
+<!-- Inbox row bridge: prioritize the existing single private-chat renderer. -->
+<script id="socialink-inbox-row-click-fix-v3">
 (()=>{
-  if(window.__socialinkInboxRowClickFixV3)return;
-  window.__socialinkInboxRowClickFixV3=true;
+  if(window.__socialinkInboxRowClickFixV4)return;
+  window.__socialinkInboxRowClickFixV4=true;
+
+  function openConversation(row,event){
+    if(!row)return;
+    const name=String(row.dataset.chat||'').trim();
+    if(!name)return;
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    event?.stopImmediatePropagation?.();
+
+    // The original renderer owns chat state and message rendering.
+    const open=window.__socialinkOpenThread;
+    if(typeof open==='function'){
+      try{open(name);return}
+      catch(error){console.error('Socialink private-chat renderer failed:',error)}
+    }
+
+    // Last-resort visibility recovery: reveal the SAME existing thread panel.
+    // This prevents a dead tap if an earlier initializer failed before exporting
+    // openThread; it does not create another chat screen or another chat store.
+    const panel=document.getElementById('thread-panel');
+    if(!panel){console.error('Socialink thread panel is missing.');return}
+    document.body.classList.remove('socialink-search-open','socialink-profile-open');
+    document.body.classList.add('si-private-chat-open');
+    const search=document.getElementById('socialink-search-screen');
+    if(search){search.classList.remove('open');search.setAttribute('aria-hidden','true')}
+    const title=document.getElementById('thread-title');
+    if(title)title.textContent=name;
+    if(panel.parentElement!==document.body)document.body.appendChild(panel);
+    document.querySelectorAll('#messages-screen .messages-panel').forEach(item=>{
+      item.classList.remove('active');
+      item.hidden=true;
+      item.setAttribute('aria-hidden','true');
+    });
+    panel.hidden=false;
+    panel.removeAttribute('hidden');
+    panel.classList.add('active');
+    panel.setAttribute('aria-hidden','false');
+    panel.style.setProperty('display','flex','important');
+    panel.style.setProperty('visibility','visible','important');
+    panel.style.setProperty('position','fixed','important');
+    panel.style.setProperty('inset','0','important');
+    panel.style.setProperty('z-index','2147483647','important');
+    console.error('Socialink opened the existing chat panel using visibility recovery; renderer export was unavailable.');
+  }
+
+  // Capture the tap before other document-level handlers can consume it.
   document.addEventListener('click',event=>{
     const target=event.target instanceof Element?event.target:event.target?.parentElement;
     const row=target?.closest('#messages-screen .inbox-conversation-list .conversation-row[data-chat]');
-    if(!row)return;
-    event.preventDefault();
-    const name=String(row.dataset.chat||'').trim();
-    if(!name)return;
-    const open=window.__socialinkOpenThread;
-    if(typeof open!=='function'){
-      console.error('Socialink private-chat renderer is not available yet.');
-      return;
-    }
-    try{
-      // Do not stop event propagation: keep the existing button and app listeners intact.
-      open(name);
-    }catch(error){
-      console.error('Socialink could not open this private conversation:',error);
-    }
-  },false);
+    if(row)openConversation(row,event);
+  },true);
+
+  // Also bind the actual inbox buttons directly; they are already in the document.
+  document.querySelectorAll('#messages-screen .inbox-conversation-list .conversation-row[data-chat]').forEach(row=>{
+    row.addEventListener('click',event=>openConversation(row,event),true);
+  });
 })();
 </script>
 
