@@ -7036,8 +7036,17 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
     }
     items.forEach(item=>{
       const line=document.createElement('div');line.className='message-line'+(item.mine?' mine':'');
+      if(!item.mine){
+        const sender=document.createElement('span');sender.className='message-mini-avatar';sender.setAttribute('aria-label',name+' profile');
+        sender.textContent=avatars[name]||'✦';line.append(sender);
+      }
+      const content=document.createElement('div');content.className='message-content';
       const bubble=document.createElement('div');bubble.className='message-bubble'+(item.mine?' mine':'');bubble.textContent=item.text||'';
-      line.append(bubble);box.append(line);
+      content.append(bubble);line.append(content);
+      if(item.mine){
+        const own=document.createElement('span');own.className='message-mini-avatar message-own-avatar';own.setAttribute('aria-label','Your profile');own.textContent='✦';line.append(own);
+      }
+      box.append(line);
     });
     box.scrollTop=box.scrollHeight;
   };
