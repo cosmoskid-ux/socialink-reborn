@@ -9284,3 +9284,52 @@ body.socialink-profile-open #profile-screen{
 #thread-panel #thread-messages .message-mini-avatar{overflow:hidden!important;display:block!important;position:relative!important;border-radius:50%!important;}
 #thread-panel #thread-messages .message-mini-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;}
 </style>
+
+<style id="socialink-private-chat-avatar-visibility-v2">
+/* Final override: keep each sender portrait visibly rendered beside its message. */
+#thread-panel #thread-messages > .message-line{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:flex-start!important;
+  width:100%!important;
+  overflow:visible!important;
+}
+#thread-panel #thread-messages > .message-line:not(.mine) > .message-mini-avatar,
+#thread-panel #thread-messages > .message-line.mine > .message-mini-avatar{
+  display:grid!important;
+  place-items:center!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:2!important;
+  flex:0 0 30px!important;
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  height:30px!important;
+  min-height:30px!important;
+  margin:0 0 2px!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  border:1px solid rgba(214,180,93,.72)!important;
+  background:#29223a!important;
+  color:#F7FBFD!important;
+  font-size:15px!important;
+  line-height:1!important;
+  text-indent:0!important;
+  white-space:normal!important;
+}
+#thread-panel #thread-messages .message-mini-avatar img{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  border-radius:50%!important;
+}
+#thread-panel #thread-messages > .message-line:not(.mine) > .message-content{
+  min-width:0!important;
+  max-width:calc(100% - 38px)!important;
+}
+</style>
