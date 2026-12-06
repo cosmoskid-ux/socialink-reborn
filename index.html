@@ -3601,11 +3601,19 @@ body .thought-preview .note-public-stats b{display:none!important}
   });
   threadMessages.addEventListener('touchend',()=>{
     clearTimeout(longPressTimer);longPressTimer=null;
-    if(longPressTriggered){longPressTriggered=false;lastTouchAt=0;lastTouchBubble=null;}
+    if(longPressTriggered){
+      // Mobile browsers synthesize a click after touchend; don't let it dismiss the menu.
+      suppressMessageOutsideClickUntil=Date.now()+750;
+      longPressTriggered=false;lastTouchAt=0;lastTouchBubble=null;
+    }
   },{passive:true});
   document.addEventListener('click',event=>{
+    if(Date.now()<suppressMessageOutsideClickUntil){
+      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      return;
+    }
     if(messageActionMenu&&!messageActionMenu.contains(event.target))closeMessageActionMenu();
-  });
+  },true);
   /* Smart reactions are opened explicitly from the reaction icon; no automatic double-tap reaction. */
   document.getElementById('cancel-reply').addEventListener('click',()=>{replyTarget=null;if(editingMessageIndex!==null){editingMessageIndex=null;messageInput.value='';resizeMessageInput()}meaningSelectionMode=false;syncReplyPreview()});
   document.getElementById('thread-back').addEventListener('click',()=>{
