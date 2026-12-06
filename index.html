@@ -3617,10 +3617,15 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!pressTimer||!pressBubble)return;
     if(Math.abs(event.clientX-pressX)>18||Math.abs(event.clientY-pressY)>18)cancelMessagePress();
   },{capture:true,passive:true});
-  ['pointerup','pointercancel'].forEach(type=>document.addEventListener(type,()=>{
+  ['pointerup','pointercancel','touchend','touchcancel'].forEach(type=>document.addEventListener(type,()=>{
     cancelMessagePress();
     if(pressOpened){pressOpened=false;longPressTriggered=false}
   },{capture:true,passive:true}));
+  document.addEventListener('touchmove',event=>{
+    if(!pressTimer||!pressBubble)return;
+    const touch=event.touches?.[0];if(!touch)return;
+    if(Math.abs(touch.clientX-pressX)>18||Math.abs(touch.clientY-pressY)>18)cancelMessagePress();
+  },{capture:true,passive:true});
   document.addEventListener('contextmenu',event=>{
     const bubble=event.target?.closest?.('#thread-panel #thread-messages .message-bubble');
     if(!bubble)return;
