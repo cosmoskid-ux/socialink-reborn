@@ -1941,6 +1941,12 @@ body .thought-preview .note-public-stats b{display:none!important}
     localStorage.setItem('socialink-spotlights-v1',JSON.stringify(published));
     window.socialinkAddPublishedSpotlightCard(demo);
   }catch(e){}
+  if(window.socialinkCloud){
+    window.socialinkCloud.loadPublishedSpotlights().then(items=>items.forEach(item=>{
+      const exists=spotlightItems().some(tile=>(tile.dataset.momentId||tile.dataset.spotlightId||tile.id)===String(item.id));
+      if(!exists)window.socialinkAddPublishedSpotlightCard?.(item);
+    })).catch(error=>console.warn('Cloud Spotlight load unavailable:',error.message));
+  }
   let spotlightIndex=0, spotlightLiked=new Set();
   function openSpotlight(index){
     const items=spotlightItems();if(!items.length)return;
@@ -2110,7 +2116,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const image=document.querySelector('#profile-screen .profile-avatar img,#profile-screen #profile-avatar img');
     return {id:'local-viewer',name:'You',avatarUrl:image?.src||'',avatarText:'✦'};
   }
-  function addSpotlightChatActivity(kind,details={}){
+  async function addSpotlightChatActivity(kind,details={}){
     const story=spotlightItems()[spotlightIndex];if(!story)return;
     const ownerText=(story.dataset.spotlightName||story.querySelector('.story-name')?.textContent||'You').trim();
     if(!ownerText||ownerText.toLowerCase()==='you'){spotlightReplyStatus.textContent='This is your own Spotlight';return}
@@ -2158,11 +2164,24 @@ body .thought-preview .note-public-stats b{display:none!important}
       story.dataset.previewUrl||story.dataset.imageUrl||'';
     if(!usableMedia(preview))preview='';
     if(typeof preview==='string'&&preview.trim())story.dataset.spotlightPreview=preview;
+    let recipient=null,cloudSpotlightId=null,previewPath=null;
+    try{
+      if(!window.socialinkCloud)throw new Error('Cloud messaging is not ready.');
+      recipient=await window.socialinkCloud.findProfile(ownerText);
+      if(!recipient)throw new Error(ownerText+' has not connected a Socialink account yet. Their Spotlight reply cannot be delivered across devices until they create a profile.');
+      const client=window.supabaseClient;
+      if(id&&client){
+        const {data:spotlightRecord,error:spotlightError}=await client.from('socialink_spotlights').select('id,media_path').eq('id',id).maybeSingle();
+        if(spotlightError)throw spotlightError;
+        if(spotlightRecord){cloudSpotlightId=spotlightRecord.id;previewPath=spotlightRecord.media_path;}
+      }
+      await window.socialinkCloud.sendPrivateMessage(recipient.id,{text:details.text||'',emoji:details.emoji||'',spotlightId:cloudSpotlightId,spotlightPreviewPath:previewPath});
+    }catch(error){console.error('Spotlight reply delivery failed:',error);spotlightReplyStatus.textContent=error.message||'Could not deliver this reply. Please try again.';return}
     const thread=chats[owner]||(chats[owner]=[]);
     thread.push({mine:true,spotlightActivity:kind,spotlightId:id,spotlightPreview:preview,spotlightOwner:owner,emoji:details.emoji||'',text:details.text||'',createdAt:Date.now()});
     if(window.__socialinkActiveThread===owner&&typeof window.__socialinkDrawThread==='function')window.__socialinkDrawThread();
     else if(window.__socialinkActiveThread===owner&&typeof drawThread==='function')drawThread();
-    spotlightReplyStatus.textContent=kind==='reply'?'Reply sent to private chat ✦':'Reaction sent to private chat ✦';
+    spotlightReplyStatus.textContent=kind==='reply'?'Reply delivered to private chat ✦':'Reaction delivered to private chat ✦';
   }
   function syncSpotlightReplyLike(){
     const likes=spotlightStore(spotlightKey('likes'),[]),liked=likes.some(entry=>entry&&entry.id==='local-viewer');
@@ -2373,6 +2392,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const read=()=>{try{return JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(e){return {}}};
     const save=data=>{try{localStorage.setItem('socialink-profile-v1',JSON.stringify(data))}catch(e){}};
     const profile=read();
+    if(profile.handle&&profile.name&&window.socialinkCloud){window.socialinkCloud.syncProfile(profile).catch(error=>console.warn('Socialink profile cloud sync:',error.message));}
     const name=document.getElementById('profile-name'),handle=document.getElementById('profile-handle'),bio=document.getElementById('profile-bio');
     if(profile.name)name.textContent=profile.name;
     if(profile.handle)handle.textContent='@'+profile.handle.replace(/^@/,'');
@@ -2391,7 +2411,8 @@ body .thought-preview .note-public-stats b{display:none!important}
       if(nextBio===null)return;
       const updated={name:cleanName,handle:cleanHandle,bio:nextBio.trim()};
       save(updated);name.textContent=updated.name;handle.textContent='@'+updated.handle;bio.textContent=updated.bio||'No bio added yet.';
-      toast('Profile updated ✦');
+      if(window.socialinkCloud)window.socialinkCloud.syncProfile(updated).then(()=>toast('Profile updated and connected ✦')).catch(error=>{console.error('Profile cloud sync failed:',error);toast('Profile saved here, but cloud identity could not sync: '+(error.message||'Try another username'))});
+      else toast('Profile updated ✦');
     });
     document.getElementById('profile-share').addEventListener('click',async()=>{
       const shareData={title:'Socialink profile',text:name.textContent+' on Socialink — connect beyond the ordinary.',url:location.href};
@@ -2617,11 +2638,17 @@ body .thought-preview .note-public-stats b{display:none!important}
     const syncExistingLaunch=()=>{const n=selectedMomentTitles.size;document.getElementById('moment-selected-count').textContent=n+' Moment'+(n===1?'':'s')+' selected';document.getElementById('moment-existing-launch').disabled=n===0};
     const showPublishScreen=screen=>{publishHome.hidden=screen!=='home';newScreen.hidden=screen!=='new';existingScreen.hidden=screen!=='existing'};
     const backToEditor=()=>{publishMode=false;document.getElementById('moment-publish-screen').hidden=true;document.getElementById('moment-tools').hidden=false;document.getElementById('moment-next').hidden=false;document.getElementById('moment-step-label').textContent='EDIT';showPublishScreen('home')};
-    document.getElementById('moment-next').addEventListener('click',()=>{
+    document.getElementById('moment-next').addEventListener('click',async()=>{
       if(!mediaData){toast('Choose a photo or video first');return}
       if(spotlightMode){
         syncActiveMomentText();
         const item={id:'spotlight-'+Date.now(),type:mediaType||'image',data:mediaData,text:textInput.value.trim(),caption:textInput.value.trim(),textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:Date.now(),updatedAt:Date.now(),engagement:readEngagement()};
+        try{
+          if(!window.socialinkCloud)throw new Error('Cloud connection is not ready. Refresh and try again.');
+          const uploaded=await window.socialinkCloud.publishSpotlight(item);
+          item.data=uploaded.publicUrl;
+          item.mediaPath=uploaded.path;
+        }catch(error){console.error('Spotlight cloud publish failed:',error);toast('Spotlight was not published: '+(error.message||'Cloud upload failed'));return}
         let published=[];try{published=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(e){}
         published=[item,...published];
         try{localStorage.setItem('socialink-spotlights-v1',JSON.stringify(published))}catch(e){toast('Could not save this Spotlight. Try a smaller photo or video.');return}
@@ -3029,7 +3056,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     panel.style.setProperty('inset','0','important');
     panel.style.setProperty('z-index','2147483647','important');
 
-    try{drawThread();}
+    try{drawThread();syncSocialinkCloudThread(name);}
     catch(error){
       console.error('Socialink chat render failed:',error);
       const box=document.getElementById('thread-messages');
@@ -3042,14 +3069,31 @@ body .thought-preview .note-public-stats b{display:none!important}
       }
     }
   }
-  window.__socialinkOpenThread=openThread;  let replyTarget=null;
+  window.__socialinkOpenThread=openThread;
+  async function syncSocialinkCloudThread(name){
+    try{
+      if(!window.socialinkCloud)return;
+      const recipient=await window.socialinkCloud.findProfile(name);
+      if(!recipient)return;
+      const rows=await window.socialinkCloud.loadPrivateThread(recipient.id);
+      const session=await window.socialinkSessionReady,uid=session?.user?.id;
+      const client=window.supabaseClient;
+      chats[name]=rows.map(row=>{
+        const previewPath=row.spotlight_preview_path||'';
+        const preview=previewPath&&client?client.storage.from('socialink-spotlights').getPublicUrl(previewPath).data.publicUrl:'';
+        return {mine:row.sender_id===uid,text:row.message_text||'',emoji:row.reaction_emoji||'',spotlightActivity:row.spotlight_id?(row.reaction_emoji?'reaction':'reply'):undefined,spotlightId:row.spotlight_id||'',spotlightPreview:preview,createdAt:new Date(row.created_at).getTime()};
+      });
+      if(activeThread===name)drawThread();
+    }catch(error){console.error('Cloud chat load failed:',error);}
+  }
+  let replyTarget=null;
   const reactionChoices=['❤️','😂','🔥','😍','👏','✨'];
   let editingMessageIndex=null,meaningSelectionMode=false;
   let outgoingMessageStyle={fontFamily:'Inter, system-ui, sans-serif',color:'#F7FBFD'};
   // One callable send path is shared by the form and the independent submit guard.
   const messageComposeForm=document.getElementById('message-compose');
   const messageComposeInput=document.getElementById('message-input');
-  window.__socialinkSendChatMessage=()=>{
+  window.__socialinkSendChatMessage=async()=>{
     if(!messageComposeInput)return false;
     const value=messageComposeInput.value.trim();
     if(!value)return false;
@@ -3075,6 +3119,10 @@ body .thought-preview .note-public-stats b{display:none!important}
       const message={text:value,mine:true,textStyle:{...outgoingMessageStyle}};
       if(replyTarget)message.replyTo=replyTarget.text;
       threadItems.push(message);
+      try{
+        const recipient=await window.socialinkCloud?.findProfile(threadName);
+        if(recipient)await window.socialinkCloud.sendPrivateMessage(recipient.id,message);
+      }catch(error){console.error('Private message cloud save failed:',error);toast('Message is visible here, but cloud delivery failed: '+(error.message||'Try again'))}
     }
     messageComposeInput.value='';
     messageComposeInput.style.height='34px';
@@ -4430,6 +4478,7 @@ body.socialink-profile-open #profile-screen{
       const updated={...read(),name,handle,bio,photo:photoUrl};
       window.socialinkAnimeAvatarPending='';
       localStorage.setItem('socialink-profile-v1',JSON.stringify(updated));
+      if(window.socialinkCloud)await window.socialinkCloud.syncProfile(updated);
       applyProfile(updated);close();
       const toast=document.querySelector('.toast');
       if(toast){toast.textContent='Profile updated ✦';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);}
