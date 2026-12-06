@@ -3429,8 +3429,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const reply=event.target.closest('[data-reply-index]');
     if(reply){const item=(chats[activeThread]||[])[Number(reply.dataset.replyIndex)];if(item){replyTarget={text:item.text,mine:item.mine};syncReplyPreview();document.getElementById('message-input').focus()}}
   });
-  let lastTouchAt=0,lastTouchBubble=null;
-  let longPressTimer=null,longPressTriggered=false,longPressStartX=0,longPressStartY=0;
+  let longPressTriggered=false;
   let messageActionMenu=null;
   let suppressMessageOutsideClickUntil=0;
   function closeMessageActionMenu(){if(messageActionMenu){messageActionMenu.remove();messageActionMenu=null}}
