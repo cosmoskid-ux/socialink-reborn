@@ -3595,6 +3595,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     longPressPointerId=null;longPressTarget=null;
   };
   const bindMessageLongPress=bubble=>{
+    ensureMessageActionPortalStyles();
     let timer=null,startX=0,startY=0,triggered=false;
     const cancel=()=>{if(timer){clearTimeout(timer);timer=null}};
     bubble.addEventListener('touchstart',event=>{
