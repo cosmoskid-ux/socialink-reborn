@@ -173,3 +173,17 @@ window.socialinkCloud = {
   loadPublishedSpotlights: socialinkLoadPublishedSpotlights
 };
 
+// The page's classic scripts can run before this module finishes loading.
+// Sync the saved local profile once the anonymous/authenticated session is ready.
+window.socialinkSessionReady.then(() => {
+  try {
+    const profile = JSON.parse(localStorage.getItem('socialink-profile-v1') || '{}');
+    if (profile.handle && profile.name) {
+      return window.socialinkCloud.syncProfile(profile);
+    }
+  } catch (error) {
+    console.warn('Socialink profile bootstrap sync:', error.message);
+  }
+}).catch(error => console.warn('Socialink session bootstrap:', error.message));
+
+
