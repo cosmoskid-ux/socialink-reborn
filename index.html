@@ -3466,7 +3466,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     menu.style.width=width+'px';menu.style.left=left+'px';
     menu.style.top=Math.max(12,Math.min(rect.top- menu.offsetHeight-10,window.innerHeight-menu.offsetHeight-12))+'px';
     menu.addEventListener('click',async event=>{
-      const button=event.target.closest('[data-action]');if(!button)return;
+      const button=event.target.closest('[data-action],[data-quick-reaction]');if(!button)return;
       const action=button.dataset.action;
       const current=(chats[activeThread]||[])[index];if(!current)return;
       if(button.dataset.quickReaction){
