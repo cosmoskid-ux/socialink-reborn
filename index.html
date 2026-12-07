@@ -3433,92 +3433,127 @@ body .thought-preview .note-public-stats b{display:none!important}
   function closeMessageActionMenu(){if(messageActionMenu){messageActionMenu.remove();messageActionMenu=null}}
   function showMessageActionMenu(bubble){
     closeMessageActionMenu();
-    const line=bubble?.closest('.message-line');if(!line)return;
-    const index=Number(line.dataset.messageIndex),item=(chats[activeThread]||[])[index];if(!item)return;
-    const menu=document.createElement('div');menu.className='message-action-menu';menu.setAttribute('role','menu');
-    const actions=[];
-    const reactionBar=document.createElement('div');
-    reactionBar.className='message-action-reactions';
-    reactionBar.setAttribute('aria-label','Quick reactions');
-    ['❤️','😂','😮','😢','🔥','👍'].forEach(emoji=>{
-      const reaction=document.createElement('button');
-      reaction.type='button';reaction.className='message-action-reaction';
-      reaction.textContent=emoji;reaction.setAttribute('aria-label','React '+emoji);
-      reaction.dataset.quickReaction=emoji;reactionBar.append(reaction);
+    const line=bubble?.closest('#thread-panel #thread-messages .message-line');
+    if(!line)return;
+    const index=Number(line.dataset.messageIndex);
+    const threadName=activeThread;
+    const item=(chats[threadName]||[])[index];
+    if(!item)return;
+
+    const menu=document.createElement('section');
+    menu.className='message-action-menu';
+    menu.setAttribute('role','menu');
+    menu.setAttribute('aria-label','Message options');
+    menu.dataset.messageIndex=String(index);
+
+    const heading=document.createElement('div');
+    heading.className='si-message-menu-heading';
+    heading.textContent='Message options';
+    menu.append(heading);
+
+    const options=[];
+    if(item.mine&&typeof item.text==='string'&&item.text.trim())options.push(['edit','Edit message','✎']);
+    if(typeof item.text==='string'&&item.text.trim()&&!item.audioUrl&&!item.imageUrl&&!item.gifUrl&&!item.drawUrl){
+      options.push(['translate','Translate','文']);
+      options.push(['meaning','Meaning','?']);
+    }
+    options.push(['pin',item.pinned?'Unpin message':'Pin message','⌖']);
+    if(item.mine)options.push(['delete','Delete message','⌫']);
+
+    options.forEach(([action,label,glyph])=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='si-message-menu-option'+(action==='delete'?' danger':'');
+      button.dataset.messageAction=action;
+      const icon=document.createElement('span');
+      icon.className='si-message-menu-icon';
+      icon.setAttribute('aria-hidden','true');
+      icon.textContent=glyph;
+      const text=document.createElement('span');
+      text.textContent=label;
+      button.append(icon,text);
+      menu.append(button);
     });
-    menu.append(reactionBar);
-    actions.push(['reply','↩','Reply']);
-    if(item.mine)actions.push(['edit','✎','Edit']);
-    if(item.text&&!item.audioUrl&&!item.imageUrl&&!item.gifUrl&&!item.drawUrl)actions.push(['meaning','?','Meaning']);
-    if(item.translation)actions.push(['toggle-translation',item.translationVisible===false?'◉':'◌',item.translationVisible===false?'Show translation':'Hide translation']);
-    actions.push(['translate','文','Translate']);
-    if(item.text&&!item.audioUrl&&!item.imageUrl&&!item.gifUrl&&!item.drawUrl){actions.push(['copy','▣','Copy']);actions.push(['forward','➦','Forward']);actions.push(['style','✎','Text style']);}
-    actions.push(['pin','⌖',item.pinned?'Unpin':'Pin']);
-    if(item.mine)actions.push(['delete','⌫','Delete']);
-    actions.forEach(([action,icon,label])=>{
-      const button=document.createElement('button');button.type='button';button.className='message-action '+(action==='delete'?'danger':'');button.dataset.action=action;button.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';menu.append(button);
-    });
-    document.body.append(menu);messageActionMenu=menu;
-    const rect=bubble.getBoundingClientRect(),width=Math.min(220,window.innerWidth-24);
-    const left=Math.max(12,Math.min(rect.left+(rect.width-width)/2,window.innerWidth-width-12));
-    menu.style.width=width+'px';menu.style.left=left+'px';
-    menu.style.top=Math.max(12,Math.min(rect.top- menu.offsetHeight-10,window.innerHeight-menu.offsetHeight-12))+'px';
+
+    document.body.append(menu);
+    messageActionMenu=menu;
+    const rect=bubble.getBoundingClientRect();
+    const width=Math.min(236,window.innerWidth-24);
+    menu.style.position='fixed';
+    menu.style.width=width+'px';
+    menu.style.left=Math.max(12,Math.min(rect.left+(rect.width-width)/2,window.innerWidth-width-12))+'px';
+    menu.style.visibility='hidden';
+    menu.style.top='12px';
+    const menuHeight=menu.getBoundingClientRect().height;
+    const above=rect.top-menuHeight-10;
+    menu.style.top=(above>=12?above:Math.min(rect.bottom+10,window.innerHeight-menuHeight-12))+'px';
+    menu.style.visibility='visible';
+
     menu.addEventListener('click',async event=>{
-      const button=event.target.closest('[data-action],[data-quick-reaction]');if(!button)return;
-      const action=button.dataset.action;
-      const current=(chats[activeThread]||[])[index];if(!current)return;
-      if(button.dataset.quickReaction){
-        current.reaction=button.dataset.quickReaction;
-        closeMessageActionMenu();drawThread();return;
-      }
+      const button=event.target.closest('button[data-message-action]');
+      if(!button||!menu.contains(button))return;
+      const action=button.dataset.messageAction;
+      const current=(chats[threadName]||[])[index];
+      if(!current)return;
       closeMessageActionMenu();
-      if(action==='reply'){
-        replyTarget={text:current.text||'Shared media',mine:!!current.mine};
-        syncReplyPreview();messageInput.focus();
-      }else if(action==='edit'){
+
+      if(action==='edit'){
         if(!current.mine)return;
-        if((current.editCount||0)>=6){toast('This message has reached its 6-edit limit.');return}
-        editingMessageIndex=index;replyTarget=null;messageInput.value=current.text||'';resizeMessageInput();syncReplyPreview();messageInput.focus();toast('Message loaded into the text box');
-      }else if(action==='meaning'){
-        meaningSelectionMode=true;document.getElementById('thread-panel').classList.add('meaning-select-mode');toast('Meaning is ready. Tap the word you want explained.');
-      }else if(action==='toggle-translation'){
-        current.translationVisible=current.translationVisible===false;
-        drawThread();toast(current.translationVisible?'Translation shown':'Translation hidden');
-      }else if(action==='translate'){
+        editingMessageIndex=index;
+        replyTarget=null;
+        messageInput.value=current.text||'';
+        resizeMessageInput();
+        syncReplyPreview();
+        messageInput.focus();
+        toast('Edit your message, then send to save');
+        return;
+      }
+
+      if(action==='meaning'){
+        meaningSelectionMode=true;
+        document.getElementById('thread-panel')?.classList.add('meaning-select-mode');
+        toast('Tap a word in the message to see its meaning');
+        return;
+      }
+
+      if(action==='translate'){
         if((current.translationCount||0)>=6){toast('This message has reached its 6-translation limit.');return}
+        const source=String(current.text||'').trim();
+        if(!source){toast('This message has no text to translate.');return}
         current.translationCount=(current.translationCount||0)+1;
-        const textToTranslate=current.text||'';
-        if(!textToTranslate.trim()){toast('This message has no text to translate.');return}
-        current.translation='Translating…';current.translationVisible=true;drawThread();
+        current.translation='Translating…';
+        current.translationVisible=true;
+        drawThread();
         try{
-          let translated='';
-          const memoryUrl='https://api.mymemory.translated.net/get?q='+encodeURIComponent(textToTranslate)+'&langpair=autodetect|en';
-          const response=await fetch(memoryUrl);
-          if(response.ok){const data=await response.json();translated=data?.responseData?.translatedText||''}
-          if(!translated||translated.toLowerCase().includes('invalid'))throw new Error('Primary translation unavailable');
+          const response=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(source)+'&langpair=autodetect|en');
+          if(!response.ok)throw new Error('Translation unavailable');
+          const data=await response.json();
+          const translated=data?.responseData?.translatedText;
+          if(!translated||translated.toLowerCase().includes('invalid'))throw new Error('Translation unavailable');
           current.translation=translated;
         }catch(error){
-          try{
-            const fallback=await fetch('https://translate.argosopentech.com/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:textToTranslate,source:'auto',target:'en',format:'text'})});
-            if(!fallback.ok)throw new Error('Translation service unavailable');
-            const data=await fallback.json();if(!data.translatedText)throw new Error('No translation returned');current.translation=data.translatedText;
-          }catch(failure){current.translation='Translation is unavailable right now.'}
+          current.translation='Translation is unavailable right now.';
         }
         drawThread();
-      }else if(action==='copy'){
-        copySocialinkMessage(current.text||'');
-      }else if(action==='forward'){
-        openSocialinkForwardPicker(current);
-      }else if(action==='style'){
-        openSocialinkTextStyleEditor();
-      }else if(action==='pin'){
-        const existing=(chats[activeThread]||[]).find(x=>x.pinned);if(existing&&existing!==current)existing.pinned=false;
-        const shouldPin=!current.pinned;
-        if(shouldPin)animatePinnedMessage(bubble,current.text||'Shared media');
-        current.pinned=shouldPin;drawThread();toast(current.pinned?'Message pinned':'Message unpinned');
-      }else if(action==='delete'){
+        return;
+      }
+
+      if(action==='pin'){
+        const other=(chats[threadName]||[]).find(message=>message.pinned&&message!==current);
+        if(other)other.pinned=false;
+        current.pinned=!current.pinned;
+        drawThread();
+        toast(current.pinned?'Message pinned':'Message unpinned');
+        return;
+      }
+
+      if(action==='delete'){
+        if(!current.mine)return;
         if(current.audioUrl)URL.revokeObjectURL(current.audioUrl);
-        chats[activeThread].splice(index,1);replyTarget=null;drawThread();
+        (chats[threadName]||[]).splice(index,1);
+        if(editingMessageIndex===index)editingMessageIndex=null;
+        replyTarget=null;
+        drawThread();
       }
     });
   }
@@ -7416,6 +7451,24 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
   @media(prefers-reduced-motion:reduce){
     #thread-panel #thread-messages .message-bubble{transition:none!important}
   }
+</style>
+
+<style id="socialink-private-message-menu-clean-v2">
+  .message-action-menu{
+    position:fixed!important;z-index:2147483000!important;display:flex!important;
+    flex-direction:column!important;gap:5px!important;max-height:min(70vh,460px)!important;
+    overflow-y:auto!important;padding:11px!important;box-sizing:border-box!important;
+    border:1px solid rgba(196,164,255,.34)!important;border-radius:16px!important;
+    background:linear-gradient(150deg,rgba(38,28,55,.99),rgba(12,12,23,.99))!important;
+    color:#F7FBFD!important;box-shadow:0 16px 44px rgba(0,0,0,.62),0 0 22px rgba(139,86,210,.16)!important;
+    pointer-events:auto!important;
+  }
+  .si-message-menu-heading{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d8c4f2;padding:3px 7px 8px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:3px}
+  .si-message-menu-option{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:42px!important;padding:9px 10px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#F7FBFD!important;text-align:left!important;font-size:13px!important;touch-action:manipulation!important;pointer-events:auto!important}
+  .si-message-menu-option:active{background:rgba(185,145,245,.2)!important}
+  .si-message-menu-icon{width:20px;flex:0 0 20px;text-align:center;color:#d8b9ff;font-size:16px}
+  .si-message-menu-option.danger{color:#ff9da9!important}
+  .si-message-menu-option.danger .si-message-menu-icon{color:#ff9da9}
 </style>
 </body>
 </html>
