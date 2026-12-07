@@ -3582,9 +3582,28 @@ body .thought-preview .note-public-stats b{display:none!important}
     activeLongPressBubble=null;activeLongPressTriggered=false;
   };
   const messageBubbleFromEvent=event=>{
-    const target=event.target instanceof Element?event.target:null;
-    return target?.closest('#thread-panel #thread-messages .message-bubble')||null;
+    const selector='#thread-panel #thread-messages .message-bubble';
+    const fromNode=node=>{
+      if(!(node instanceof Element))return null;
+      if(node.matches(selector))return node;
+      const direct=node.closest(selector);if(direct)return direct;
+      // Some Android touch events report the message row/content wrapper
+      // rather than the bubble itself. Resolve only within that same row.
+      const row=node.closest('#thread-panel #thread-messages .message-line');
+      return row?.querySelector('.message-bubble')||null;
+    };
+    const path=typeof event.composedPath==='function'?event.composedPath():[];
+    for(const node of path){const bubble=fromNode(node);if(bubble)return bubble}
+    // If a transparent layer becomes the event target, inspect the hit-test
+    // stack at the actual finger position and select the bubble underneath.
+    const touch=event.touches?.[0]||event.changedTouches?.[0];
+    const x=touch?.clientX??event.clientX,y=touch?.clientY??event.clientY;
+    if(Number.isFinite(x)&&Number.isFinite(y)&&typeof document.elementsFromPoint==='function'){
+      for(const node of document.elementsFromPoint(x,y)){const bubble=fromNode(node);if(bubble)return bubble}
+    }
+    return fromNode(event.target);
   };
+  window.__siFindMessageBubbleFromEvent=messageBubbleFromEvent;
   const startDelegatedLongPress=(bubble,x,y)=>{
     cancelDelegatedLongPress();
     activeLongPressBubble=bubble;activeLongPressStartX=x;activeLongPressStartY=y;
@@ -7380,8 +7399,8 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
     lastAt=now;
     const path=typeof event.composedPath==='function'?event.composedPath():[];
     const elements=path.filter(node=>node instanceof Element);
-    const bubble=elements.find(node=>node.matches('.message-bubble'));
-    const panel=elements.find(node=>node.id==='thread-panel');
+    const bubble=window.__siFindMessageBubbleFromEvent?.(event)||elements.find(node=>node.matches('.message-bubble'));
+    const panel=elements.find(node=>node.id==='thread-panel')||document.getElementById('thread-panel');
     const chatOpen=document.body.classList.contains('si-private-chat-open')||!!document.querySelector('#thread-panel.active');
     if(!panel&&!chatOpen)return;
     const target=event.target instanceof Element?event.target:null;
