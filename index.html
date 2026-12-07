@@ -3429,9 +3429,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     const reply=event.target.closest('[data-reply-index]');
     if(reply){const item=(chats[activeThread]||[])[Number(reply.dataset.replyIndex)];if(item){replyTarget={text:item.text,mine:item.mine};syncReplyPreview();document.getElementById('message-input').focus()}}
   });
-  let longPressTriggered=false;
   let messageActionMenu=null;
-  let suppressMessageOutsideClickUntil=0;
   function closeMessageActionMenu(){if(messageActionMenu){messageActionMenu.remove();messageActionMenu=null}}
   function showMessageActionMenu(bubble){
     closeMessageActionMenu();
@@ -3569,134 +3567,109 @@ body .thought-preview .note-public-stats b{display:none!important}
     document.body.append(panel);
   }
 
-  // One delegated gesture controller for every message bubble. This survives
-  // redraws and avoids stacking listeners on bubbles that are repeatedly recreated.
-  let activeLongPressBubble=null;
-  let activeLongPressTimer=null;
-  let activeLongPressStartX=0,activeLongPressStartY=0;
-  let activeLongPressTriggered=false;
-  let longPressSuppressedBubble=null;
-  const cancelDelegatedLongPress=()=>{
-    if(activeLongPressTimer){clearTimeout(activeLongPressTimer);activeLongPressTimer=null}
-    if(activeLongPressBubble)activeLongPressBubble.classList.remove('si-message-pressed');
-    activeLongPressBubble=null;activeLongPressTriggered=false;
-  };
-  const messageBubbleFromEvent=event=>{
+  // Clean private-chat long press: one Pointer Events controller, one timer,
+  // and one message-bubble hit test. The existing action menu stays intact.
+  let pressedMessageBubble=null;
+  let pressedPointerId=null;
+  let pressTimer=null;
+  let pressStartX=0,pressStartY=0;
+  let pressWasTriggered=false;
+  let suppressMessageClickUntil=0;
+
+  function findPrivateMessageBubble(event){
     const selector='#thread-panel #thread-messages .message-bubble';
-    const fromNode=node=>{
-      if(!(node instanceof Element))return null;
-      if(node.matches(selector))return node;
-      const direct=node.closest(selector);if(direct)return direct;
-      // Some Android touch events report the message row/content wrapper
-      // rather than the bubble itself. Resolve only within that same row.
-      const row=node.closest('#thread-panel #thread-messages .message-line');
-      return row?.querySelector('.message-bubble')||null;
-    };
-    const path=typeof event.composedPath==='function'?event.composedPath():[];
-    for(const node of path){const bubble=fromNode(node);if(bubble)return bubble}
-    // If a transparent layer becomes the event target, inspect the hit-test
-    // stack at the actual finger position and select the bubble underneath.
-    const touch=event.touches?.[0]||event.changedTouches?.[0];
-    const x=touch?.clientX??event.clientX,y=touch?.clientY??event.clientY;
-    if(Number.isFinite(x)&&Number.isFinite(y)&&typeof document.elementsFromPoint==='function'){
-      for(const node of document.elementsFromPoint(x,y)){const bubble=fromNode(node);if(bubble)return bubble}
-    }
-    // Last-resort hit test: Android may expose only the scroll container as
-    // event.target even when the finger is physically over a message. Match
-    // by the bubble's rendered rectangle, never by the whole message list.
-    if(Number.isFinite(x)&&Number.isFinite(y)){
-      const panel=document.getElementById('thread-panel');
-      const bubbles=panel?.querySelectorAll('#thread-messages .message-bubble')||[];
-      for(const bubble of bubbles){
-        const rect=bubble.getBoundingClientRect();
-        if(rect.width>0&&rect.height>0&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom)return bubble;
+    const fromNode=node=>node instanceof Element?(node.matches(selector)?node:node.closest(selector)):null;
+    const direct=fromNode(event.target);
+    if(direct)return direct;
+
+    const x=event.clientX,y=event.clientY;
+    if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+
+    if(typeof document.elementsFromPoint==='function'){
+      for(const node of document.elementsFromPoint(x,y)){
+        const bubble=fromNode(node);
+        if(bubble)return bubble;
       }
     }
-    return fromNode(event.target);
-  };
-  window.__siFindMessageBubbleFromEvent=messageBubbleFromEvent;
-  const startDelegatedLongPress=(bubble,x,y)=>{
-    cancelDelegatedLongPress();
-    activeLongPressBubble=bubble;activeLongPressStartX=x;activeLongPressStartY=y;
-    activeLongPressTriggered=false;longPressTriggered=false;bubble.classList.add('si-message-pressed');
-    activeLongPressTimer=setTimeout(()=>{
-      activeLongPressTimer=null;activeLongPressTriggered=true;longPressTriggered=true;
-      longPressSuppressedBubble=bubble;
-      showMessageActionMenu(bubble);
-      window.__siLongPressDebug?.(messageActionMenu?.isConnected?'LONG PRESS: TIMER FIRED · MENU CREATED':'LONG PRESS: TIMER FIRED · MENU NOT CREATED');
-    },520);
-  };
-  const moveDelegatedLongPress=(x,y)=>{
-    if(!activeLongPressTimer)return;
-    if(Math.abs(x-activeLongPressStartX)>14||Math.abs(y-activeLongPressStartY)>14){cancelDelegatedLongPress();window.__siLongPressDebug?.('LONG PRESS: CANCELLED · FINGER MOVED')}
-  };
-  const finishDelegatedLongPress=()=>{
-    const bubble=activeLongPressBubble,wasTriggered=activeLongPressTriggered;
-    if(activeLongPressTimer){clearTimeout(activeLongPressTimer);activeLongPressTimer=null;window.__siLongPressDebug?.('LONG PRESS: RELEASED BEFORE TIMER FIRED')}
-    if(bubble)bubble.classList.remove('si-message-pressed');
-    if(wasTriggered){suppressMessageOutsideClickUntil=Date.now()+900;longPressSuppressedBubble=bubble}
-    activeLongPressBubble=null;activeLongPressTriggered=false;
-  };
-  // Capture gestures at document level because openThread() moves the
-  // conversation panel to document.body when it opens.
-  document.addEventListener('touchstart',event=>{
-    if(!event.touches||event.touches.length!==1)return;
-    const bubble=messageBubbleFromEvent(event);if(!bubble)return;
-    const touch=event.touches[0];startDelegatedLongPress(bubble,touch.clientX,touch.clientY);
-    window.__siLongPressDebug?.('LONG PRESS: TOUCH START MATCHED BUBBLE');
-  },{capture:true,passive:true});
-  document.addEventListener('touchmove',event=>{
-    if(!activeLongPressTimer||!event.touches?.length)return;
-    const touch=event.touches[0];moveDelegatedLongPress(touch.clientX,touch.clientY);
-  },{capture:true,passive:true});
-  document.addEventListener('touchend',finishDelegatedLongPress,{capture:true,passive:true});
-  document.addEventListener('touchcancel',cancelDelegatedLongPress,{capture:true,passive:true});
-  document.addEventListener('pointerdown',event=>{
-    if(event.pointerType==='touch'||event.button!==0)return;
-    const bubble=messageBubbleFromEvent(event);if(!bubble)return;
-    startDelegatedLongPress(bubble,event.clientX,event.clientY);
-  },true);
-  document.addEventListener('pointermove',event=>{
-    if(event.pointerType==='touch'||!activeLongPressTimer)return;
-    moveDelegatedLongPress(event.clientX,event.clientY);
-  },true);
-  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>
-    document.addEventListener(type,event=>{
-      if(event.pointerType==='touch')return;
-      finishDelegatedLongPress();
-    },true));
-  const messagePressStyle=document.createElement('style');
-  messagePressStyle.id='si-message-bubble-press-feedback';
-  messagePressStyle.textContent=`
-    #thread-panel #thread-messages .message-bubble{
-      cursor:pointer!important;-webkit-tap-highlight-color:rgba(190,145,255,.22);
-      transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important;
-    }
-    #thread-panel #thread-messages .message-bubble:active,
-    #thread-panel #thread-messages .message-bubble.si-message-pressed{
-      transform:scale(.975)!important;filter:brightness(1.22)!important;
-      box-shadow:0 0 0 1px rgba(190,145,255,.62),0 0 15px rgba(145,91,211,.24)!important;
-    }
-    @media(prefers-reduced-motion:reduce){
-      #thread-panel #thread-messages .message-bubble{transition:none!important}
-    }`;
-  document.head.append(messagePressStyle);
 
+    // Android Chrome can report the message-list container as the target.
+    // Only accept a bubble whose own visible rectangle contains the pointer.
+    const bubbles=document.querySelectorAll(selector);
+    for(const bubble of bubbles){
+      const rect=bubble.getBoundingClientRect();
+      if(rect.width>0&&rect.height>0&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
+        return bubble;
+      }
+    }
+    return null;
+  }
+
+  function clearPrivateMessagePress(){
+    if(pressTimer){clearTimeout(pressTimer);pressTimer=null}
+    if(pressedMessageBubble)pressedMessageBubble.classList.remove('si-message-pressed');
+    pressedMessageBubble=null;
+    pressedPointerId=null;
+    pressWasTriggered=false;
+  }
+
+  document.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    const bubble=findPrivateMessageBubble(event);
+    if(!bubble)return;
+
+    clearPrivateMessagePress();
+    pressedMessageBubble=bubble;
+    pressedPointerId=event.pointerId;
+    pressStartX=event.clientX;
+    pressStartY=event.clientY;
+    pressWasTriggered=false;
+    bubble.classList.add('si-message-pressed');
+
+    pressTimer=setTimeout(()=>{
+      pressTimer=null;
+      pressWasTriggered=true;
+      suppressMessageClickUntil=Date.now()+900;
+      showMessageActionMenu(bubble);
+      bubble.classList.remove('si-message-pressed');
+    },520);
+  },true);
+
+  document.addEventListener('pointermove',event=>{
+    if(pressedPointerId===null||event.pointerId!==pressedPointerId||!pressTimer)return;
+    if(Math.abs(event.clientX-pressStartX)>12||Math.abs(event.clientY-pressStartY)>12){
+      clearPrivateMessagePress();
+    }
+  },true);
+
+  const finishPrivateMessagePress=event=>{
+    if(pressedPointerId===null||event.pointerId!==pressedPointerId)return;
+    if(pressWasTriggered)suppressMessageClickUntil=Date.now()+900;
+    clearPrivateMessagePress();
+  };
+  document.addEventListener('pointerup',finishPrivateMessagePress,true);
+  document.addEventListener('pointercancel',finishPrivateMessagePress,true);
+  document.addEventListener('lostpointercapture',finishPrivateMessagePress,true);
+
+  // Stop the browser's native context menu; use our menu as a fallback if
+  // the browser emits contextmenu before the pointer timer has completed.
   document.addEventListener('contextmenu',event=>{
-    const target=event.target instanceof Element?event.target:null;
-    const bubble=target?.closest('#thread-panel .message-bubble');
+    const bubble=findPrivateMessageBubble(event);
     if(!bubble)return;
     event.preventDefault();
-    if(!longPressTriggered){longPressTriggered=true;showMessageActionMenu(bubble)}
+    if(!messageActionMenu)showMessageActionMenu(bubble);
+    suppressMessageClickUntil=Date.now()+900;
   },true);
+
   document.addEventListener('click',event=>{
-    const clickedBubble=messageBubbleFromEvent(event);
-    if(Date.now()<suppressMessageOutsideClickUntil&&clickedBubble&&clickedBubble===longPressSuppressedBubble){
-      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+    if(Date.now()<suppressMessageClickUntil&&findPrivateMessageBubble(event)){
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
       return;
     }
     if(messageActionMenu&&!messageActionMenu.contains(event.target))closeMessageActionMenu();
   },true);
+
   /* Smart reactions are opened explicitly from the reaction icon; no automatic double-tap reaction. */
   document.getElementById('cancel-reply').addEventListener('click',()=>{replyTarget=null;if(editingMessageIndex!==null){editingMessageIndex=null;messageInput.value='';resizeMessageInput()}meaningSelectionMode=false;syncReplyPreview()});
   document.getElementById('thread-back').addEventListener('click',()=>{
@@ -7389,6 +7362,33 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 })();
 </script>
 
+
+<style id="socialink-private-message-longpress-clean-v1">
+  #thread-panel #thread-messages .message-bubble{
+    touch-action:pan-y!important;
+    -webkit-touch-callout:none!important;
+    -webkit-tap-highlight-color:rgba(190,145,255,.22);
+    cursor:pointer!important;
+    transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important;
+  }
+  #thread-panel #thread-messages .message-bubble.si-message-pressed{
+    transform:scale(.975)!important;
+    filter:brightness(1.18)!important;
+    box-shadow:0 0 0 1px rgba(190,145,255,.62),0 0 15px rgba(145,91,211,.24)!important;
+  }
+  .message-action-menu{
+    pointer-events:auto!important;
+    z-index:10080!important;
+    position:fixed!important;
+  }
+  .message-action-menu button{
+    pointer-events:auto!important;
+    touch-action:manipulation!important;
+  }
+  @media(prefers-reduced-motion:reduce){
+    #thread-panel #thread-messages .message-bubble{transition:none!important}
+  }
+</style>
 </body>
 </html>
 
