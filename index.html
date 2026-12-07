@@ -4676,6 +4676,12 @@ body.socialink-profile-open #profile-screen{
     const saved=data||read();
     if(!saved||(!saved.name&&!saved.handle&&!saved.photo))return;
     let story=strip.querySelector('.socialink-own-home-profile');
+    if(!document.getElementById('socialink-own-home-profile-style')){
+      const style=document.createElement('style');
+      style.id='socialink-own-home-profile-style';
+      style.textContent='#home .socialink-own-home-profile .portrait::after{display:none!important}';
+      document.head.appendChild(style);
+    }
     if(!story){
       story=document.createElement('div');
       story.className='story socialink-own-home-profile';
@@ -4693,7 +4699,8 @@ body.socialink-profile-open #profile-screen{
     story.dataset.spotlightName=name;
     story.setAttribute('aria-label','Open your profile '+(handle?'@'+handle:name));
     const label=story.querySelector('.story-name');
-    if(label)label.textContent=name;
+    if(label)label.textContent=handle?'@'+handle:name;
+    story.title=name+(handle?' · @'+handle:'');
     const portrait=story.querySelector('.portrait-inner');
     if(portrait){
       portrait.replaceChildren();
