@@ -4670,11 +4670,49 @@ body.socialink-profile-open #profile-screen{
       el.textContent='✦';
     }
   }
+  function syncOwnHomeProfile(data){
+    const strip=document.querySelector('.spotlights');
+    if(!strip)return;
+    const saved=data||read();
+    if(!saved||(!saved.name&&!saved.handle&&!saved.photo))return;
+    let story=strip.querySelector('.socialink-own-home-profile');
+    if(!story){
+      story=document.createElement('div');
+      story.className='story socialink-own-home-profile';
+      story.innerHTML='<div class="portrait"><div class="portrait-inner"></div></div><span class="story-name"></span>';
+      strip.insertBefore(story,strip.firstElementChild);
+      story.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        document.querySelector('.bottom-nav .nav-item[data-screen="Your Page"]')?.click();
+      },true);
+    }
+    const name=String(saved.name||'Your Name').trim();
+    const handle=String(saved.handle||'').replace(/^@/,'').trim();
+    story.dataset.spotlightName=name;
+    story.setAttribute('aria-label','Open your profile '+(handle?'@'+handle:name));
+    const label=story.querySelector('.story-name');
+    if(label)label.textContent=name;
+    const portrait=story.querySelector('.portrait-inner');
+    if(portrait){
+      portrait.replaceChildren();
+      if(saved.photo&&!isMomentCoverPhoto(saved.photo)){
+        const img=document.createElement('img');
+        img.src=saved.photo;
+        img.alt=name+' profile photo';
+        img.style.cssText='display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit';
+        portrait.appendChild(img);
+      }else portrait.textContent='✦';
+    }
+  }
+  window.socialinkSyncOwnHomeProfile=syncOwnHomeProfile;
   function applyProfile(data){
     $('profile-name').textContent=data.name||'Your Name';
     $('profile-handle').textContent='@'+(data.handle||'youruniverse');
     $('profile-bio').textContent=data.bio||'No bio added yet.';
     setPhoto($('profile-avatar'),data.photo||'');
+    syncOwnHomeProfile(data);
   }
   function close(){page.classList.remove('open');page.setAttribute('aria-hidden','true');}
   function open(){
@@ -4749,7 +4787,7 @@ body.socialink-profile-open #profile-screen{
       saveButton.textContent='Save changes';
     }
   });
-  const existing=read();if(existing.photo)applyProfile(existing);
+  const existing=read();if(existing.photo)applyProfile(existing);else syncOwnHomeProfile(existing);
 })();
 </script>
 
