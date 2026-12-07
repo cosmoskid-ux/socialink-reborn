@@ -9840,3 +9840,88 @@ body.socialink-profile-open #profile-screen{
   window.socialinkSyncProfileSpotlightStar=refresh;
 })();
 </script>
+
+
+<!-- Socialink Home profile Spotlight badge sync v2 -->
+<style id="socialink-home-profile-spotlight-badge-v2">
+#home .spotlights .story[data-own-spotlight-preview="true"] .portrait .star{
+  display:grid!important;opacity:1!important;visibility:visible!important;
+}
+#home .spotlights .story[data-own-spotlight-preview="true"] .portrait .star:after{
+  display:block!important;
+}
+</style>
+<script id="socialink-home-profile-spotlight-badge-sync-v2">
+(()=> {
+  if(window.__socialinkHomeProfileSpotlightBadgeV2)return;
+  window.__socialinkHomeProfileSpotlightBadgeV2=true;
+  const norm=value=>String(value||'').replace(/^@/,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(_){return fallback}};
+  function syncHomeStar(){
+    const strip=document.querySelector('#home .spotlights');
+    if(!strip)return;
+    const profile=read('socialink-profile-v1',{});
+    const items=read('socialink-spotlights-v1',[]);
+    const ownHandle=norm(profile.handle||document.querySelector('#profile-screen #profile-handle')?.textContent);
+    const ownName=norm(profile.name||document.querySelector('#profile-screen #profile-name')?.textContent);
+    const ownPhoto=String(profile.photo||'');
+    const active=Array.isArray(items)?items.filter(item=>{
+      if(!item||!item.id)return false;
+      const created=Number(item.createdAt)||0;
+      if(created&&Date.now()-created>=86400000)return false;
+      const sameHandle=!!(ownHandle&&norm(item.ownerHandle)===ownHandle);
+      const sameName=!!(ownName&&norm(item.ownerName)===ownName);
+      return sameHandle||sameName;
+    }):[];
+    const stories=[...strip.querySelectorAll('.story')];
+    // Resolve the existing Home profile tile; never create a second tile here.
+    let ownStory=stories.find(story=>{
+      const handle=norm(story.dataset.spotlightHandle);
+      const name=norm(story.dataset.spotlightName||story.querySelector('.story-name')?.textContent);
+      const photo=story.querySelector('.portrait-inner img')?.src||'';
+      const samePhoto=!!(ownPhoto&&photo&&(photo===ownPhoto||photo.endsWith(ownPhoto.split('/').pop())));
+      return (!!ownHandle&&handle===ownHandle)|| (!!ownName&&name===ownName)||samePhoto;
+    });
+    if(!ownStory&&active.length){
+      // The original profile tile can have a display label but no metadata.
+      ownStory=stories.find(story=>norm(story.querySelector('.story-name')?.textContent)===ownName);
+    }
+    stories.forEach(story=>{
+      const shouldMark=!!(active.length&&story===ownStory);
+      if(shouldMark){
+        if(story.dataset.ownSpotlightPreview!=='true')story.dataset.ownSpotlightPreview='true';
+        story.classList.add('socialink-own-home-profile');
+      }else{
+        if(story.dataset.ownSpotlightPreview)delete story.dataset.ownSpotlightPreview;
+        story.classList.remove('socialink-own-home-profile');
+      }
+    });
+  }
+  function refresh(){
+    syncHomeStar();
+    window.socialinkSyncProfileSpotlightStar?.();
+  }
+  const original=window.socialinkAddPublishedSpotlightCard;
+  if(typeof original==='function'&&!original.__homeBadgeWrapped){
+    const wrapped=function(item){
+      const result=original.apply(this,arguments);
+      refresh();
+      return result;
+    };
+    wrapped.__homeBadgeWrapped=true;
+    window.socialinkAddPublishedSpotlightCard=wrapped;
+  }
+  window.addEventListener('storage',event=>{
+    if(!event.key||event.key==='socialink-profile-v1'||event.key==='socialink-spotlights-v1')refresh();
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  document.addEventListener('click',event=>{
+    if(event.target?.closest?.('#home,.nav-item[data-screen="Home"]'))requestAnimationFrame(refresh);
+  },true);
+  const observer=new MutationObserver(()=>syncHomeStar());
+  observer.observe(document.body,{subtree:true,childList:true});
+  refresh();
+  document.addEventListener('DOMContentLoaded',refresh,{once:true});
+  window.socialinkSyncHomeSpotlightStar=refresh;
+})();
+</script>
