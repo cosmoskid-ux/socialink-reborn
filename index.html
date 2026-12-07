@@ -3446,25 +3446,22 @@ body .thought-preview .note-public-stats b{display:none!important}
     menu.setAttribute('aria-label','Message options');
     menu.dataset.messageIndex=String(index);
 
-    const heading=document.createElement('div');
-    heading.className='si-message-menu-heading';
-    heading.textContent='Message options';
-    menu.append(heading);
-
-    const options=[];
-    if(item.mine&&typeof item.text==='string'&&item.text.trim())options.push(['edit','Edit message','✎']);
-    if(typeof item.text==='string'&&item.text.trim()&&!item.audioUrl&&!item.imageUrl&&!item.gifUrl&&!item.drawUrl){
-      options.push(['translate','Translate','文']);
-      options.push(['meaning','Meaning','?']);
-    }
-    options.push(['pin',item.pinned?'Unpin message':'Pin message','⌖']);
-    if(item.mine)options.push(['delete','Delete message','⌫']);
+    // Keep the long-press menu deliberately limited to these two actions.
+    const options=[
+      ['edit','Edit Text','✎'],
+      ['pin',item.pinned?'Unpin Text':'Pin Text','⌖']
+    ];
 
     options.forEach(([action,label,glyph])=>{
       const button=document.createElement('button');
       button.type='button';
-      button.className='si-message-menu-option'+(action==='delete'?' danger':'');
+      button.className='si-message-menu-option';
       button.dataset.messageAction=action;
+      if(action==='edit'&&!item.mine){
+        button.disabled=true;
+        button.setAttribute('aria-disabled','true');
+        button.title='You can only edit your own messages';
+      }
       const icon=document.createElement('span');
       icon.className='si-message-menu-icon';
       icon.setAttribute('aria-hidden','true');
