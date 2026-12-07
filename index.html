@@ -3593,15 +3593,16 @@ body .thought-preview .note-public-stats b{display:none!important}
       activeLongPressTimer=null;activeLongPressTriggered=true;longPressTriggered=true;
       longPressSuppressedBubble=bubble;
       showMessageActionMenu(bubble);
+      window.__siLongPressDebug?.(messageActionMenu?.isConnected?'LONG PRESS: TIMER FIRED · MENU CREATED':'LONG PRESS: TIMER FIRED · MENU NOT CREATED');
     },520);
   };
   const moveDelegatedLongPress=(x,y)=>{
     if(!activeLongPressTimer)return;
-    if(Math.abs(x-activeLongPressStartX)>14||Math.abs(y-activeLongPressStartY)>14)cancelDelegatedLongPress();
+    if(Math.abs(x-activeLongPressStartX)>14||Math.abs(y-activeLongPressStartY)>14){cancelDelegatedLongPress();window.__siLongPressDebug?.('LONG PRESS: CANCELLED · FINGER MOVED')}
   };
   const finishDelegatedLongPress=()=>{
     const bubble=activeLongPressBubble,wasTriggered=activeLongPressTriggered;
-    if(activeLongPressTimer){clearTimeout(activeLongPressTimer);activeLongPressTimer=null}
+    if(activeLongPressTimer){clearTimeout(activeLongPressTimer);activeLongPressTimer=null;window.__siLongPressDebug?.('LONG PRESS: RELEASED BEFORE TIMER FIRED')}
     if(bubble)bubble.classList.remove('si-message-pressed');
     if(wasTriggered){suppressMessageOutsideClickUntil=Date.now()+900;longPressSuppressedBubble=bubble}
     activeLongPressBubble=null;activeLongPressTriggered=false;
@@ -3612,6 +3613,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!event.touches||event.touches.length!==1)return;
     const bubble=messageBubbleFromEvent(event);if(!bubble)return;
     const touch=event.touches[0];startDelegatedLongPress(bubble,touch.clientX,touch.clientY);
+    window.__siLongPressDebug?.('LONG PRESS: TOUCH START MATCHED BUBBLE');
   },{capture:true,passive:true});
   document.addEventListener('touchmove',event=>{
     if(!activeLongPressTimer||!event.touches?.length)return;
@@ -7402,6 +7404,15 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 })();
 </script>
 
+<script id="si-longpress-stage-diagnostic">
+(function(){
+  window.__siLongPressDebug=function(message){
+    let b=document.getElementById('si-touch-diagnostic');
+    if(!b){b=document.createElement('div');b.id='si-touch-diagnostic';b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;padding:10px 13px;border:1px solid rgba(85,217,155,.8);border-radius:12px;background:rgba(12,15,30,.97);color:#F7FBFD;font:700 11px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px #0008';document.body.appendChild(b)}
+    b.textContent=message;b.style.display='block';
+  };
+})();
+</script>
 </body>
 </html>
 
