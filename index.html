@@ -3683,9 +3683,10 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(pressWasTriggered)suppressMessageClickUntil=Date.now()+900;
     clearPrivateMessagePress();
   };
+  // Android may cancel or release pointer capture during its native
+  // long-press handling even though the finger is still physically down.
+  // Only a real pointerup ends the press; cancellation must not kill the timer.
   document.addEventListener('pointerup',finishPrivateMessagePress,true);
-  document.addEventListener('pointercancel',finishPrivateMessagePress,true);
-  document.addEventListener('lostpointercapture',finishPrivateMessagePress,true);
 
   // Stop the browser's native context menu; use our menu as a fallback if
   // the browser emits contextmenu before the pointer timer has completed.
