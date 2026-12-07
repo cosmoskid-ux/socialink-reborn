@@ -1887,15 +1887,21 @@ header .head-actions{margin-left:auto}
     const strip=document.querySelector('.spotlights');if(!strip||!item||!item.id)return;
     const owner=String(item.ownerName||'').replace(/\s+/g,' ').trim();
     if(!owner)return;
+    const profile=(()=>{try{return JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){return {}}})();
+    const clean=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const key=clean(owner),first=key.split(' ')[0],handle=clean(item.ownerHandle||profile.handle);
     let story=strip.querySelector('[data-moment-id="'+item.id+'"]');
     if(!story){
-      const key=owner.toLowerCase().replace(/[.\s]+$/g,'');
-      const first=key.split(' ')[0];
-      // Reuse the profile already shown in the Home header instead of
-      // creating a second, oversized Spotlight tile for the same person.
-      story=[...strip.querySelectorAll('.story')].find(candidate=>{
-        const label=String(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent||'').trim().toLowerCase().replace(/[.\s]+$/g,'');
-        return label===key||label===first;
+      // Match the existing Home profile by handle, full name, first name,
+      // or its saved portrait. This prevents a second "you" tile being added.
+      const candidates=[...strip.querySelectorAll('.story')];
+      story=candidates.find(candidate=>{
+        const label=clean(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent);
+        const candidateHandle=clean(candidate.dataset.spotlightHandle);
+        const photo=candidate.querySelector('.portrait-inner img')?.src||'';
+        const samePhoto=!!item.ownerPhoto&&!!photo&&(photo===item.ownerPhoto||photo.endsWith(item.ownerPhoto.split('/').pop()));
+        const sameName=!!label&&(label===key||label===first||key.startsWith(label)||label.startsWith(first));
+        return (handle&&candidateHandle===handle)||samePhoto||sameName;
       })||null;
       if(!story){
         story=document.createElement('div');
@@ -1903,7 +1909,6 @@ header .head-actions{margin-left:auto}
         story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name"></span>';
         strip.append(story);
       }
-      story.dataset.momentId=item.id;
     }
     // Always bind the published Spotlight to the reused profile tile too.
     // Existing Home-header profiles otherwise keep no media ID, so the
@@ -1912,6 +1917,7 @@ header .head-actions{margin-left:auto}
     story.hidden=false;
     story.removeAttribute('aria-hidden');
     story.dataset.spotlightName=owner;
+    story.dataset.spotlightHandle=String(item.ownerHandle||profile.handle||'').replace(/^@/,'').toLowerCase();
     story.dataset.spotlightAvatar=item.ownerAvatar||'✦';
     // Keep the published media attached to its Home profile tile from the moment it is created.
     // This makes the private-chat reply preview independent of viewer media lookup.
@@ -1955,7 +1961,13 @@ header .head-actions{margin-left:auto}
     try{items=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(_){}
     const norm=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
     const ownName=norm(profile.name||document.getElementById('profile-name')?.textContent);
-    const active=Array.isArray(items)&&items.some(entry=>entry&&entry.id&&entry.createdAt&&Date.now()-Number(entry.createdAt)<86400000&&norm(entry.ownerName)===ownName&&ownName);
+    const ownHandle=norm(profile.handle);
+    const active=Array.isArray(items)&&items.some(entry=>{
+      if(!entry||!entry.id||!entry.createdAt||Date.now()-Number(entry.createdAt)>=86400000)return false;
+      const sameHandle=ownHandle&&norm(entry.ownerHandle)===ownHandle;
+      const sameName=ownName&&norm(entry.ownerName)===ownName;
+      return !!(sameHandle||sameName);
+    });
     wrap.classList.toggle('has-active-spotlight',!!active);
     const star=wrap.querySelector('.profile-spotlight-star');if(star)star.textContent='★';
   };
@@ -2718,6 +2730,7 @@ header .head-actions{margin-left:auto}
         // Bind this Spotlight to the signed-in user's profile for My Page's active badge.
         let spotlightOwner={};try{spotlightOwner=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
         item.ownerName=String(spotlightOwner.name||document.getElementById('profile-name')?.textContent||'').trim();
+        item.ownerHandle=String(spotlightOwner.handle||'').replace(/^@/,'').trim().toLowerCase();
         item.ownerAvatar='✦';item.ownerPhoto=spotlightOwner.photo||'';
         try{
           if(!window.socialinkCloud)throw new Error('Cloud connection is not ready. Refresh and try again.');
