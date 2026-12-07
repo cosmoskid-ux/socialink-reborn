@@ -1901,6 +1901,16 @@ header .head-actions{margin-left:auto}
       return (handle&&candidateHandle===handle)||samePhoto||sameName;
     });
     let story=matches[0]||strip.querySelector('[data-moment-id="'+item.id+'"]');
+    // The signed-in user's Spotlight badge belongs on the existing Home header
+    // profile avatar; do not manufacture a second profile tile for that user.
+    const ownHandle=clean(profile.handle);
+    const ownName=clean(profile.name);
+    const belongsToSignedInUser=!!((ownHandle&&clean(item.ownerHandle)===ownHandle)||
+      (ownName&&clean(item.ownerName)===ownName));
+    if(!story&&belongsToSignedInUser){
+      window.socialinkSyncHomeSpotlightStar?.();
+      return;
+    }
     if(!story){
       story=document.createElement('div');
       story.className='story';
