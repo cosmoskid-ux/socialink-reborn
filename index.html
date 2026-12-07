@@ -7369,7 +7369,7 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
     badge=document.createElement('div');
     badge.id='si-touch-diagnostic';
     badge.setAttribute('aria-live','polite');
-    badge.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;display:none;pointer-events:none;padding:10px 13px;border:1px solid rgba(214,180,93,.65);border-radius:12px;background:rgba(12,15,30,.96);color:#F7FBFD;font:700 11px/1.35 system-ui,sans-serif;letter-spacing:.25px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+    badge.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:2147483647;display:none;pointer-events:none;padding:10px 13px;border:1px solid rgba(214,180,93,.65);border-radius:12px;background:rgba(12,15,30,.96);color:#F7FBFD;font:700 11px/1.35 system-ui,sans-serif;letter-spacing:.25px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';
     document.body.appendChild(badge);
     return badge;
   }
@@ -7408,7 +7408,7 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
 (function(){
   window.__siLongPressDebug=function(message){
     let b=document.getElementById('si-touch-diagnostic');
-    if(!b){b=document.createElement('div');b.id='si-touch-diagnostic';b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;padding:10px 13px;border:1px solid rgba(85,217,155,.8);border-radius:12px;background:rgba(12,15,30,.97);color:#F7FBFD;font:700 11px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px #0008';document.body.appendChild(b)}
+    if(!b){b=document.createElement('div');b.id='si-touch-diagnostic';b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:2147483647;padding:10px 13px;border:1px solid rgba(85,217,155,.8);border-radius:12px;background:rgba(12,15,30,.97);color:#F7FBFD;font:700 11px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px #0008';document.body.appendChild(b)}
     b.textContent=message;b.style.display='block';
   };
 })();
