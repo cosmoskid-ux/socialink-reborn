@@ -1917,6 +1917,10 @@ header .head-actions{margin-left:auto}
     story.removeAttribute('aria-hidden');
     story.dataset.spotlightName=owner;
     story.dataset.spotlightHandle=String(item.ownerHandle||profile.handle||'').replace(/^@/,'').toLowerCase();
+    const ownHandle=clean(profile.handle);
+    const isOwnSpotlight=!!(ownHandle&&clean(item.ownerHandle)===ownHandle);
+    if(isOwnSpotlight){story.classList.add('socialink-own-home-profile');story.dataset.ownSpotlightPreview='true';}
+    else{delete story.dataset.ownSpotlightPreview;}
     story.dataset.spotlightAvatar=item.ownerAvatar||'✦';
     // Keep the published media attached to its Home profile tile from the moment it is created.
     // This makes the private-chat reply preview independent of viewer media lookup.
@@ -4723,7 +4727,7 @@ body.socialink-profile-open #profile-screen{
     if(!story){
       story=document.createElement('div');
       story.className='story socialink-own-home-profile';
-      story.innerHTML='<div class="portrait"><div class="portrait-inner"></div></div><span class="story-name"></span>';
+      story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><span class="star" aria-label="Open Spotlight"></span></div><span class="story-name"></span>';
       strip.insertBefore(story,strip.firstElementChild);
       story.addEventListener('click',event=>{
         event.preventDefault();
@@ -4735,6 +4739,7 @@ body.socialink-profile-open #profile-screen{
     const name=String(saved.name||'Your Name').trim();
     const handle=String(saved.handle||'').replace(/^@/,'').trim();
     story.dataset.spotlightName=name;
+    story.dataset.spotlightHandle=handle.toLowerCase();
     story.setAttribute('aria-label','Open your profile '+(handle?'@'+handle:name));
     const label=story.querySelector('.story-name');
     if(label)label.textContent=handle?'@'+handle:name;
