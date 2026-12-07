@@ -7356,6 +7356,52 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
   },true);
 })();
 </script>
+
+<script id="si-message-event-diagnostic-v1">
+(function(){
+  if(window.__siMessageEventDiagnosticInstalled)return;
+  window.__siMessageEventDiagnosticInstalled=true;
+  let badge;
+  function getBadge(){
+    if(badge&&badge.isConnected)return badge;
+    badge=document.createElement('div');
+    badge.id='si-touch-diagnostic';
+    badge.setAttribute('aria-live','polite');
+    badge.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;display:none;pointer-events:none;padding:10px 13px;border:1px solid rgba(214,180,93,.65);border-radius:12px;background:rgba(12,15,30,.96);color:#F7FBFD;font:700 11px/1.35 system-ui,sans-serif;letter-spacing:.25px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+    document.body.appendChild(badge);
+    return badge;
+  }
+  let lastAt=0;
+  function describe(event,type){
+    const now=Date.now();
+    if(now-lastAt<180)return;
+    lastAt=now;
+    const path=typeof event.composedPath==='function'?event.composedPath():[];
+    const elements=path.filter(node=>node instanceof Element);
+    const bubble=elements.find(node=>node.matches('.message-bubble'));
+    const panel=elements.find(node=>node.id==='thread-panel');
+    const chatOpen=document.body.classList.contains('si-private-chat-open')||!!document.querySelector('#thread-panel.active');
+    if(!panel&&!chatOpen)return;
+    const target=event.target instanceof Element?event.target:null;
+    const label=node=>node?(node.tagName.toLowerCase()+(node.id?'#'+node.id:'')+(typeof node.className==='string'&&node.className.trim()?'.'+node.className.trim().replace(/\s+/g,'.').slice(0,70):'')):'unknown target';
+    const b=getBadge();
+    if(bubble){
+      b.textContent='DIAGNOSTIC: '+type+' reached MESSAGE BUBBLE ✓';
+      b.style.borderColor='rgba(85,217,155,.8)';
+    }else{
+      b.textContent='DIAGNOSTIC: '+type+' detected, but NOT on a message bubble · target: '+label(target);
+      b.style.borderColor='rgba(235,174,91,.85)';
+    }
+    b.style.display='block';
+    clearTimeout(b.__hideTimer);
+    b.__hideTimer=setTimeout(()=>{b.style.display='none'},3500);
+  }
+  document.addEventListener('touchstart',event=>describe(event,'TOUCH'),{capture:true,passive:true});
+  document.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch')describe(event,'POINTER')},true);
+  document.addEventListener('click',event=>describe(event,'CLICK'),true);
+})();
+</script>
+
 </body>
 </html>
 
