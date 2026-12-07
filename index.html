@@ -7668,6 +7668,98 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
  refresh();
 })();
 </script>
+
+<!-- Socialink Home active Spotlight badge sync v5: final pass after header/profile controls exist -->
+<style id="socialink-home-spotlight-badge-v5">
+#socialink-header-profile{position:relative!important;overflow:visible!important}
+#socialink-header-profile.has-active-spotlight:after{
+ content:""!important;position:absolute!important;left:-6px!important;right:auto!important;bottom:-5px!important;
+ width:20px!important;height:20px!important;
+ background:linear-gradient(155deg,#fff3b0 0%,#f6d36c 24%,#e6ad36 58%,#b87516 100%)!important;
+ clip-path:polygon(50% 0%,61.8% 35.5%,100% 38.2%,71.2% 61.8%,80.9% 100%,50% 78%,19.1% 100%,28.8% 61.8%,0% 38.2%,38.2% 35.5%)!important;
+ filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))!important;z-index:30!important;pointer-events:none!important
+}
+#home .spotlights .story.socialink-own-home-profile .portrait{position:relative!important;overflow:visible!important}
+#home .spotlights .story.socialink-own-home-profile .portrait .star{
+ display:grid!important;opacity:1!important;visibility:visible!important;position:absolute!important;
+ left:-7px!important;right:auto!important;bottom:5px!important;width:27px!important;height:27px!important;
+ background:transparent!important;z-index:40!important
+}
+#home .spotlights .story.socialink-own-home-profile .portrait .star:after{
+ content:""!important;display:block!important;width:22px!important;height:22px!important;
+ background:linear-gradient(155deg,#fff3b0 0%,#f6d36c 24%,#e6ad36 58%,#b87516 100%)!important;
+ clip-path:polygon(50% 0%,61.8% 35.5%,100% 38.2%,71.2% 61.8%,80.9% 100%,50% 78%,19.1% 100%,28.8% 61.8%,0% 38.2%,38.2% 35.5%)!important;
+ filter:drop-shadow(0 2px 3px rgba(0,0,0,.75))!important
+}
+@media(prefers-reduced-motion:reduce){#socialink-header-profile:after,#home .spotlights .story.socialink-own-home-profile .portrait .star{animation:none!important}}
+</style>
+<script id="socialink-home-spotlight-badge-sync-v5">
+(()=> {
+ if(window.__socialinkHomeSpotlightBadgeV5)return;
+ window.__socialinkHomeSpotlightBadgeV5=true;
+ const norm=v=>String(v||'').replace(/^@/,'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(_){return d}};
+ const photoKey=v=>{const raw=String(v||'').trim();if(!raw)return '';try{return new URL(raw,location.href).pathname.split('/').pop().toLowerCase()}catch(_){return raw.split('?')[0].split('/').pop().toLowerCase()}};
+ function sync(){
+  const p=read('socialink-profile-v1',{});
+  const handle=norm(p.handle||p.username||p.userHandle);
+  const name=norm(p.name||p.displayName||p.fullName);
+  const photo=photoKey(p.photo||p.avatarUrl||p.avatar||p.profilePhoto||p.photoUrl);
+  const list=read('socialink-spotlights-v1',[]);
+  const active=Array.isArray(list)?list.filter(item=>{
+   if(!item||!item.id)return false;
+   const raw=item.createdAt;
+   const created=typeof raw==='number'?raw:(Date.parse(raw)||0);
+   if(created&&Date.now()-created>=86400000)return false;
+   const ih=norm(item.ownerHandle||item.handle||item.username);
+   const inn=norm(item.ownerName||item.name||item.displayName);
+   const ip=photoKey(item.ownerPhoto||item.ownerAvatarUrl||item.avatarUrl);
+   return !!((handle&&ih&&handle===ih)||(name&&inn&&name===inn)||(photo&&ip&&photo===ip));
+  }):[];
+  const header=document.getElementById('socialink-header-profile');
+  if(header)header.classList.toggle('has-active-spotlight',active.length>0);
+  const strip=document.querySelector('#home .spotlights');
+  if(!strip)return;
+  const stories=[...strip.querySelectorAll('.story')];
+  let ownStory=stories.find(story=>{
+   const sh=norm(story.dataset.spotlightHandle);
+   const sn=norm(story.dataset.spotlightName||story.querySelector('.story-name')?.textContent);
+   const sp=photoKey(story.querySelector('.portrait-inner img')?.src);
+   return !!((handle&&sh===handle)||(name&&sn===name)||(photo&&sp===photo));
+  });
+  if(!ownStory&&active.length){
+   const item=active[0],ih=norm(item.ownerHandle),inn=norm(item.ownerName),ip=photoKey(item.ownerPhoto);
+   ownStory=stories.find(story=>{
+    const sh=norm(story.dataset.spotlightHandle);
+    const sn=norm(story.dataset.spotlightName||story.querySelector('.story-name')?.textContent);
+    const sp=photoKey(story.querySelector('.portrait-inner img')?.src);
+    return !!((ih&&sh===ih)||(inn&&sn===inn)||(ip&&sp===ip));
+   });
+  }
+  stories.forEach(story=>{
+   const own=!!(active.length&&ownStory===story);
+   story.classList.toggle('socialink-own-home-profile',own);
+   if(own)story.dataset.ownSpotlightPreview='true';
+   else if(story.dataset.ownSpotlightPreview==='true')delete story.dataset.ownSpotlightPreview;
+  });
+ }
+ const refresh=()=>{sync();window.socialinkSyncProfileSpotlightStar?.()};
+ const prior=window.socialinkAddPublishedSpotlightCard;
+ if(typeof prior==='function'&&!prior.__homeSpotlightBadgeV5){
+  const wrapped=function(item){const result=prior.apply(this,arguments);refresh();return result};
+  wrapped.__homeSpotlightBadgeV5=true;window.socialinkAddPublishedSpotlightCard=wrapped;
+ }
+ window.addEventListener('storage',e=>{if(!e.key||e.key==='socialink-profile-v1'||e.key==='socialink-spotlights-v1')refresh()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ document.addEventListener('click',e=>{if(e.target?.closest?.('#home,.nav-item[data-screen="Home"],#socialink-header-profile,.nav-item[data-screen="Your Page"]'))requestAnimationFrame(refresh)},true);
+ const observer=new MutationObserver(()=>refresh());
+ observer.observe(document.body,{subtree:true,childList:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});
+ refresh();
+ window.socialinkSyncHomeSpotlightStar=refresh;
+})();
+</script>
+
 </body>
 </html>
 
