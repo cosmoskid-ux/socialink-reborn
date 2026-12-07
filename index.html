@@ -3433,8 +3433,8 @@ body .thought-preview .note-public-stats b{display:none!important}
   function closeMessageActionMenu(){if(messageActionMenu){messageActionMenu.remove();messageActionMenu=null}}
   function showMessageActionMenu(bubble){
     closeMessageActionMenu();
-    const line=bubble?.closest('#thread-panel #thread-messages .message-line');
-    if(!line)return;
+    const line=bubble?.closest('.message-line');
+    if(!line||!document.getElementById('thread-messages')?.contains(line))return;
     const index=Number(line.dataset.messageIndex);
     const threadName=activeThread;
     const item=(chats[threadName]||[])[index];
@@ -3668,6 +3668,40 @@ body .thought-preview .note-public-stats b{display:none!important}
       bubble.classList.remove('si-message-pressed');
     },520);
   },true);
+
+  // Android touch fallback: some Chrome/WebView configurations cancel Pointer Events
+  // during a stationary press. Handle native touch events independently.
+  let touchPressTimer=null;
+  let touchPressedBubble=null;
+  let touchStartX=0,touchStartY=0;
+  function clearPrivateTouchPress(){
+    if(touchPressTimer){clearTimeout(touchPressTimer);touchPressTimer=null}
+    if(touchPressedBubble)touchPressedBubble.classList.remove('si-message-pressed');
+    touchPressedBubble=null;
+  }
+  document.addEventListener('touchstart',event=>{
+    if(!event.touches||event.touches.length!==1)return;
+    const touch=event.touches[0];
+    const bubble=findPrivateMessageBubble({target:event.target,clientX:touch.clientX,clientY:touch.clientY});
+    if(!bubble)return;
+    clearPrivateTouchPress();
+    touchPressedBubble=bubble;
+    touchStartX=touch.clientX;touchStartY=touch.clientY;
+    bubble.classList.add('si-message-pressed');
+    touchPressTimer=setTimeout(()=>{
+      touchPressTimer=null;
+      suppressMessageClickUntil=Date.now()+900;
+      showMessageActionMenu(bubble);
+      bubble.classList.remove('si-message-pressed');
+    },520);
+  },{capture:true,passive:true});
+  document.addEventListener('touchmove',event=>{
+    if(!touchPressTimer||!event.touches||!event.touches.length)return;
+    const touch=event.touches[0];
+    if(Math.abs(touch.clientX-touchStartX)>12||Math.abs(touch.clientY-touchStartY)>12)clearPrivateTouchPress();
+  },{capture:true,passive:true});
+  document.addEventListener('touchend',clearPrivateTouchPress,{capture:true,passive:true});
+  document.addEventListener('touchcancel',clearPrivateTouchPress,{capture:true,passive:true});
 
   document.addEventListener('pointermove',event=>{
     if(pressedPointerId===null||event.pointerId!==pressedPointerId||!pressTimer)return;
