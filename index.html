@@ -3695,14 +3695,14 @@ body .thought-preview .note-public-stats b{display:none!important}
   document.addEventListener('touchmove',event=>{
     if(!touchPressTimer||!event.touches||!event.touches.length)return;
     const touch=event.touches[0];
-    if(Math.abs(touch.clientX-touchStartX)>12||Math.abs(touch.clientY-touchStartY)>12)clearPrivateTouchPress();
+    if(Math.abs(touch.clientX-touchStartX)>28||Math.abs(touch.clientY-touchStartY)>28)clearPrivateTouchPress();
   },{capture:true,passive:true});
   document.addEventListener('touchend',clearPrivateTouchPress,{capture:true,passive:true});
   document.addEventListener('touchcancel',clearPrivateTouchPress,{capture:true,passive:true});
 
   document.addEventListener('pointermove',event=>{
     if(pressedPointerId===null||event.pointerId!==pressedPointerId||!pressTimer)return;
-    if(Math.abs(event.clientX-pressStartX)>12||Math.abs(event.clientY-pressStartY)>12){
+    if(Math.abs(event.clientX-pressStartX)>28||Math.abs(event.clientY-pressStartY)>28){
       clearPrivateMessagePress();
     }
   },true);
