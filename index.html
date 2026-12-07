@@ -9930,7 +9930,7 @@ body.socialink-profile-open #profile-screen{
 <style id="socialink-home-own-spotlight-star-v2">
 /* Keep the user's existing Home profile tile visible and pin its gold badge to the portrait. */
 #home .spotlights .story.socialink-own-home-profile[data-moment-id]{
-  display:flex!important;
+  display:block!important;
   visibility:visible!important;
   opacity:1!important;
 }
@@ -9992,7 +9992,7 @@ body.socialink-profile-open #profile-screen{
     }
     const item=active.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];
     if(typeof original==='function')original(item);
-    let tile=strip.querySelector('.story[data-moment-id="'+String(item.id).replace(/["\\]/g,'')+'"]');
+    let tile=[...strip.querySelectorAll('.story[data-moment-id]')].find(candidate=>candidate.dataset.momentId===String(item.id));
     if(!tile){
       const wantedHandle=norm(item.ownerHandle),wantedName=norm(item.ownerName);
       tile=[...strip.querySelectorAll('.story')].find(candidate=>{
