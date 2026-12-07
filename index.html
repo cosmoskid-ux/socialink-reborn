@@ -1890,26 +1890,25 @@ header .head-actions{margin-left:auto}
     const profile=(()=>{try{return JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){return {}}})();
     const clean=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
     const key=clean(owner),first=key.split(' ')[0],handle=clean(item.ownerHandle||profile.handle);
-    let story=strip.querySelector('[data-moment-id="'+item.id+'"]');
+    // Prefer the original Home profile tile over a previously-created duplicate.
+    const candidates=[...strip.querySelectorAll('.story')];
+    const matches=candidates.filter(candidate=>{
+      const label=clean(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent);
+      const candidateHandle=clean(candidate.dataset.spotlightHandle);
+      const photo=candidate.querySelector('.portrait-inner img')?.src||'';
+      const samePhoto=!!item.ownerPhoto&&!!photo&&(photo===item.ownerPhoto||photo.endsWith(item.ownerPhoto.split('/').pop()));
+      const sameName=!!label&&(label===key||label===first||key.startsWith(label)||label.startsWith(first));
+      return (handle&&candidateHandle===handle)||samePhoto||sameName;
+    });
+    let story=matches[0]||strip.querySelector('[data-moment-id="'+item.id+'"]');
     if(!story){
-      // Match the existing Home profile by handle, full name, first name,
-      // or its saved portrait. This prevents a second "you" tile being added.
-      const candidates=[...strip.querySelectorAll('.story')];
-      story=candidates.find(candidate=>{
-        const label=clean(candidate.dataset.spotlightName||candidate.querySelector('.story-name')?.textContent);
-        const candidateHandle=clean(candidate.dataset.spotlightHandle);
-        const photo=candidate.querySelector('.portrait-inner img')?.src||'';
-        const samePhoto=!!item.ownerPhoto&&!!photo&&(photo===item.ownerPhoto||photo.endsWith(item.ownerPhoto.split('/').pop()));
-        const sameName=!!label&&(label===key||label===first||key.startsWith(label)||label.startsWith(first));
-        return (handle&&candidateHandle===handle)||samePhoto||sameName;
-      })||null;
-      if(!story){
-        story=document.createElement('div');
-        story.className='story';
-        story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name"></span>';
-        strip.append(story);
-      }
+      story=document.createElement('div');
+      story.className='story';
+      story.innerHTML='<div class="portrait"><div class="portrait-inner"></div><i class="presence-dot" aria-label="Active now"></i><span class="star" role="button" tabindex="0" aria-label="Open Spotlight"></span></div><span class="story-name"></span>';
+      strip.append(story);
     }
+    // Remove any extra tiles that represent this same signed-in profile.
+    matches.slice(1).forEach(duplicate=>{if(duplicate!==story)duplicate.remove()});
     // Always bind the published Spotlight to the reused profile tile too.
     // Existing Home-header profiles otherwise keep no media ID, so the
     // viewer and private-chat preview cannot resolve the original Spotlight.
