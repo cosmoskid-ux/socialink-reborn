@@ -1494,6 +1494,14 @@ body .thought-preview .note-public-stats b{display:none!important}
 #thread-panel #thread-messages .message-line.mine .message-content{flex:0 1 auto!important;max-width:calc(100% - 40px)!important;align-items:flex-end!important;}
 #thread-panel #thread-messages .message-line.mine .message-mini-avatar{display:grid!important;flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;border-radius:50%!important;overflow:hidden!important;}
 </style>
+
+<style id="socialink-header-own-profile">
+header{justify-content:flex-start!important;gap:11px!important}
+#socialink-header-profile{width:42px;height:42px;flex:0 0 42px;border-radius:50%;padding:0;overflow:hidden;border:1.5px solid rgba(214,180,93,.8);background:linear-gradient(145deg,#49305f,#171025);display:grid;place-items:center;color:#f7fbfd;font-weight:800;font-size:16px;cursor:pointer}
+#socialink-header-profile img{width:100%;height:100%;object-fit:cover;display:block}
+header .brand{flex:1;min-width:0}
+header .head-actions{margin-left:auto}
+</style>
 </head>
 <body>
 <div class="app">
@@ -7521,6 +7529,41 @@ body.si-private-chat-open #thread-panel{visibility:visible!important;pointer-eve
   .si-message-menu-option.danger{color:#ff9da9!important}
   .si-message-menu-option.danger .si-message-menu-icon{color:#ff9da9}
 </style>
+
+<script id="socialink-header-profile-controller">
+(function(){
+  const header=document.querySelector('body > .app > header');
+  if(!header||header.querySelector('#socialink-header-profile'))return;
+  const button=document.createElement('button');
+  button.type='button';button.id='socialink-header-profile';
+  button.setAttribute('aria-label','Open your My Page');
+  button.title='My Page';
+  const refresh=()=>{
+    let profile={};try{profile=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
+    const photo=profile.photo||'';
+    button.replaceChildren();
+    if(photo){
+      const img=document.createElement('img');img.src=photo;img.alt='Your profile photo';
+      img.onerror=()=>{button.textContent=(profile.name||'S').trim().charAt(0).toUpperCase()||'S'};
+      button.append(img);
+    }else button.textContent=(profile.name||'S').trim().charAt(0).toUpperCase()||'S';
+  };
+  button.addEventListener('click',()=>{
+    const nav=document.querySelector('.bottom-nav .nav-item[data-screen="Your Page"]');
+    if(nav)nav.click();
+    else document.getElementById('profile-screen')?.removeAttribute('hidden');
+  });
+  header.insertBefore(button,header.querySelector('.brand'));
+  refresh();
+  window.addEventListener('storage',e=>{if(e.key==='socialink-profile-v1')refresh()});
+  window.addEventListener('focus',refresh);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  const profileAvatar=document.getElementById('profile-avatar');
+  if(profileAvatar&&window.MutationObserver){
+    new MutationObserver(refresh).observe(profileAvatar,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  }
+})();
+</script>
 </body>
 </html>
 
