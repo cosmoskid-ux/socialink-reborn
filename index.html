@@ -9776,3 +9776,62 @@ body.socialink-profile-open #profile-screen{
 #thread-panel .message-action-menu{pointer-events:auto!important;z-index:10080!important}
 #thread-panel .message-action-menu button{touch-action:manipulation!important;pointer-events:auto!important}
 </style>
+<!-- Socialink Spotlight profile badge + username placement reliability fix v1 -->
+<style id="socialink-profile-handle-under-avatar-v1">
+#profile-screen .profile-handle{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  margin:8px auto 5px!important;color:#bdb2ce!important;
+  font-size:12px!important;font-weight:650!important;letter-spacing:.2px!important;
+  text-align:center!important;
+}
+</style>
+<script id="socialink-spotlight-profile-badge-reliability-v1">
+(()=> {
+  if(window.__socialinkSpotlightProfileReliabilityV1)return;
+  window.__socialinkSpotlightProfileReliabilityV1=true;
+  const norm=value=>String(value||'').replace(/^@/,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  function placeHandle(){
+    const screen=document.getElementById('profile-screen');
+    const wrap=screen?.querySelector('.profile-avatar-wrap');
+    const handle=screen?.querySelector('#profile-handle');
+    if(wrap&&handle&&wrap.nextElementSibling!==handle)wrap.insertAdjacentElement('afterend',handle);
+  }
+  function syncStar(){
+    const screen=document.getElementById('profile-screen');
+    const wrap=screen?.querySelector('.profile-avatar-wrap');
+    if(!wrap||screen.classList.contains('socialink-visitor-profile'))return;
+    let profile={},items=[];
+    try{profile=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
+    try{items=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(_){}
+    const ownHandle=norm(profile.handle||screen.querySelector('#profile-handle')?.textContent);
+    const ownName=norm(profile.name||screen.querySelector('#profile-name')?.textContent);
+    const active=Array.isArray(items)&&items.some(entry=>{
+      if(!entry||!entry.id)return false;
+      const created=Number(entry.createdAt)||0;
+      if(created&&Date.now()-created>=86400000)return false;
+      const entryHandle=norm(entry.ownerHandle);
+      const entryName=norm(entry.ownerName);
+      return !!((ownHandle&&entryHandle&&ownHandle===entryHandle)||
+        (ownName&&entryName&&ownName===entryName));
+    });
+    wrap.classList.toggle('has-active-spotlight',!!active);
+    const star=wrap.querySelector('.profile-spotlight-star');
+    if(star)star.textContent='★';
+  }
+  function refresh(){placeHandle();syncStar();}
+  document.addEventListener('click',event=>{
+    if(event.target?.closest?.('.nav-item[data-screen="Your Page"]')){
+      refresh();
+      requestAnimationFrame(refresh);
+    }
+  },true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  window.addEventListener('storage',event=>{
+    if(!event.key||event.key==='socialink-spotlights-v1'||event.key==='socialink-profile-v1')refresh();
+  });
+  const observer=new MutationObserver(()=>refresh());
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+  refresh();
+  window.socialinkSyncProfileSpotlightStar=refresh;
+})();
+</script>
