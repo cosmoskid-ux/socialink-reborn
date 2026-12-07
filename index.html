@@ -1176,11 +1176,10 @@ body .thoughts-backdrop{background:transparent!important;backdrop-filter:none!im
   -webkit-touch-callout:none!important;
 }
 /* Long-press message actions */
-.message-action-menu{position:fixed;z-index:10060;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;border:1px solid rgba(243,201,107,.42);border-radius:16px;background:linear-gradient(145deg,#261a39,#100d1c);box-shadow:0 14px 40px #000c;max-width:calc(100vw - 24px)}
-.message-action{display:flex;align-items:center;gap:8px;min-height:39px;padding:8px 10px;border:1px solid rgba(247,251,253,.1);border-radius:10px;background:rgba(135,60,255,.13);color:#F7FBFD;font-family:inherit;font-size:12px;font-weight:700;text-align:left}
-.message-action span:first-child{color:#e8c16a;font-size:16px}
-.message-action.danger{color:#ff9eb5}
-.message-action.danger span:first-child{color:#ff829b}
+.message-action-menu{position:fixed!important;z-index:2147483000!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;border:1px solid rgba(243,201,107,.55);border-radius:16px;background:linear-gradient(145deg,#261a39,#100d1c);box-shadow:0 14px 40px #000c;max-width:calc(100vw - 24px);box-sizing:border-box;pointer-events:auto!important;isolation:isolate}
+.si-message-menu-option{display:flex!important;align-items:center;gap:8px;min-height:42px;padding:8px 10px;border:1px solid rgba(247,251,253,.16);border-radius:10px;background:rgba(135,60,255,.22);color:#F7FBFD!important;font-family:inherit;font-size:12px;font-weight:700;text-align:left;white-space:nowrap}
+.si-message-menu-option:disabled{opacity:.48}
+.si-message-menu-icon{color:#e8c16a;font-size:16px}
 #thread-panel .pinned-message-banner{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:9px 12px;border:1px solid rgba(243,201,107,.38);border-radius:12px;background:linear-gradient(100deg,rgba(112,75,153,.34),rgba(32,24,48,.94));color:#F7FBFD;font-size:11px}
 #thread-panel .pinned-message-banner strong{color:#e8c16a;white-space:nowrap}
 #thread-panel .pinned-message-banner span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3660,45 +3659,17 @@ body .thought-preview .note-public-stats b{display:none!important}
     pressTimer=setTimeout(()=>{
       pressTimer=null;
       pressWasTriggered=true;
-      suppressMessageClickUntil=Date.now()+900;
-      showMessageActionMenu(bubble);
-      bubble.classList.remove('si-message-pressed');
+      suppressMessageClickUntil=Date.now()+1200;
+      // Re-resolve the bubble at the original press point in case Android
+      // retargeted the event during its native long-press handling.
+      const target=findPrivateMessageBubble({target:bubble,clientX:pressStartX,clientY:pressStartY})||bubble;
+      showMessageActionMenu(target);
+      target.classList.remove('si-message-pressed');
     },520);
   },true);
 
-  // Android touch fallback: some Chrome/WebView configurations cancel Pointer Events
-  // during a stationary press. Handle native touch events independently.
-  let touchPressTimer=null;
-  let touchPressedBubble=null;
-  let touchStartX=0,touchStartY=0;
-  function clearPrivateTouchPress(){
-    if(touchPressTimer){clearTimeout(touchPressTimer);touchPressTimer=null}
-    if(touchPressedBubble)touchPressedBubble.classList.remove('si-message-pressed');
-    touchPressedBubble=null;
-  }
-  document.addEventListener('touchstart',event=>{
-    if(!event.touches||event.touches.length!==1)return;
-    const touch=event.touches[0];
-    const bubble=findPrivateMessageBubble({target:event.target,clientX:touch.clientX,clientY:touch.clientY});
-    if(!bubble)return;
-    clearPrivateTouchPress();
-    touchPressedBubble=bubble;
-    touchStartX=touch.clientX;touchStartY=touch.clientY;
-    bubble.classList.add('si-message-pressed');
-    touchPressTimer=setTimeout(()=>{
-      touchPressTimer=null;
-      suppressMessageClickUntil=Date.now()+900;
-      showMessageActionMenu(bubble);
-      bubble.classList.remove('si-message-pressed');
-    },520);
-  },{capture:true,passive:true});
-  document.addEventListener('touchmove',event=>{
-    if(!touchPressTimer||!event.touches||!event.touches.length)return;
-    const touch=event.touches[0];
-    if(Math.abs(touch.clientX-touchStartX)>28||Math.abs(touch.clientY-touchStartY)>28)clearPrivateTouchPress();
-  },{capture:true,passive:true});
-  document.addEventListener('touchend',clearPrivateTouchPress,{capture:true,passive:true});
-  document.addEventListener('touchcancel',clearPrivateTouchPress,{capture:true,passive:true});
+  // Touch input is already represented by Pointer Events in Android Chrome.
+  // Keep one press controller so touch and pointer timers cannot cancel each other.
 
   document.addEventListener('pointermove',event=>{
     if(pressedPointerId===null||event.pointerId!==pressedPointerId||!pressTimer)return;
@@ -3723,7 +3694,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(!bubble)return;
     event.preventDefault();
     if(!messageActionMenu)showMessageActionMenu(bubble);
-    suppressMessageClickUntil=Date.now()+900;
+    suppressMessageClickUntil=Date.now()+1200;
   },true);
 
   document.addEventListener('click',event=>{
