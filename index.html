@@ -1948,6 +1948,19 @@ header .head-actions{margin-left:auto}
     }
     // Do not add a separate Spotlight card to visitor profiles or the nav dock.
   };
+  // Keep My Page's gold star in sync with the signed-in user's active Spotlight.
+  window.socialinkSyncProfileSpotlightStar=function(){
+    const wrap=document.querySelector('#profile-screen .profile-avatar-wrap');if(!wrap)return;
+    let profile={},items=[];try{profile=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
+    try{items=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]')}catch(_){}
+    const norm=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const ownName=norm(profile.name||document.getElementById('profile-name')?.textContent);
+    const active=Array.isArray(items)&&items.some(entry=>entry&&entry.id&&entry.createdAt&&Date.now()-Number(entry.createdAt)<86400000&&norm(entry.ownerName)===ownName&&ownName);
+    wrap.classList.toggle('has-active-spotlight',!!active);
+    const star=wrap.querySelector('.profile-spotlight-star');if(star)star.textContent='★';
+  };
+  window.addEventListener('storage',event=>{if(!event.key||event.key==='socialink-spotlights-v1'||event.key==='socialink-profile-v1')window.socialinkSyncProfileSpotlightStar?.()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.socialinkSyncProfileSpotlightStar?.()});
   try{const saved=JSON.parse(localStorage.getItem('socialink-spotlights-v1')||'[]'),now=Date.now(),expired=saved.filter(entry=>entry&&entry.id&&entry.createdAt&&now-Number(entry.createdAt)>=86400000),active=saved.filter(entry=>!entry||!entry.createdAt||now-Number(entry.createdAt)<86400000);expired.forEach(entry=>['comments','reactions','replies','likes'].forEach(kind=>localStorage.removeItem('socialink-spotlight-'+entry.id+'-'+kind)));if(active.length!==saved.length)localStorage.setItem('socialink-spotlights-v1',JSON.stringify(active));active.slice().reverse().forEach(window.socialinkAddPublishedSpotlightCard)}catch(e){}
   // Seed a visible rose Spotlight for Amara K to test the chat handoff.
   try{
@@ -2702,6 +2715,10 @@ header .head-actions{margin-left:auto}
       if(spotlightMode){
         syncActiveMomentText();
         const item={id:'spotlight-'+Date.now(),type:mediaType||'image',data:mediaData,text:textInput.value.trim(),caption:textInput.value.trim(),textLayers:JSON.parse(JSON.stringify(textLayers)),stickerLayers:JSON.parse(JSON.stringify(stickerLayers)),background,font:fonts[fontIndex],typographyStyle:window.socialinkTypographyStyle||{},themeIndex,zoom,sticker,stickerScale,textX,textY,createdAt:Date.now(),updatedAt:Date.now(),engagement:readEngagement()};
+        // Bind this Spotlight to the signed-in user's profile for My Page's active badge.
+        let spotlightOwner={};try{spotlightOwner=JSON.parse(localStorage.getItem('socialink-profile-v1')||'{}')}catch(_){}
+        item.ownerName=String(spotlightOwner.name||document.getElementById('profile-name')?.textContent||'').trim();
+        item.ownerAvatar='✦';item.ownerPhoto=spotlightOwner.photo||'';
         try{
           if(!window.socialinkCloud)throw new Error('Cloud connection is not ready. Refresh and try again.');
           const uploaded=await window.socialinkCloud.publishSpotlight(item);
@@ -2712,6 +2729,7 @@ header .head-actions{margin-left:auto}
         published=[item,...published];
         try{localStorage.setItem('socialink-spotlights-v1',JSON.stringify(published))}catch(e){toast('Could not save this Spotlight. Try a smaller photo or video.');return}
         window.socialinkAddPublishedSpotlightCard?.(item);
+        window.socialinkSyncProfileSpotlightStar?.();
         closeModal();toast('Your Spotlight is live ✦');return;
       }
       publishMode=true;document.getElementById('moment-publish-screen').hidden=false;document.getElementById('moment-tools').hidden=true;document.getElementById('moment-next').hidden=true;document.getElementById('moment-step-label').textContent='SHARE';
