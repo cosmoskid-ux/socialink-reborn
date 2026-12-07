@@ -3698,7 +3698,10 @@ body .thought-preview .note-public-stats b{display:none!important}
   },true);
 
   document.addEventListener('click',event=>{
-    if(Date.now()<suppressMessageClickUntil&&findPrivateMessageBubble(event)){
+    // Android may retarget the synthetic click to the chat-list container
+    // after a long press. Suppress that click whenever the action menu is
+    // open, otherwise this same handler immediately closes the new menu.
+    if(Date.now()<suppressMessageClickUntil&&(messageActionMenu||findPrivateMessageBubble(event))){
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
