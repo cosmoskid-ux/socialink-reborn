@@ -3601,6 +3601,17 @@ body .thought-preview .note-public-stats b{display:none!important}
     if(Number.isFinite(x)&&Number.isFinite(y)&&typeof document.elementsFromPoint==='function'){
       for(const node of document.elementsFromPoint(x,y)){const bubble=fromNode(node);if(bubble)return bubble}
     }
+    // Last-resort hit test: Android may expose only the scroll container as
+    // event.target even when the finger is physically over a message. Match
+    // by the bubble's rendered rectangle, never by the whole message list.
+    if(Number.isFinite(x)&&Number.isFinite(y)){
+      const panel=document.getElementById('thread-panel');
+      const bubbles=panel?.querySelectorAll('#thread-messages .message-bubble')||[];
+      for(const bubble of bubbles){
+        const rect=bubble.getBoundingClientRect();
+        if(rect.width>0&&rect.height>0&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom)return bubble;
+      }
+    }
     return fromNode(event.target);
   };
   window.__siFindMessageBubbleFromEvent=messageBubbleFromEvent;
