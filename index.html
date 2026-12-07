@@ -1176,11 +1176,11 @@ body .thoughts-backdrop{background:transparent!important;backdrop-filter:none!im
   -webkit-touch-callout:none!important;
 }
 /* Long-press message actions */
-#thread-panel .message-action-menu{position:fixed;z-index:10060;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;border:1px solid rgba(243,201,107,.42);border-radius:16px;background:linear-gradient(145deg,#261a39,#100d1c);box-shadow:0 14px 40px #000c;max-width:calc(100vw - 24px)}
-#thread-panel .message-action{display:flex;align-items:center;gap:8px;min-height:39px;padding:8px 10px;border:1px solid rgba(247,251,253,.1);border-radius:10px;background:rgba(135,60,255,.13);color:#F7FBFD;font-family:inherit;font-size:12px;font-weight:700;text-align:left}
-#thread-panel .message-action span:first-child{color:#e8c16a;font-size:16px}
-#thread-panel .message-action.danger{color:#ff9eb5}
-#thread-panel .message-action.danger span:first-child{color:#ff829b}
+.message-action-menu{position:fixed;z-index:10060;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;border:1px solid rgba(243,201,107,.42);border-radius:16px;background:linear-gradient(145deg,#261a39,#100d1c);box-shadow:0 14px 40px #000c;max-width:calc(100vw - 24px)}
+.message-action{display:flex;align-items:center;gap:8px;min-height:39px;padding:8px 10px;border:1px solid rgba(247,251,253,.1);border-radius:10px;background:rgba(135,60,255,.13);color:#F7FBFD;font-family:inherit;font-size:12px;font-weight:700;text-align:left}
+.message-action span:first-child{color:#e8c16a;font-size:16px}
+.message-action.danger{color:#ff9eb5}
+.message-action.danger span:first-child{color:#ff829b}
 #thread-panel .pinned-message-banner{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:9px 12px;border:1px solid rgba(243,201,107,.38);border-radius:12px;background:linear-gradient(100deg,rgba(112,75,153,.34),rgba(32,24,48,.94));color:#F7FBFD;font-size:11px}
 #thread-panel .pinned-message-banner strong{color:#e8c16a;white-space:nowrap}
 #thread-panel .pinned-message-banner span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3460,7 +3460,7 @@ body .thought-preview .note-public-stats b{display:none!important}
     actions.forEach(([action,icon,label])=>{
       const button=document.createElement('button');button.type='button';button.className='message-action '+(action==='delete'?'danger':'');button.dataset.action=action;button.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';menu.append(button);
     });
-    ensureMessageActionPortalStyles();document.body.append(menu);messageActionMenu=menu;
+    document.body.append(menu);messageActionMenu=menu;
     const rect=bubble.getBoundingClientRect(),width=Math.min(220,window.innerWidth-24);
     const left=Math.max(12,Math.min(rect.left+(rect.width-width)/2,window.innerWidth-width-12));
     menu.style.width=width+'px';menu.style.left=left+'px';
@@ -9577,17 +9577,17 @@ body.socialink-profile-open #profile-screen{
   box-shadow:0 16px 44px rgba(0,0,0,.58),0 0 22px rgba(139,86,210,.12)!important;
   max-height:min(70vh,460px)!important;overflow-y:auto!important;backdrop-filter:blur(16px);
 }
-#thread-panel .message-action-reactions{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 1px 8px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:3px}
-#thread-panel .message-action-reaction{width:31px;height:34px;flex:1 1 0;border:0!important;border-radius:10px!important;background:rgba(255,255,255,.06)!important;font-size:19px!important;padding:2px!important}
+.message-action-reactions{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2px 1px 8px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:3px}
+.message-action-reaction{width:31px;height:34px;flex:1 1 0;border:0!important;border-radius:10px!important;background:rgba(255,255,255,.06)!important;font-size:19px!important;padding:2px!important}
 #thread-panel .message-action-reaction:active{background:rgba(168,121,223,.3)!important;transform:scale(1.12)}
-#thread-panel .message-action{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:37px!important;padding:8px 10px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#F7FBFD!important;text-align:left!important;font-size:12px!important}
+.message-action{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:37px!important;padding:8px 10px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#F7FBFD!important;text-align:left!important;font-size:12px!important}
 #thread-panel .message-action>span:first-child{width:19px;color:#d9b9ff;text-align:center;font-size:15px}
 #thread-panel .message-action:active{background:rgba(157,112,212,.22)!important}
-#thread-panel .message-action.danger{color:#ff9da9!important}
+.message-action.danger{color:#ff9da9!important}
 #thread-panel .message-action-menu:before{content:"";display:block;height:2px;width:34px;align-self:center;border-radius:4px;background:rgba(214,180,93,.75);margin:0 0 2px}
 #thread-panel .message-line.message-action-selected .message-bubble,
 #thread-panel .message-line:has(.message-action-menu) .message-bubble{box-shadow:0 0 0 1px rgba(180,133,235,.5),0 0 18px rgba(145,91,211,.12)}
-@media(prefers-reduced-motion:reduce){#thread-panel .message-action-reaction{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.message-action-reaction{transition:none!important}}
 </style>
 
 <style id="socialink-galaxy-message-action-menu-pointer-fix-v1">
